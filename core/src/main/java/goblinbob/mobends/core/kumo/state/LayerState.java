@@ -983,6 +983,7 @@ public class LayerState
             a.offsetSmoothing.set(b.offsetSmoothing);
             a.snap = b.snap;
             a.vectorMode = b.vectorMode;
+            a.vectorAsIs = b.vectorAsIs;
             a.offsetMode = b.offsetMode;
             a.hasSnapFrom = b.hasSnapFrom;
             a.snapFrom.set(b.snapFrom);
@@ -1079,7 +1080,11 @@ public class LayerState
             if (src.restartX) dst.restartX = true;
             if (src.restartY) dst.restartY = true;
             if (src.restartZ) dst.restartZ = true;
-            if (src.hasVector) dst.vectorMode = src.vectorMode;
+            if (src.hasVector)
+            {
+                dst.vectorMode = src.vectorMode;
+                dst.vectorAsIs = src.vectorAsIs;
+            }
             if (src.hasOffset) dst.offsetMode = src.offsetMode;
         }
     }

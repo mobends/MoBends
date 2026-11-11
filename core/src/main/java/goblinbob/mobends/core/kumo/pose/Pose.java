@@ -558,10 +558,11 @@ public class Pose
                 if (Float.isNaN(y)) y = offsetTemp.y;
                 if (Float.isNaN(z)) z = offsetTemp.z;
             }
-            if (target.hasVector && target.vectorMode == IVectorSink.Mode.SNAP)
+            if (target.hasVector && target.vectorMode == IVectorSink.Mode.SNAP && !target.vectorAsIs)
             {
                 // A snap followed by another write in the same frame: the new interpolation
-                // starts from the snapped value.
+                // starts from the snapped value. A write applied as is isn't a snap: the bone
+                // keeps going from where it is.
                 target.hasVectorStart = true;
                 target.vectorStart.set(target.vector);
             }
