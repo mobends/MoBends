@@ -555,8 +555,9 @@ public class PoseNode implements INodeState
             BoneTarget target = pose.get(slot);
             if (target.hasVector && isUnsmoothed(target.vectorSmoothing) && target.vectorMode == IVectorSink.Mode.RETARGET)
             {
-                // Keyframed root motion is already smooth; without an explicit smoothing entry it is applied as is.
-                target.vectorMode = IVectorSink.Mode.SNAP;
+                // Keyframed root motion is already smooth: nothing in the node smoothed it, so it gets
+                // the bone's base smoothing, and without one it's applied as is. It stays a retarget,
+                // not a snap, so the base smoothing (or a retarget the node asked for) holds.
                 target.vectorAsIs = true;
             }
         }
