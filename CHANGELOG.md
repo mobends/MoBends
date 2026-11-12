@@ -32,6 +32,10 @@
   `core:translate`, is a load error. It used to smooth what other items wrote there. The biped's
   and player's jump ease the center back from where the ladder left it with an item that writes
   its position, as before.
+- A model definition names its entities by registry id only (`"entity": "minecraft:cow"`), 1.12's
+  where 1.12 had the mob (`minecraft:zombie_pigman`), which is read as today's. A class name is a
+  load error. An id names that entity type alone, so Mo' Bends' zombie definition lists the husk
+  and the drowned, its spider the cave spider and its squid the glow squid. Keys are unchanged.
 
 ### Fixed
 
