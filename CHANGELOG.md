@@ -39,6 +39,9 @@
 - A type only gives its model to the entity types its definition names, not to their subclasses:
   a pack's type that gave `mobends:zombie` to another mod's zombie no longer bends it. A definition
   of the pack's own that names that mob's id does.
+- The Settings window has a row, and a switch, for every entity type a mob animates: the zombie's
+  model gives the zombie, the husk and the drowned a row each, the spider's the cave spider, the
+  squid's the glow squid. The config keeps them in `animatedEntities`, by entity type.
 
 ### Fixed
 
@@ -56,6 +59,12 @@
 - A clip's `@smoothing`, `@snap` and `@vectorModes` on a part's position smooth its offset, so a
   one-key clip moving the head eases there instead of jumping. They also leave alone what the clip
   doesn't write: a clip of `"head.rotation"` with `@snap` lets an earlier translate of the head ease.
+
+### Removed
+
+- `keepEntityAsVanilla`, which the switches per entity type replace. A config from 2.0.0-alpha.4
+  or before keeps what it switched off: its patterns, and its mobs switched off (`animated`, per
+  model), become switches of the entity types they cover.
 
 ### Not yet
 
