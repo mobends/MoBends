@@ -177,36 +177,39 @@ node is in *Choosing the node*.
     only once. Quarter turns map the axes exactly. At other angles, an unevenly scaled parent
     can shear the bone. The node approximates this by matching the lengths of the turned axes
     and taking each axis's mirror sign from the nearest parent axis.
-  * The entity's own bones, `root` and `center`, are written at rest: vanilla draws its parts in
-    the entity's frame, so what the layers below move it by (the wolf's sitting lowers `root`)
-    would move the pose twice. The whole entity is then drawn as vanilla draws it: what Mo' Bends
-    does in place of vanilla for the animator is left out (a definition's `renderer.sneakOffset`
-    and 1.12's sneaking drop, a swimming player's drop) and vanilla's own turns stay (a player's
-    swimming tilt, an iron golem's walking rock with `renderer.undoVanillaRock`, besides dying,
-    sleeping and gliding, as under any node). Mo' Bends' sword trail fades out. It blends as the
-    bones do: while a layer's `@fade` or a transition goes into or out of the node, the swimming
-    tilt, the sneak offset, the golem's rock and the sword trail are part vanilla's, part the
-    animator's. While the node leaves `root` and `center` out (`bones`), the animator keeps the
-    entity's frame.
+  * The entity's own bones, `root` and `center`, are given the entity's frame as vanilla draws it,
+    replacing what the layers below move it by (the wolf's sitting lowers `root`, which would move
+    the pose twice): `center` is written at rest, and `root` turns and moves the entity as vanilla
+    does where Mo' Bends draws it otherwise for the animator. That is vanilla's own turns, which
+    the bent entity leaves out (a player's swimming tilt and its shift, an iron golem's walking rock
+    with `renderer.undoVanillaRock`), less what Mo' Bends does in their place (a definition's
+    `renderer.sneakOffset` and 1.12's sneaking drop, a swimming player's drop); dying, sleeping and
+    gliding are vanilla's under any node. Mo' Bends' sword trail fades out. As `root` carries the
+    frame, it blends as any bone does: while a layer's `@fade` or a transition goes into or out of
+    the node, a swimming player turns from the animator's swimming pose to vanilla's tilt about one
+    pivot, by the same weight as its arms. It's smoothed as `root` is (its base smoothing, unless
+    the node's `smoothing` says otherwise: `{"root": 0}` follows vanilla's frame as it is). While
+    the node leaves `root` and `center` out (`bones`), the animator keeps the entity's frame.
   * `bones` lists the bones it takes, `root` and `center` included; by default, every bone the
     animator names anywhere (any layer, its extensions' included), which for the shipped animators
-    is every bone that moves.
+    is every bone that moves. Use `"bones": ["root"]` to take just the whole-body turn and
+    shift, leaving the limbs to the layers below.
   * If there is no vanilla pose to read (e.g. in the animation lab), the node writes nothing
     and the layers below show through.
-  * The node reads model parts only. A transform a mod applies to the whole entity outside
-    the model (e.g. Player Animation Library's `body` transform) isn't part of the pose.
+  * A transform a mod applies after the renderer turns the entity, such as Player Animation
+    Library's `body` transform, isn't part of the pose.
 
   The example pack `misc/examples/vanilla-pose-extension` bends Player Animation Library's poses
   while it plays something on the player.
 
   Rendering (26.x): the entity is animated once its render state is filled (every renderer's
   `extractRenderState`, and what mods add to it), and the vanilla model is posed from that state
-  with its own `setupAnim` ahead of its draw, the first time the node reads it in a frame; the
+  with its own `setupAnim` ahead of its draw, the first time the node reads a model part in a frame; the
   model is posed again before every draw, so this leaves nothing behind. Player Animation Library
   works out its animation only as the player is submitted, after that, so it's asked to do so
   first.
 
-  On 1.20.1 and 1.21.1 the first pose read runs the model's `prepareMobModel` and `setupAnim`
+  On 1.20.1 and 1.21.1 the first part read runs the model's `prepareMobModel` and `setupAnim`
   just before the renderer turns the entity. The renderer reuses that pose for the draw.
 
 ## Choosing the node

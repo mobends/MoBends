@@ -106,6 +106,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -146,6 +147,22 @@ public abstract class LivingEntityRendererMixin implements BendingEntityRenderer
         return mobends$bent;
     }
 
+    /**
+     * Turns {@code poseStack} as this render will turn the entity's frame further on: the renderer's
+     * {@code setupRotations}, the flip, its {@code scale} and the shift down to the model's origin.
+     */
+    @Unique
+    private void mobends$turn(LivingEntity entity, float partialTicks, float bob, float bodyYaw, PoseStack poseStack) {
+        //? if >=1.21 {
+        setupRotations(entity, poseStack, bob, bodyYaw, partialTicks, entity.getScale());
+        //?} else {
+        /*setupRotations(entity, poseStack, bob, bodyYaw, partialTicks);
+        *///?}
+        poseStack.scale(-1.0F, -1.0F, 1.0F);
+        scale(entity, poseStack, partialTicks);
+        poseStack.translate(0.0F, -1.501F, 0.0F);
+    }
+
     /** Vanilla has already set attackTime, riding and young, and computed the renderer's bob. */
     @Unique
     private static void mobends$poseVanilla(LivingEntity entity, EntityModel<LivingEntity> model, float partialTicks,
@@ -173,6 +190,17 @@ public abstract class LivingEntityRendererMixin implements BendingEntityRenderer
                                            @Share("posed") LocalRef<EntityModel<?>> posed) {
         return posed.get() != model;
     }
+
+    //? if >=1.21 {
+    @Shadow
+    protected abstract void setupRotations(LivingEntity entity, PoseStack poseStack, float bob, float bodyYaw, float partialTicks, float scale);
+    //?} else {
+    /*@Shadow
+    protected abstract void setupRotations(LivingEntity entity, PoseStack poseStack, float bob, float bodyYaw, float partialTicks);
+    *///?}
+
+    @Shadow
+    protected abstract void scale(LivingEntity entity, PoseStack poseStack, float partialTicks);
 
     /** A preview of the Mo' Bends menu has no name tag (the player's copy would show the player's name over it). */
     @Inject(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)
@@ -215,10 +243,10 @@ public abstract class LivingEntityRendererMixin implements BendingEntityRenderer
                                          float partialTicks, Operation<Void> original, @Share("posed") LocalRef<EntityModel<?>> posed) {
     *///?}
         EntityModel<LivingEntity> model = (EntityModel<LivingEntity>) renderer.getModel();
-        mobends$bent = BendsRenderer.beforeRotations(entity, model, partialTicks, args -> {
+        mobends$bent = BendsRenderer.beforeRender(entity, model, partialTicks, args -> new BendsRenderer.VanillaModel(() -> {
             mobends$poseVanilla(entity, model, partialTicks, bob, args);
             posed.set(model);
-        });
+        }, turned -> mobends$turn(entity, partialTicks, bob, bodyYaw, turned), bodyYaw));
         if (mobends$bent != null) {
             mobends$entityFrame.set(poseStack.last().pose());
             mobends$bodyYaw = bodyYaw;
