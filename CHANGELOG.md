@@ -20,17 +20,15 @@
 - The Settings window has a row, and a switch, for every entity type a mob animates: the zombie's
   model gives the zombie, the husk and the drowned a row each, the spider's the cave spider, the
   squid's the glow squid. The config keeps them in `animatedEntities`, by entity type.
+- The switches per entity type replace `keepEntityAsVanilla`. A config from 2.0.0-alpha.4 or
+  before keeps what it switched off: its patterns, and its mobs switched off (`animated`, per
+  model), become switches of the entity types they cover. A pattern of a mod that isn't installed
+  waits for a launch where it is.
 
 ### Fixed
 
 - A left-handed player spins the right way in the sword combo's last hit. It spun the way a
   right-handed one does, with its head and sword turned against the spin.
-
-### Removed
-
-- `keepEntityAsVanilla`, which the switches per entity type replace. A config from 2.0.0-alpha.4
-  or before keeps what it switched off: its patterns, and its mobs switched off (`animated`, per
-  model), become switches of the entity types they cover.
 
 ### Not yet
 

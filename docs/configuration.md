@@ -46,7 +46,8 @@ and kept entity types vanilla by pattern (`keepEntityAsVanilla`). The first time
 both become `animatedEntities` (`ClientConfig.migrateLegacySwitches`): a model switched off
 switches off every entity type it animates, and a pattern every registered entity type it
 matches. A model no type brings yet (its pack is off, or the server denies packs) stays in
-`animated` until one does.
+`animated` until one does, and a pattern no registered type matches yet (its mod isn't installed)
+in `keepEntityAsVanilla`.
 
 A server's rules for its players' resource packs are in its `config/mobends-server.json` (see
 [server-networking.md](server-networking.md)).
