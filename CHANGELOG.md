@@ -12,6 +12,8 @@
 
 - A left-handed player spins the right way in the sword combo's last hit. It spun the way a
   right-handed one does, with its head and sword turned against the spin.
+- A clip filtered to channels it has no keys for no longer changes the smoothing of a `root` or
+  `center` position another item wrote, which then snapped instead of easing in.
 
 ## 2.0.0-alpha.4
 
