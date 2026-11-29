@@ -60,6 +60,31 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
+### #473: enterPose is posed as the node starts, clip modifiers reach part offsets, and an item names only bones it writes
+
+Needs the first `core` release after 2.0.0-alpha.4. On `main` a node's `enterPose` is posed as the
+node starts, before its `update` list and `pose`, which read what its drivers write on the entry
+frame. A clip's `@smoothing`, `@snap` and `@vectorModes` on a part's position go to its offset, and
+only to the channels the item writes. And an item's `@smoothing` or `@vectorModes` that names a bone
+the item doesn't write (one a clip has no track of or no keyframes for, or its `bones` leaves out) is
+a load error, as is an `@vectorModes` for a bone whose position it doesn't write. An item that never
+says what it writes (an addon's driver with its own `ItemEffects`) still smooths both channels.
+
+On the current shared assets the new `core` refuses two animators: the spider's jump smooths `root`
+(`"root": 1.67`) and the player's swimming smooths `body` (`"body": 2`) on items that don't write
+them. On `main` four animators moved that smoothing onto the items that write those bones (the
+player's swimming and sword whirl, the spider's jump, the creeper's hunch), and they come here as
+shared assets.
+
+- [ ] Bump `core_version` (gradle.properties) to that release, and copy the shared assets from a
+      `main` commit with #473 (`misc/shared-assets.sh copy <ref>`), with the groups that copy needs
+      done first (#485's ids). Check that every animator loads.
+- [ ] Copy the passages of `misc/kumo-format.md` that say so from `main`: the `enterPose` sentences
+      under *Nodes*, the `@smoothing` and `@vectorModes` rows, and the paragraph after *The renderer
+      applies*.
+- [ ] Check that the animation lab passes without re-recording anything for #473, and in the game
+      that the player swims and whirls the sword, the spider jumps and the creeper hunches as before.
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
