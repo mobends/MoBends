@@ -8,6 +8,15 @@
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
 
+### Changed
+
+- A layer's smoothing stays in that layer: a bone a layer writes outright (not relative to what is
+  beneath) gets the smoothing that layer gives it, or its base smoothing, not what a layer below
+  smoothed it by. A pack's layer that relied on the layers below to ease its bones gives them a
+  `smoothing` of its own. The built-in animators' upper layers (planted feet, held items, the bow,
+  eating, the shield, the sword's slashes, the torch) now say what they took from below, so they
+  look nearly as before.
+
 ### Fixed
 
 - A left-handed player spins the right way in the sword combo's last hit. It spun the way a

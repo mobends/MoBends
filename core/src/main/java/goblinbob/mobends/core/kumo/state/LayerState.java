@@ -823,10 +823,20 @@ public class LayerState
         }
     }
 
+    /** The axes {@code dest} doesn't smooth take {@code beneath}'s. */
+    private static void fillSmoothing(Vec3f dest, Vec3f beneath)
+    {
+        if (Float.isNaN(dest.x)) dest.x = beneath.x;
+        if (Float.isNaN(dest.y)) dest.y = beneath.y;
+        if (Float.isNaN(dest.z)) dest.z = beneath.z;
+    }
+
     /**
      * Gives {@code missing} what {@code present} poses and it doesn't, as it is beneath the layer: a
      * full rotation, offset, vector or scale as {@code below} (a base pose) has it, a PRE / POST
      * rotation, an additive offset or vector or a relative scale as nothing (identity, zero, one).
+     * What it fills from beneath keeps beneath's smoothing too, so a side fading in or out over
+     * nothing smooths as the layers below do.
      */
     private static void fillFromBelow(Pose missing, Pose present, Pose below)
     {
@@ -835,6 +845,7 @@ public class LayerState
             BoneTarget m = missing.get(i);
             BoneTarget p = present.get(i);
 
+            BoneTarget beneath = below.get(i);
             if (p.hasRotation && !m.hasRotation)
             {
                 // Relative parts of the missing side fold onto what is beneath (see matchSpaces).
@@ -842,6 +853,8 @@ public class LayerState
                 {
                     below.absoluteRotation(i, m.rotation);
                     m.hasRotation = true;
+                    // As it is beneath the layer, smoothing included (see composite).
+                    if (Float.isNaN(m.smoothing)) m.smoothing = beneath.smoothing;
                 }
             }
             if (p.hasPre && !m.hasPre && !m.hasRotation)
@@ -857,14 +870,22 @@ public class LayerState
             if (p.hasOffset && !m.hasOffset)
             {
                 if (p.offsetAdditive) m.offset.set(0, 0, 0);
-                else below.absoluteOffset(i, m.offset);
+                else
+                {
+                    below.absoluteOffset(i, m.offset);
+                    fillSmoothing(m.offsetSmoothing, beneath.offsetSmoothing);
+                }
                 m.offsetAdditive = p.offsetAdditive;
                 m.hasOffset = true;
             }
             if (p.hasVector && !m.hasVector)
             {
                 if (p.vectorAdditive) m.vector.set(0, 0, 0);
-                else below.absoluteVector(i, m.vector);
+                else
+                {
+                    below.absoluteVector(i, m.vector);
+                    fillSmoothing(m.vectorSmoothing, beneath.vectorSmoothing);
+                }
                 m.vectorAdditive = p.vectorAdditive;
                 m.hasVector = true;
             }
@@ -906,6 +927,8 @@ public class LayerState
             relative.hasRotation = true;
             relative.hasPre = false;
             relative.hasPost = false;
+            // It builds on what is beneath, smoothing included, as a relative write does (see composite).
+            if (Float.isNaN(relative.smoothing)) relative.smoothing = below.get(slot).smoothing;
         }
         if (absolute.hasOffset && !absolute.offsetAdditive && relative.hasOffset && relative.offsetAdditive)
         {
@@ -914,6 +937,7 @@ public class LayerState
                 relative.offset.add(vectorBeneath.x, vectorBeneath.y, vectorBeneath.z);
             }
             relative.offsetAdditive = false;
+            fillSmoothing(relative.offsetSmoothing, below.get(slot).offsetSmoothing);
         }
         if (absolute.hasVector && !absolute.vectorAdditive && relative.hasVector && relative.vectorAdditive)
         {
@@ -922,6 +946,7 @@ public class LayerState
                 relative.vector.add(vectorBeneath.x, vectorBeneath.y, vectorBeneath.z);
             }
             relative.vectorAdditive = false;
+            fillSmoothing(relative.vectorSmoothing, below.get(slot).vectorSmoothing);
         }
         if (absolute.hasScale && !absolute.scaleRelative && relative.hasScale && relative.scaleRelative)
         {
@@ -1022,6 +1047,14 @@ public class LayerState
         }
     }
 
+    /** A layer's smoothing of a vector or an offset: all of it where it writes it in full (see {@link #composite}), else the axes it smooths. */
+    private static void takeSmoothing(boolean inFull, Vec3f src, Vec3f dst)
+    {
+        if (inFull || !Float.isNaN(src.x)) dst.x = src.x;
+        if (inFull || !Float.isNaN(src.y)) dst.y = src.y;
+        if (inFull || !Float.isNaN(src.z)) dst.z = src.z;
+    }
+
     private void composite(Pose layerPose, Pose animatorPose)
     {
         if (layerPose.hasVanillaFrame())
@@ -1069,13 +1102,13 @@ public class LayerState
                 dst.vectorStart.set(src.vectorStart);
             }
 
-            if (!Float.isNaN(src.smoothing)) dst.smoothing = src.smoothing;
-            if (!Float.isNaN(src.vectorSmoothing.x)) dst.vectorSmoothing.x = src.vectorSmoothing.x;
-            if (!Float.isNaN(src.vectorSmoothing.y)) dst.vectorSmoothing.y = src.vectorSmoothing.y;
-            if (!Float.isNaN(src.vectorSmoothing.z)) dst.vectorSmoothing.z = src.vectorSmoothing.z;
-            if (!Float.isNaN(src.offsetSmoothing.x)) dst.offsetSmoothing.x = src.offsetSmoothing.x;
-            if (!Float.isNaN(src.offsetSmoothing.y)) dst.offsetSmoothing.y = src.offsetSmoothing.y;
-            if (!Float.isNaN(src.offsetSmoothing.z)) dst.offsetSmoothing.z = src.offsetSmoothing.z;
+            // A layer's smoothing is its own: what it writes in full (a rotation, an offset, a
+            // vector) takes the smoothing the layer gives it, or none for the bone's base
+            // smoothing, not what the layers beneath smoothed it by. A relative write builds on what
+            // is beneath, its smoothing too, unless it gives its own.
+            if (src.hasRotation || !Float.isNaN(src.smoothing)) dst.smoothing = src.smoothing;
+            takeSmoothing(src.hasVector && !src.vectorAdditive, src.vectorSmoothing, dst.vectorSmoothing);
+            takeSmoothing(src.hasOffset && !src.offsetAdditive, src.offsetSmoothing, dst.offsetSmoothing);
             if (src.snap) dst.snap = true;
             if (src.restartX) dst.restartX = true;
             if (src.restartY) dst.restartY = true;
@@ -1084,11 +1117,6 @@ public class LayerState
             {
                 dst.vectorMode = src.vectorMode;
                 dst.vectorAsIs = src.vectorAsIs;
-                if (src.vectorAsIs)
-                {
-                    // Not the smoothing of the layers beneath: the bone's base smoothing.
-                    dst.vectorSmoothing.set(Float.NaN, Float.NaN, Float.NaN);
-                }
             }
             if (src.hasOffset) dst.offsetMode = src.offsetMode;
         }

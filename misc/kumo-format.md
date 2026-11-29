@@ -1083,12 +1083,17 @@ its animator reads it as `"canSpinAttack": {"live": {"and": ["option.spinAttack"
   reach its target, frame by frame: in a frame where nothing smooths a bone, it gets its base
   smoothing (0, at once, unless the model definition gives one), not what an earlier state gave it.
   A state that should ease the bones it takes over says so itself (or fades in, `transitionDuration`).
+* A layer's smoothing stays in that layer. A rotation, offset or position a layer writes outright
+  (not relative to what is beneath) gets the smoothing that layer gives it (an item's, the node's or
+  the layer's), or else the bone's base smoothing, not what the layers below smoothed it by. A
+  relative write (`pre`, `post`, an additive offset or position) builds on what is beneath, its
+  smoothing too, unless it gives its own. While a layer fades out (`@fade`), what it writes smooths
+  as the layers below do.
 * An offset vector written by two layers in one frame keeps only the last write; a vector
   re-aimed every frame on top of another writer is `retarget`. Where the write below snaps
   (`@snap`, a `snap` mode, `snapOnEnter`, `enterPose`), the smoothing above starts from the
   snapped value; a position written below without any smoothing isn't a snap, so a smoothed write
-  above keeps gliding from where the bone is. A position a layer writes without any smoothing (no
-  item's, node's or layer's) gets the bone's base smoothing, not what the layers below smoothed it by.
+  above keeps gliding from where the bone is.
 * Poses are declarative: what a frame shows depends only on what the layers write in that frame.
   Beneath the first layer is the rest pose (no rotation, no offset, a scale of one), never what an
   earlier frame left. A bone's rotation, position or scale that nothing writes in a frame goes back
