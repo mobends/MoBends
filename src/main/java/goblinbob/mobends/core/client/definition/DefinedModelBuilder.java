@@ -7,6 +7,7 @@ import goblinbob.mobends.core.client.model.BoxSide;
 import goblinbob.mobends.core.client.model.FaceRotation;
 import goblinbob.mobends.core.client.model.MutatedBox;
 import goblinbob.mobends.core.definition.BoneDefinition;
+import goblinbob.mobends.core.definition.BonePivots;
 import goblinbob.mobends.core.definition.BoxSplitter;
 import goblinbob.mobends.core.definition.EntityModelDefinition;
 import goblinbob.mobends.core.math.Quaternion;
@@ -109,9 +110,8 @@ final class DefinedModelBuilder {
     // --- building -------------------------------------------------------------------------------
 
     private void createParts() {
-        // Per bone, in model units: where it turns, and how far its boxes move into its frame (from
-        // where the vanilla part turned), and its segments.
-        Map<String, float[]> pivots = new HashMap<>();
+        // Per bone and segment, in model units: where it turns. Per bone: its segments.
+        BonePivots pivots = new BonePivots();
         Map<String, List<DefinedModelPart>> segmentsOf = new HashMap<>();
         for (BoneDefinition bone : definition.bones) {
             if (bone.overlay != null) {
@@ -128,7 +128,7 @@ final class DefinedModelBuilder {
             }
             float[] pivot;
             if (bone.position != null) {
-                pivot = parent == null ? bone.position.clone() : add(pivots.get(bone.parent), bone.position);
+                pivot = parent == null ? bone.position.clone() : pivots.from(bone.parent, bone.position);
             } else {
                 pivot = bone.pivot != null ? bone.pivot.clone() : turnsAt;
             }
@@ -153,7 +153,7 @@ final class DefinedModelBuilder {
                     part.drawnWithVanillaPart = bone.boxes != null && bone.parent != null && vanillaPartOfOrAbove(bone) != null;
                 }
             }
-            float[] position = parent == null ? pivot : subtract(pivot, pivots.get(bone.parent));
+            float[] position = parent == null ? pivot : pivots.relativeTo(bone.parent, pivot);
             part.position.set(position[0], position[1], position[2]);
             positions.put(bone.name, position);
             if (bone.restRotation != null) {
@@ -265,6 +265,10 @@ final class DefinedModelBuilder {
                     positions.put(name, new float[] { 0, 0, 0 });
                 }
             }
+            if (bone.split != null) {
+                // A bone can hang from a segment (a hand from the forearm).
+                pivots.putSegments(bone.name, bone.split.names, positions);
+            }
         }
     }
 
@@ -272,7 +276,7 @@ final class DefinedModelBuilder {
      * A bone laid over another: its boxes, in the frame of the bone it lies over (as vanilla turns
      * them both about that bone's point), split as that bone is, each piece riding its segment.
      */
-    private void createOverlay(BoneDefinition bone, Map<String, float[]> pivots, Map<String, List<DefinedModelPart>> segmentsOf) {
+    private void createOverlay(BoneDefinition bone, BonePivots pivots, Map<String, List<DefinedModelPart>> segmentsOf) {
         BoneDefinition under = definition.bone(bone.overlay);
         List<DefinedModelPart> underSegments = segmentsOf.get(bone.overlay);
         if (under == null || underSegments == null) {
@@ -281,7 +285,7 @@ final class DefinedModelBuilder {
         }
         ModelPart vanilla = vanillaParts.get(bone.name);
         float[] shift = shifts.get(bone.overlay);
-        pivots.put(bone.name, pivots.get(bone.overlay));
+        pivots.put(bone.name, pivots.of(bone.overlay));
         shifts.put(bone.name, shift);
 
         // One piece per segment underneath, each its child; only the first is posed by the data.
