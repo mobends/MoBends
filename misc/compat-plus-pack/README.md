@@ -13,7 +13,8 @@ gets a layer on top of the player's animator, which holds only where that mod is
     Minecraft 26.x; elsewhere the layer never holds.
 
 It needs a Mo' Bends with `core:mod_loaded` (2.0.0-alpha.5 and later). On an older one, the extension
-fails to load, with an error shown once, and Mo' Bends animates as usual.
+fails to load, with an error shown once, and Mo' Bends animates as usual. That's also Mo' Bends
+1.12.2 and 1.8.9 until they take the core that has it (see their TODO.md, *Keeping up with `main`*).
 
 Build the pack with `./gradlew :core:compatPlusPack -Ppack_signing_key=<file>`. It is written to
 `build/packs/` with a signature (`assets/mobends/bends/signature.json`), so servers that refuse
