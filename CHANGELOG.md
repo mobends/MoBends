@@ -19,6 +19,11 @@
   load error. An id names that entity type alone, so Mo' Bends' zombie definition lists the husk
   and the drowned, its spider the cave spider and its squid the glow squid. Keys are unchanged.
 
+### Not yet
+
+- The Legacy Mo' Bends pack names its entities by registry id too, which Mo' Bends 1.12.2 and 1.8.9
+  don't read yet: until they do, its next release doesn't load there.
+
 ## 2.0.0-alpha.4
 
 The first Mo' Bends for Minecraft 1.20.1 (Forge and Fabric) and 26.3 (Fabric and NeoForge),

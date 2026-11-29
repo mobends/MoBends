@@ -1219,6 +1219,8 @@ don't rename them. So:
   version; a mob added since by today's. An id names that type alone: a definition for the zombie
   that should bend the husk and the drowned lists them (`["minecraft:zombie", "minecraft:husk",
   "minecraft:drowned"]`). Class names were read until 2.0.0-alpha.4, and are a load error now.
+  Mo' Bends 1.12.2 and 1.8.9 still read a single class name, until they learn ids (see their
+  TODO.md, *Keeping up with `main`*).
 * **a model** (`model`) is Minecraft's by its 1.12 name (`net.minecraft.client.model.ModelBiped`),
   which `VanillaNames` translates; another mod's by its full name
   (`com.example.mymod.client.MyMobModel`), loaded as is. A `net.minecraft.` name is never loaded as
