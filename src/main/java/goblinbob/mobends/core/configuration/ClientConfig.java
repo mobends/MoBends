@@ -213,7 +213,8 @@ public final class ClientConfig {
      * Moves the switches of 2.0.0-alpha.4 and before to the entity types they switched off, once the
      * types are loaded: a mob switched off ({@code animated}, by its model's key) switches off every
      * entity type it animates, and {@code keepEntityAsVanilla} every registered entity type one of
-     * its patterns matches. A mob no type brings now (its pack is off, or the server denies packs)
+     * its patterns matches. A pattern that matches no registered type (its mod isn't installed)
+     * stays in {@code keepEntityAsVanilla} until a launch where it does. A mob no type brings now (its pack is off, or the server denies packs)
      * stays in {@code animated} until one does.
      *
      * @param registeredEntityTypes every entity type of the game, by id
@@ -222,15 +223,28 @@ public final class ClientConfig {
     public void migrateLegacySwitches(Collection<String> registeredEntityTypes, Function<String, Collection<String>> entityTypesOfModel) {
         boolean changed = false;
         if (values.keepEntityAsVanilla != null) {
-            for (String entityType : registeredEntityTypes) {
-                if (matchesAny(entityType, values.keepEntityAsVanilla)) {
-                    values.animatedEntities.put(entityType, false);
+            // A pattern that matches no entity type yet (a mod that isn't installed now) waits for a
+            // launch where it does; one that matched is done, so a type switched back on stays on.
+            List<String> waiting = new ArrayList<>();
+            List<String> moved = new ArrayList<>();
+            for (String pattern : values.keepEntityAsVanilla) {
+                boolean matched = false;
+                for (String entityType : registeredEntityTypes) {
+                    if (WildcardPattern.matchesLocation(entityType, pattern)) {
+                        values.animatedEntities.put(entityType, false);
+                        matched = true;
+                    }
                 }
+                (matched ? moved : waiting).add(pattern);
             }
-            MoBends.LOGGER.info("Mo' Bends: keepEntityAsVanilla {} in {} is now a switch per entity type (animatedEntities).",
-                    values.keepEntityAsVanilla, FILE_NAME);
-            values.keepEntityAsVanilla = null;
-            changed = true;
+            if (!moved.isEmpty()) {
+                MoBends.LOGGER.info("Mo' Bends: keepEntityAsVanilla {} in {} is now a switch per entity type (animatedEntities).",
+                        moved, FILE_NAME);
+            }
+            if (!moved.isEmpty() || waiting.isEmpty()) {
+                values.keepEntityAsVanilla = waiting.isEmpty() ? null : waiting;
+                changed = true;
+            }
         }
         if (values.animated != null) {
             Iterator<Map.Entry<String, Boolean>> entries = values.animated.entrySet().iterator();

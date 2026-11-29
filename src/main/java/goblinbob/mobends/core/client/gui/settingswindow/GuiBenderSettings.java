@@ -172,6 +172,8 @@ public class GuiBenderSettings implements IGuiListElement {
     public void draw(GuiGraphics graphics, int originX, int originY, int mouseX, int mouseY, float partialTicks) {
         layOut(originX, originY);
         boolean animated = ClientConfig.INSTANCE.isEntityAnimated(entityType);
+        // Another row can switch the same entity type (two models that name it): show the switch as it is.
+        toggleButton.setToggleState(animated);
         int rowX = originX + x;
         int rowY = originY + y;
         Font font = mc.font;
