@@ -42,16 +42,20 @@ comes with a pull request here that adds its steps below, under the `main` PR's 
 CONTRIBUTING.md, *Branches*). Steps that need a new `core` wait for its release; the others can be
 done right away. Once a group is done and merged here, delete it.
 
-### #488: `core:vanilla_pose`, a node that starts from the vanilla model's pose
+### #488, #499, #500: `core:vanilla_pose`, a node that starts from the vanilla model's pose
 
-Needs the `core` release after 2.0.0-alpha.4. On `main` a new node, `core:vanilla_pose`, is a
+Needs the `core` release after 2.0.0-alpha.4, with #499 and #500. On `main` a new node, `core:vanilla_pose`, is a
 `core:pose` node whose stack starts with the pose the vanilla model has this frame (with what other
 mods add to it), so layers can bend it. `core` asks the host for that pose through
 `IKumoSubject.getVanillaPose()`, which returns null by default: until this branch gives one, the node
 poses nothing and the layers below show through. `core` also tells the subject how much the
 entity's frame is vanilla's (`IKumoSubject.setEntityFrameVanilla`, 0..1, blended by fades and
-transitions); its default does nothing, and with no vanilla pose it's always 0. No shipped animator
-uses the node, so nothing changes in the assets or the lab's goldens.
+transitions); its default does nothing, and with no vanilla pose it's always 0. With #499
+`IVanillaPose.read` also gives each bone's scale (Player Animation Library scales parts), and with
+#500 the node reads `root` and `center` from the vanilla pose where the host gives them (the entity's
+own turn, which `main`'s renderer solves for so the bent draw matches vanilla's) and puts them at rest
+where it doesn't. No shipped animator uses the node, so nothing changes in the assets or the lab's
+goldens.
 
 - [ ] Build with that release (`core_version` in gradle.properties).
 - [ ] Copy the `core:vanilla_pose` passages of `misc/kumo-format.md` from `main` (the node in the list
@@ -59,12 +63,14 @@ uses the node, so nothing changes in the assets or the lab's goldens.
 - [ ] Check that the animation lab passes without re-recording anything, and that an animator with a
       `core:vanilla_pose` node loads in the game, showing the layers below.
 - [ ] (Later) Give the entity data a vanilla pose (`IVanillaPose`) to make the node work here: the
-      rotation and offset of each bone that draw it where vanilla's `setRotationAngles` puts its
-      part, as `VanillaPoseReader` on `main` works them out. The mutators replace vanilla's parts
-      here, so the vanilla pose has to be read before they're posed, or from a copy. Then have the
-      renderer use `setEntityFrameVanilla`'s weight as `main` does: vanilla's whole-entity turns by
-      that much (the swimming tilt, the golem's rock), the sneak offset by the rest, and the sword
-      trail faded by it; and read `core:orientation` components (the held items) at rest.
+      rotation, offset and scale of each bone that draw it where vanilla's `setRotationAngles` puts
+      its part, as `VanillaPoseReader` on `main` works them out. The mutators replace vanilla's parts
+      here, so the vanilla pose has to be read before they're posed, or from a copy. Give `root` the
+      entity's frame as `main` does since #500 (`DefinedRenderer.vanillaFrameAsRoot` solves for the
+      `root` that makes the bent draw match vanilla's: its whole-entity turns, the swimming tilt, the
+      golem's rock), so it fades and smooths as `root` does, and the renderer always draws a bent
+      entity its own way. `setEntityFrameVanilla`'s weight then only fades the sword trail. Read
+      `core:orientation` components (the held items) at rest.
 
 ### #392: The pig zombie's variant for later versions
 
