@@ -91,15 +91,18 @@ the key) but uses it whatever it says, so a file meant for other versions only w
 
 ### #473: enterPose is posed as the node starts, clip modifiers reach part offsets, and an item names only bones it writes
 
-Needs the first `core` release after 2.0.0-alpha.3. On `main` three things in the engine work as the
+Needs the first `core` release after 2.0.0-alpha.4. On `main` three things in the engine work as the
 format says. A node's `enterPose` is posed as the node starts, on top of the layers below, before
 its `update` list and `pose`, which read what its drivers write on the entry frame (since #463 it
 was posed when used, after them, so they read it a frame late). A clip's `@smoothing`, `@snap` and
 `@vectorModes` on a part's position go to its offset (they went to the position vector, which only
 `root` and `center` have), and only to the channels the item writes: a clip of `"head.rotation"`
 with `@snap` leaves an earlier translate of the head easing. And an item's `@smoothing` or
-`@vectorModes` that names a bone the item doesn't write is a load error (they smoothed what other
-items wrote); so is an `@vectorModes` for a bone whose position it doesn't write. `core`'s API only
+`@vectorModes` that names a bone the item doesn't write (one a clip has no track of or no keyframes
+for, or its `bones` leaves out) is a load error (they smoothed what other items wrote); so is an
+`@vectorModes` for a bone whose position it doesn't write. An item that never says what it writes (a
+driver here with its own `ItemEffects` that doesn't call `writes` and `requireWritten`) still smooths
+both channels, as before. `core`'s API only
 grows: `INodeState.start(context, below)`, a default method, and `LayerState.start(context, below)`;
 the lab's `layer.start(context)` still works. The lab's goldens didn't move on `main`.
 
