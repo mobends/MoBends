@@ -91,10 +91,11 @@ the key) but uses it whatever it says, so a file meant for other versions only w
 
 ### #457: A clip's bone with no keyframes doesn't count as written
 
-Needs the first `core` release after 2.0.0-alpha.3. On `main` a clip's bone with `"keyframes": []`
-no longer counts as written by the clip item: its `@snap` and `@smoothing` leave that bone alone (a
-snapping clip that listed `head` with no keyframes snapped the head's rotation from the items before
-it). All of it is in `core`; no asset changes.
+Needs the first `core` release after 2.0.0-alpha.4. On `main` a clip's bone with no keyframes (an
+empty list, `"keyframes": []`, or none given, `{"head": {}}`, which failed to load) no longer counts
+as written by the clip item: its `@snap` and `@smoothing` leave that bone alone (a snapping clip that
+listed `head` with no keyframes snapped the head's rotation from the items before it). All of it is in
+`core`; no asset changes.
 
 - [ ] Bump `core_version` (gradle.properties) to that release.
 - [ ] Copy the sentence `misc/kumo-format.md` adds on `main` after "Keyframes straddling the ±180°
