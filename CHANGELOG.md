@@ -54,6 +54,11 @@
   one-key clip moving the head eases there instead of jumping. They also leave alone what the clip
   doesn't write: a clip of `"head.rotation"` with `@snap` lets an earlier translate of the head ease.
 
+### Not yet
+
+- The Legacy Mo' Bends pack names its entities by registry id too, which Mo' Bends 1.12.2 and 1.8.9
+  don't read yet: until they do, its next release doesn't load there.
+
 ## 2.0.0-alpha.4
 
 The first Mo' Bends for Minecraft 1.20.1 (Forge and Fabric) and 26.3 (Fabric and NeoForge),
