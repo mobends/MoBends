@@ -60,6 +60,18 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
+### #457: A clip's bone with no keyframes doesn't count as written
+
+Needs the first `core` release after 2.0.0-alpha.4. On `main` a clip's bone with no keyframes (an
+empty list, or none given: `{"head": {}}`, which failed to load) no longer counts as written by the
+clip item: its `@snap` and `@smoothing` leave that bone alone. All of it is in `core`; no asset
+changes.
+
+- [ ] Bump `core_version` (gradle.properties) to that release.
+- [ ] Copy the sentence `misc/kumo-format.md` adds on `main` after "Keyframes straddling the ±180°
+      wrap interpolate the short way."
+- [ ] Run the animation lab. Its goldens shouldn't change (`main`'s didn't).
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
