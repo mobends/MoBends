@@ -7,6 +7,11 @@
 - Type and extension files can say which Minecraft versions they're for, with `@when`
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
+- `core:vanilla_pose`, a node that starts from the pose the entity's vanilla model has this frame,
+  with what other mods add to it (Player Animation Library, which Better Combat and emote mods
+  animate the player with). The entity is still drawn bent, so the node's own items and the layers
+  above can bend that pose further, and it fades in and out like any other pose. On 1.20.1, 1.21.1
+  and 26.3.
 
 ### Changed
 
