@@ -60,6 +60,29 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
+### #486: Asking which mods are installed
+
+Needs the first `core` with `InstalledMods` (the release after `core-2.0.0-alpha.4`). On `main`, KUMO
+can ask which mods are installed: `core:mod_loaded` and `core:mod_version` are the core's, like
+`core:minecraft_version`, and the host tells the core what's installed at start-up. Without that call
+here, every use of them is a load error on 1.8.9: the Mo' Bends Compat+ pack (`misc/compat-plus-pack`
+on `main`) would be left out with an error instead of loading and doing nothing.
+
+- [ ] Bump `core_version` in `gradle.properties` to that release.
+- [ ] Where the core is told the Minecraft version (`MinecraftVersion.set`), tell it what's installed,
+      from Forge's mod list (asked when an expression is compiled, so after mod loading):
+      `InstalledMods.set(modId -> { ModContainer mod = Loader.instance().getIndexedModList().get(modId);
+      return mod == null ? null : mod.getVersion(); });`
+- [ ] Do the same in the lab's `LabBootstrap.ensure`, with no mods installed:
+      `InstalledMods.set(modId -> null);`.
+- [ ] Register `mobends:compat_pal_animation_playing` in `DefaultAddon`, holding for nothing: there's
+      no Player Animation Library on 1.8.9, but the Compat+ pack names it, and an operation that isn't
+      registered is a load error even under a condition that folds to false. A boolean entity reader
+      on `EntityPlayer` that returns `false` does.
+- [ ] Document the operations in `misc/kumo-format.md` as on `main`, and mention them in CHANGELOG.md.
+- [ ] Check in the game with the Compat+ pack from `main` (copied into `resourcepacks`): it loads
+      without an error, and the player bends as without it.
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
