@@ -37,6 +37,11 @@
 - A `root` or `center` position that nothing smooths gets the model definition's base smoothing
   for it (`"smoothing": {"root": {"position": 10}}`), and a `retarget` in an item's `@vectorModes`
   stays one. Both used to be applied as is.
+- What a node's `enterPose` writes to its drivers is read by the node's `update` list and `pose` on
+  the frame the node is entered, not a frame late.
+- A clip's `@smoothing`, `@snap` and `@vectorModes` on a part's position smooth its offset, so a
+  one-key clip moving the head eases there instead of jumping. They also leave alone what the clip
+  doesn't write: a clip of `"head.rotation"` with `@snap` lets an earlier translate of the head ease.
 
 ## 2.0.0-alpha.4
 
