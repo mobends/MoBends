@@ -265,7 +265,7 @@ public final class VanillaPoseReader implements IVanillaPose {
         // Its scale along its own axes (where its boxes' axes lie on the part's), less its parent's.
         Vector3f frameScale = alongAxes(boxTurn, vanillaScale, new Vector3f());
         Vector3f fromParent = alongAxes(new Quaternionf(parentRotation).conjugate().mul(frame), parentScale, new Vector3f());
-        solved.scale.set(frameScale.x / fromParent.x, frameScale.y / fromParent.y, frameScale.z / fromParent.z);
+        solved.scale.set(ratio(frameScale.x, fromParent.x), ratio(frameScale.y, fromParent.y), ratio(frameScale.z, fromParent.z));
 
         // Its rotation: that, less its parent's (unless it doesn't turn with it), less its rest rotation.
         Quaternionf local = new Quaternionf(frame);
@@ -279,7 +279,11 @@ public final class VanillaPoseReader implements IVanillaPose {
 
         // Its offset: from where it sits in its parent's (scaled) frame to where that frame puts it.
         vector.set(origin).sub(parentOrigin);
-        parentRotation.conjugate(inverse).transform(vector).div(parentScale);
+        parentRotation.conjugate(inverse).transform(vector);
+        // A parent scaled to nothing hides the bone: it stays where it sits, with no offset.
+        vector.set(parentScale.x == 0 ? position.x : vector.x / parentScale.x,
+                parentScale.y == 0 ? position.y : vector.y / parentScale.y,
+                parentScale.z == 0 ? position.z : vector.z / parentScale.z);
         solved.offset.set(vector.x - position.x, vector.y - position.y, vector.z - position.z);
         solved.posed = true;
 
@@ -307,7 +311,7 @@ public final class VanillaPoseReader implements IVanillaPose {
         return ax >= ay && ax >= az ? 0 : ay >= az ? 1 : 2;
     }
 
-    /** A part's scale against its rest scale, 1 where the rest is no scale at all. */
+    /** A scale against another (a part's rest scale, a parent's), 1 where that other is no scale at all. */
     private static float ratio(float scale, float rest) {
         return rest == 0 ? 1 : scale / rest;
     }
