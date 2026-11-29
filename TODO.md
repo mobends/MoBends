@@ -60,6 +60,27 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
+### #488, #499, #500, #501: `core:vanilla_pose`, a node that starts from the vanilla model's pose
+
+Needs the `core` release after 2.0.0-alpha.4 with #499 and #500. On `main` a new node,
+`core:vanilla_pose`, is a `core:pose` node whose stack starts with the pose the vanilla model has this
+frame (with what other mods add to it), so layers can bend it. `core` asks the host for that pose
+through `IKumoSubject.getVanillaPose()`, which returns null by default: until this branch gives one,
+the node poses nothing and the layers below show through. With #499 `IVanillaPose.read` also gives
+each bone's scale, and with #500 the node reads `root` and `center` from the vanilla pose where the
+host gives them (the entity's own turn, which the renderer solves for), and puts them at rest where it
+doesn't. No shipped animator uses the node, so nothing changes in the shared assets or the goldens.
+
+- [ ] Build with that release (`core_version` in gradle.properties).
+- [ ] Copy the `core:vanilla_pose` passages of `misc/kumo-format.md` from `main` (the node in the list
+      of node types, and its entry under *Nodes*), saying that on 1.8.9 it poses nothing yet.
+- [ ] Check that the animation lab passes without re-recording anything, and that an animator with a
+      `core:vanilla_pose` node loads in the game, showing the layers below.
+- [ ] (Later) Give the entity data a vanilla pose (`IVanillaPose`) to make the node work here: each
+      bone's rotation, offset and scale that draw it where vanilla's `setRotationAngles` puts its
+      part, as `VanillaPoseReader` on `main` works them out, and `root` as the renderer's frame
+      solved so the bent draw matches vanilla's (`DefinedRenderer.vanillaFrameAsRoot` on `main`).
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
