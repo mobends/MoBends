@@ -161,6 +161,7 @@
         "bow_right": {
           "@define": {"aimedBowTicks": {"live": {"min": ["entityItemUseTicks", 15]}}},
           "core:pose": {
+            "smoothing": {"leftForeArm": {"rotation": 3.33}},
             "pose": [
               {
                 "core:clip": {"animationKey": "mobends:bends/animations/player/center_zero.json"},
@@ -275,6 +276,7 @@
         "bow_left": {
           "@define": {"aimedBowTicks": {"live": {"min": ["entityItemUseTicks", 15]}}},
           "core:pose": {
+            "smoothing": {"rightForeArm": {"rotation": 3.33}},
             "pose": [
               {
                 "core:clip": {"animationKey": "mobends:bends/animations/player/center_zero.json"},
@@ -539,6 +541,7 @@
             },
             "slash_up": {
               "core:pose": {
+                "smoothing": {"leftLeg": {"rotation": 3.33}, "rightLeg": {"rotation": 3.33}, "rightForeLeg": {"rotation": 3.33}},
                 "pose": [
                   {
                     "@when": {"and": [{"lt": ["entityTicksAfterAttack", 4]}, {"mobends:attack_action": ["sword"]}]},
@@ -619,6 +622,7 @@
             },
             "slash_inward": {
               "core:pose": {
+                "smoothing": {"leftLeg": {"rotation": 3.33}, "rightLeg": {"rotation": 3.33}, "rightForeLeg": {"rotation": 3.33}},
                 "pose": [
                   {
                     "@when": {"and": [{"lt": ["entityTicksAfterAttack", 4]}, {"mobends:attack_action": ["sword"]}]},
@@ -699,6 +703,7 @@
             },
             "slash_down": {
               "core:pose": {
+                "smoothing": {"leftHeldItem": {"rotation": 3.33}, "rightHeldItem": {"rotation": 3.33}},
                 "pose": [
                   {
                     "@when": {"and": [{"lt": ["entityTicksAfterAttack", 4]}, {"mobends:attack_action": ["sword"]}]},
@@ -1058,6 +1063,7 @@
         "planted": {
           "@define": {"onFeet": {"state": 0}, "turnLag": {"state": 0}},
           "core:pose": {
+            "smoothing": {"leftLeg": {"rotation": 3.33}, "rightLeg": {"rotation": 3.33}, "leftForeLeg": {"rotation": 3.33}, "rightForeLeg": {"rotation": 3.33}, "root": {"rotation": 1.665}},
             "pose": [
               {
                 "core:accumulate": {

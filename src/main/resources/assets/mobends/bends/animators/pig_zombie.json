@@ -55,6 +55,7 @@
       "nodes": {
         "slash": {
           "core:pose": {
+            "smoothing": {"leftLeg": {"rotation": 3.33}, "rightLeg": {"rotation": 3.33}, "rightForeLeg": {"rotation": 3.33}},
             "pose": [
               {
                 "core:clip": {

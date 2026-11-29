@@ -81,6 +81,7 @@
       "nodes": {
         "planted": {
           "core:pose": {
+            "smoothing": {"leftLeg": {"rotation": 1}, "rightLeg": {"rotation": 1}, "leftForeLeg": {"rotation": 3.33}, "rightForeLeg": {"rotation": 3.33}, "root": {"rotation": 1.665}},
             "pose": [
               {
                 "core:accumulate": {
