@@ -80,6 +80,13 @@ shared assets.
 - [ ] Bump `core_version` (gradle.properties) to that release, and copy the shared assets from a
       `main` commit with #473 (`misc/shared-assets.sh copy <ref>`), with the groups that copy needs
       done first (#485's ids). Check that every animator loads.
+- [ ] With that release, `mobends:cape` (`standard/kumo/CapeDriver`) says what it writes, as
+      `main`'s does (`writes(slot, true, false)`, then `requireWritten`), so a cape `@smoothing` that
+      names another bone is refused here too.
+- [ ] Take `animation-lab/tools/gen_animators.ts` from the same `main` commit (it isn't a shared
+      asset, but generates the shared player, spider and creeper animators' counterparts here), and
+      check that `./gradlew generateAnimators` leaves `git status` clean. Otherwise the next run
+      brings back the smoothing the new `core` refuses.
 - [ ] Copy the passages of `misc/kumo-format.md` that say so from `main`: the `enterPose` sentences
       under *Nodes*, the `@smoothing` and `@vectorModes` rows, and the paragraph after *The renderer
       applies*.
