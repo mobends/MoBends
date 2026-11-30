@@ -89,6 +89,22 @@ the key) but uses it whatever it says, so a file meant for other versions only w
       with versions around 1.12.2 (`["<", "1.10"]` doesn't hold here).
 - [ ] Take `misc/kumo-format.md`'s passages on it from `main`.
 
+### #505: A bone can hang from a split bone's segment
+
+Doesn't need a new `core`. On `main` a bone in a model definition can hang from a segment of a split
+bone (a wrist with `"parent": "rightForeArm"` under a right arm split at the elbow): each segment
+records where it turns, chained from the segment before it, and a bone parented to one is placed
+from that pivot, with `"pivot"` or `"position"`. Here `DefinedMutator.createParts` only records whole
+bones' pivots, so such a bone has none to start from and the model can't be built. No built-in
+definition does it yet, but a pack's that does loads on `main`.
+
+- [ ] Port it from `main`: `BonePivots` (`core/definition`), and `DefinedMutator` placing a bone from
+      `pivots.from(parent, position)` and `pivots.relativeTo(parent, pivot)`, with the split bone's
+      segments put in (`putSegments`) as `DefinedModelBuilder` does.
+- [ ] Port the lab's `BonePivotsTest`, and take the `bones[].parent` row of `misc/kumo-format.md`
+      from `main`.
+- [ ] Check in the game that the split arms and legs still sit where they did.
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
