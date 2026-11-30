@@ -42,9 +42,10 @@ comes with a pull request here that adds its steps below, under the `main` PR's 
 CONTRIBUTING.md, *Branches*). Steps that need a new `core` wait for its release; the others can be
 done right away. Once a group is done and merged here, delete it.
 
-### #488, #499, #500: `core:vanilla_pose`, a node that starts from the vanilla model's pose
+### #488, #499, #500, #501: `core:vanilla_pose`, a node that starts from the vanilla model's pose
 
-Needs the `core` release after 2.0.0-alpha.4, with #499 and #500. On `main` a new node, `core:vanilla_pose`, is a
+Needs the `core` release after 2.0.0-alpha.4, with #499 and #500 (#501 reads the vanilla pose on
+1.21.1 and 1.20.1, and changes nothing in `core`). On `main` a new node, `core:vanilla_pose`, is a
 `core:pose` node whose stack starts with the pose the vanilla model has this frame (with what other
 mods add to it), so layers can bend it. `core` asks the host for that pose through
 `IKumoSubject.getVanillaPose()`, which returns null by default: until this branch gives one, the node
