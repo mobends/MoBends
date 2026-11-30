@@ -63,27 +63,27 @@ them. The type file gives the model to your entities, the way Mo' Bends gives it
 ```json
 {
   "formatVersion": 2,
-  "id": "mymod:my_mob",
+  "id": "mymod:mymod/my_mob",
   "selector": {"core:entity_type": ["mymod:my_mob"]},
   "model": "mymod:bends/models/my_mob.json"
 }
 ```
 
-Give it its model's key as id (your mod id and your entity's id, `mymod:my_mob`, or the
-definition's `key`), so extensions and the user's settings name it the way they name Mo' Bends'
-mobs. The selector says which entities get the model: list every entity type of yours it's for
-(a subclass of your mob isn't covered unless it's listed). See *Type files* in
-`misc/kumo-format.md`.
+Give it its model's key as id: the definition's namespace, then your entity's id with its namespace
+kept in the path (`mymod:mymod/my_mob`), or the definition's `key` in its place (`"key": "my_mob"`
+makes it `mymod:my_mob`), so extensions and the user's settings name it the way they name Mo' Bends'
+mobs. The selector says which entities get the model: list every entity type of yours it's for (a
+subclass of your mob isn't covered unless it's listed). See *Type files* in `misc/kumo-format.md`.
 
 The definition names your entity by its
-registry id (`mymod:my_mob`) or its full class name (which also covers its subclasses), your model
-by its full class name, which loaders don't rename, and each bone's part by its path in your
+registry id (`mymod:my_mob`, and every other entity type of yours it's for), your model by its full
+class name, which loaders don't rename, and each bone's part by its path in your
 model's part tree (the names you gave `addOrReplaceChild`), or by your model's `ModelPart` field:
 
 ```json
 {
   "formatVersion": 2,
-  "entity": "com.example.mymod.entity.MyMob",
+  "entity": "mymod:my_mob",
   "model": "com.example.mymod.client.MyMobModel",
   "animator": "mymod:bends/animators/my_mob.json",
   "bones": [
