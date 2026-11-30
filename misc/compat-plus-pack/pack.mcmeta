@@ -1,7 +1,9 @@
 {
   "pack": {
     "pack_format": 3,
-    "supported_formats": [3, 34],
+    "supported_formats": [3, 97],
+    "min_format": 3,
+    "max_format": 97,
     "description": "Mo' Bends Compat+: Mo' Bends gets along with other mods"
   }
 }
