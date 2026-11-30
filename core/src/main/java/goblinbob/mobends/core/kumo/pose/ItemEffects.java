@@ -177,14 +177,22 @@ public class ItemEffects
     /**
      * What the item writes of a bone ({@link #ROTATION}, {@link #POSITION}): an item that moves bones,
      * its position alone; 0 for none. An item that never says what it writes (that never calls
-     * {@link #requireWritten}), an addon's driver say, is taken to write both of every bone, as it
-     * was before items said so.
+     * {@link #requireWritten}), an addon's driver say, gets its effects as before items said so: an
+     * item that moves bones on their positions, any other on a part's rotation (not its offset) and
+     * on what {@link #writes} says of an entity bone, else on both its rotation and position.
      */
     private int channels(int slot)
     {
         if (!told)
         {
-            return positions ? POSITION : BOTH;
+            if (positions) return POSITION;
+            if (!skeleton.isEntityBone(slot)) return ROTATION;
+            int said = 0;
+            for (int i = 0; i < channelSlots.length; i++)
+            {
+                if (channelSlots[i] == slot) said |= channelMasks[i];
+            }
+            return said == 0 ? BOTH : said;
         }
         int channels = 0;
         for (int i = 0; i < channelSlots.length; i++)
@@ -287,7 +295,9 @@ public class ItemEffects
         for (int i = 0; i < modeSlots.length; i++)
         {
             int slot = modeSlots[i];
-            if (skeleton.isEntityBone(slot)) pose.get(slot).vectorMode = modes[i];
+            // A part's position is its offset; an item that never said what it writes moves no part's
+            // but by moving bones, as before.
+            if (skeleton.isEntityBone(slot) || (!told && !positions)) pose.get(slot).vectorMode = modes[i];
             else pose.get(slot).offsetMode = modes[i];
         }
     }

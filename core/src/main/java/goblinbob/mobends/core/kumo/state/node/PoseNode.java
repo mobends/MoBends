@@ -468,6 +468,11 @@ public class PoseNode implements INodeState
             {
                 BoneTarget entered = enterPose.get(slot);
                 BoneTarget target = pose.get(slot);
+                // Started with nothing beneath (start without the layers below), an override entry
+                // left the axes it leaves out unknown: they keep what is beneath now, or rest.
+                if (entered.hasOffset && !entered.offsetAdditive) keepBeneath(entered.offset, pose.getBelow(), slot, OFFSET);
+                if (entered.hasVector && !entered.vectorAdditive) keepBeneath(entered.vector, pose.getBelow(), slot, VECTOR);
+                if (entered.hasScale && !entered.scaleRelative) keepBeneath(entered.scale, pose.getBelow(), slot, SCALE);
                 if (entered.hasRotation || entered.hasPre || entered.hasPost)
                 {
                     if (target.hasRotation || target.hasPre || target.hasPost)
@@ -564,6 +569,24 @@ public class PoseNode implements INodeState
         {
             ItemEffects.applyOffsetSmoothing(target, value);
         }
+    }
+
+    private static final int OFFSET = 0, VECTOR = 1, SCALE = 2;
+
+    /** Puts the axes of {@code v} that are NaN at what {@code below} has of the bone's offset, vector or scale so far (rest, with nothing below). */
+    private static void keepBeneath(Vec3f v, Pose below, int slot, int channel)
+    {
+        if (!Float.isNaN(v.x) && !Float.isNaN(v.y) && !Float.isNaN(v.z)) return;
+        Vec3f beneath = channel == SCALE ? new Vec3f(1, 1, 1) : new Vec3f();
+        if (below != null)
+        {
+            if (channel == VECTOR) below.vectorSoFar(slot, beneath);
+            else if (channel == SCALE) below.scaleSoFar(slot, beneath);
+            else below.offsetSoFar(slot, beneath);
+        }
+        if (Float.isNaN(v.x)) v.x = beneath.x;
+        if (Float.isNaN(v.y)) v.y = beneath.y;
+        if (Float.isNaN(v.z)) v.z = beneath.z;
     }
 
     private static boolean isUnsmoothed(Vec3f smoothing)

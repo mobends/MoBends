@@ -17,8 +17,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * An item that never says what it writes (an addon's driver that makes its own {@link ItemEffects})
- * gets its {@code @smoothing} on everything of the bones it wrote, as before items said what they
- * write; one that does gets it on that alone.
+ * gets its {@code @smoothing} as before items said what they write: on a part's rotation, not its
+ * offset, and on what {@link ItemEffects#writes} says of an entity bone. One that does say gets it
+ * on what it writes.
  */
 public class UntoldItemEffectsTest
 {
@@ -31,25 +32,42 @@ public class UntoldItemEffectsTest
         return pose;
     }
 
-    private static ItemEffects effects(Skeleton skeleton) throws MalformedKumoTemplateException
+    private static ItemEffects effects(Skeleton skeleton, String bone) throws MalformedKumoTemplateException
     {
         SmoothingTemplate smoothing = new SmoothingTemplate();
-        smoothing.entries.put("head", new float[] { 5, 5, 5 });
+        smoothing.entries.put(bone, new float[] { 5, 5, 5 });
         return new ItemEffects(ExpressionScope.root(new VariableTable()), skeleton, smoothing, Collections.emptyMap(), false);
     }
 
     @Test
-    public void anItemThatNeverSaysWhatItWritesSmoothsBothChannels() throws MalformedKumoTemplateException
+    public void anItemThatNeverSaysWhatItWritesSmoothsAPartsRotationAlone() throws MalformedKumoTemplateException
     {
         Skeleton skeleton = new Skeleton();
         int head = skeleton.indexOf("head");
-        ItemEffects effects = effects(skeleton);
+        ItemEffects effects = effects(skeleton, "head");
         Pose pose = posedHead(skeleton, head);
 
         effects.apply(pose, new int[] { head }, null);
 
         assertEquals(5F, pose.get(head).smoothing, 0F);
-        assertEquals(5F, pose.get(head).offsetSmoothing.x, 0F);
+        assertTrue("the offset unsmoothed: " + pose.get(head).offsetSmoothing.x, Float.isNaN(pose.get(head).offsetSmoothing.x));
+    }
+
+    @Test
+    public void anItemThatNeverSaysWhatItWritesStillSaysWhatItWritesOfTheRoot() throws MalformedKumoTemplateException
+    {
+        Skeleton skeleton = new Skeleton();
+        int root = skeleton.indexOf("root");
+        ItemEffects effects = effects(skeleton, "root");
+        effects.writes(root, false, true);
+        Pose pose = new Pose(skeleton);
+        pose.composeRotation(root, new Quaternion(), Pose.Space.OVERRIDE);
+        pose.composeVector(root, 0, 1, 0, Pose.Space.OVERRIDE);
+
+        effects.apply(pose, new int[] { root }, null);
+
+        assertTrue("the rotation unsmoothed: " + pose.get(root).smoothing, Float.isNaN(pose.get(root).smoothing));
+        assertEquals(5F, pose.get(root).vectorSmoothing.y, 0F);
     }
 
     @Test
@@ -57,7 +75,7 @@ public class UntoldItemEffectsTest
     {
         Skeleton skeleton = new Skeleton();
         int head = skeleton.indexOf("head");
-        ItemEffects effects = effects(skeleton);
+        ItemEffects effects = effects(skeleton, "head");
         effects.writes(head, true, false);
         effects.requireWritten("the test's item");
         Pose pose = posedHead(skeleton, head);

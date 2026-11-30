@@ -23,8 +23,10 @@
 - An item's `@smoothing` or `@vectorModes` that names a bone the item doesn't write (a bone its clip
   has no track of or no keyframes for, or its `bones` leaves out, another bone than a
   `core:rotate`'s or a `core:translate`'s) is a load error, and so is an `@vectorModes` for a bone
-  whose position the item doesn't write. It used to smooth what other items wrote. The player's swimming and sword whirl, the
-  spider's jump and the creeper's hunch smooth those bones on the items that write them, as before.
+  whose position the item doesn't write. It used to smooth what other items wrote. The player's
+  swimming and sword whirl, the spider's jump and the creeper's hunch smooth those bones on the
+  items that write them, as before. An addon's driver that doesn't say what it writes keeps its
+  effects as they were.
 
 ### Fixed
 

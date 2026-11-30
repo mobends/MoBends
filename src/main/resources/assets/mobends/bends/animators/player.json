@@ -2585,12 +2585,7 @@
                       "animationKey": "mobends:bends/animations/player/slash_whirl_still.json",
                       "bones": ["leftLeg", "rightLeg", "leftForeLeg", "rightForeLeg"]
                     },
-                    "@smoothing": {
-                      "leftLeg": 3.33,
-                      "rightLeg": 3.33,
-                      "leftForeLeg": 3.33,
-                      "rightForeLeg": 3.33
-                    }
+                    "@smoothing": {"leftLeg": 3.33, "rightLeg": 3.33, "leftForeLeg": 3.33, "rightForeLeg": 3.33}
                   },
                   {
                     "@when": {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
