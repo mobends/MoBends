@@ -104,6 +104,9 @@ reads a single class name (`DefinedBenders.entityClass`), so they don't load her
       reading a single class name too: packs made for 1.12.2 name classes.
 - [ ] Copy `misc/kumo-format.md`'s `entity` row and *Field names* bullet from `main`, saying that
       1.12.2 reads a class name as well, and mention it in CHANGELOG.md.
+- [ ] Skip an id 1.12.2 doesn't have, as an id this version doesn't know (`main`'s `VanillaNames`
+      and `misc/kumo-format.md`, *Field names*), instead of failing the definition: the Legacy
+      pack's `zombie.json` names `minecraft:drowned`, which came after 1.12.2.
 - [ ] Check that the lab passes, and in the game with the Legacy pack built from `main`
       (`./gradlew :core:legacyPack` there): the player and the zombies bend as with the pack's
       previous release.
