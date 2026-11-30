@@ -20,6 +20,13 @@
   of its own. The built-in animators' upper layers (held items, the bow, eating, the shield, the
   sword's stance and slashes, punches, the torch) now say what they took from below, so they look
   nearly as before.
+- An item's `@smoothing` or `@vectorModes` that names a bone the item doesn't write (a bone its clip
+  has no track of or no keyframes for, or its `bones` leaves out, another bone than a
+  `core:rotate`'s or a `core:translate`'s) is a load error, and so is an `@vectorModes` for a bone
+  whose position the item doesn't write. It used to smooth what other items wrote. The player's
+  swimming and sword whirl, the spider's jump and the creeper's hunch smooth those bones on the
+  items that write them, as before. An addon's driver that doesn't say what it writes keeps its
+  effects as they were.
 
 ### Fixed
 
@@ -32,6 +39,11 @@
 - A `root` or `center` position that nothing smooths gets the model definition's base smoothing
   for it (`"smoothing": {"root": {"position": 10}}`), and a `retarget` in an item's `@vectorModes`
   stays one. Both used to be applied as is.
+- What a node's `enterPose` writes to its drivers is read by the node's `update` list and `pose` on
+  the frame the node is entered, not a frame late.
+- A clip's `@smoothing`, `@snap` and `@vectorModes` on a part's position smooth its offset, so a
+  one-key clip moving the head eases there instead of jumping. They also leave alone what the clip
+  doesn't write: a clip of `"head.rotation"` with `@snap` lets an earlier translate of the head ease.
 
 ## 2.0.0-alpha.4
 

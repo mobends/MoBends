@@ -116,17 +116,7 @@
                   "animationKey": "mobends:bends/animations/spider/jump.json",
                   "bones": ["leg1", "leg2", "leg3", "leg4", "leg5", "leg6", "leg7", "leg8"]
                 },
-                "@smoothing": {
-                  "leg1": 1,
-                  "leg2": 1,
-                  "leg3": 1,
-                  "leg4": 1,
-                  "leg5": 1,
-                  "leg6": 1,
-                  "leg7": 1,
-                  "leg8": 1,
-                  "root": 1.67
-                }
+                "@smoothing": {"leg1": 1, "leg2": 1, "leg3": 1, "leg4": 1, "leg5": 1, "leg6": 1, "leg7": 1, "leg8": 1}
               },
               {
                 "core:rotate": {
@@ -272,7 +262,7 @@
               {"core:rotate": {"bone": "head", "axis": "y", "angle": "entityHeadYaw"}, "@space": "pre"},
               {
                 "core:clip": {"animationKey": "mobends:bends/animations/spider/rest.json"},
-                "@smoothing": {"center": 1},
+                "@smoothing": {"center": 1, "root": 1.67},
                 "@vectorModes": {"center": "slide"}
               }
             ]
