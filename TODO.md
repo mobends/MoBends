@@ -113,11 +113,19 @@ the lab's `layer.start(context)` still works. The lab's goldens didn't move on `
       `@smoothing` and `@vectorModes` from `slash_whirl_still`'s clip (it has no root track). In
       `spider.json`, the jump node's `"root": 1.67` from the leg clip to the `rest.json` clip. In
       `creeper.json`, the hunch node's `"lowerBody": 2` from the body's rotate to the lowerBody's.
+- [ ] The same in `animation-lab/tools/gen_animators.ts`, which generates `player.json` and
+      `spider.json` (`main`'s #473 has it): `swim_common`'s `body: 2` onto `swim_surface_arms`, the
+      whirl's `slash_whirl_still` item without `root.position`, and the spider jump's `root: 1.67`
+      onto its `rest` clip. Check that `./gradlew generateAnimators` then leaves `git status` clean,
+      or the next run undoes the JSON, which the new `core` refuses.
 - [ ] Build with that release (`core_version` in gradle.properties), and check that every animator
       loads.
+- [ ] With that release, `mobends:cape` (`standard/kumo/CapeDriver`) says what it writes, as
+      `main`'s does (`writes(slot, true, false)`, then `requireWritten`), so a cape `@smoothing` that
+      names another bone is refused here too.
 - [ ] Copy the passages of `misc/kumo-format.md` that say so from `main`: the `enterPose` sentences
-      under *Nodes* (they replace the ones #443, #446 and #463 copy), the `@smoothing` and
-      `@vectorModes` rows, and the paragraph after *The renderer applies*.
+      under *Nodes* (they replace the ones this branch has), the `@smoothing` and `@vectorModes`
+      rows, and the paragraph after *The renderer applies*.
 - [ ] Check that the animation lab passes without re-recording anything, and in the game that the
       player, the biped mobs and the iron golem still enter their nodes as before, and that the
       player swims and whirls the sword, the spider jumps and the creeper hunches as before.
