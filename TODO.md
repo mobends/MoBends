@@ -65,10 +65,13 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
 Needs the first `core` release with it (after 2.0.0-alpha.4). On `main`, a rotation, part offset or
 `root`/`center` position a layer writes outright gets that layer's smoothing (an item's, the node's
 or the layer's) or the bone's base smoothing, not what the layers beneath smoothed it by. A relative
-write still builds on what is beneath, and a layer fading out smooths as the layers below do. The
-built-in animators' upper layers relied on what they took from below, so on `main` each such node
-now gives those bones the rotation smoothing it used to take, and 23 of the lab's goldens and 2 of
-the Legacy pack's were re-recorded. The animators come here as shared assets.
+write, an axis an `override` leaves out and a layer fading out still smooth as the layers below do,
+and so do `core:step_turn` and the IK drivers while their `weight` blends them in. A node's
+`smoothing` only reaches the channels the node writes. The built-in animators' upper layers relied
+on what they took from below, so on `main` each such node now gives those bones the rotation
+smoothing it used to take (the planted feet need none), 20 of the lab's goldens and 4 of the Legacy
+pack's were re-recorded, and new scenarios cover upper layers over walking, sprinting, jumping and
+sneaking. The animators come here as shared assets.
 
 - [ ] Bump `core_version` (gradle.properties) to that release, and copy the shared assets from a
       `main` commit that has #506 (`misc/shared-assets.sh copy <ref>`), with the groups that copy
@@ -77,7 +80,7 @@ the Legacy pack's were re-recorded. The animators come here as shared assets.
       *Semantics worth knowing*) from `main`, and mention it in CHANGELOG.md.
 - [ ] Run the animation lab and re-record the goldens that move (`./gradlew record`), saying why in
       the commit. Where 1.8.9's scenarios differ from `main`'s, check that what moved is small (on
-      `main` the worst frames were 10.5°, the iron golem's legs while it climbs).
+      `main`, against the old engine, the worst is 13.5° on one frame, eating while walking).
 - [ ] Check in the game that the player's sword, bow, torch and riding, and the planted feet of the
       walking mobs, look as before.
 
