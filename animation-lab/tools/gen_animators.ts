@@ -681,15 +681,13 @@ const whirl = slashNode("attack_whirl_slash", "slash_whirl", true, 3.33, true, n
 poseOf(whirl)[poseOf(whirl).length - 1] = when(clip(PL("slash_whirl_still"), {}, { smoothing: { leftLeg: 3.33, rightLeg: 3.33, leftForeLeg: 3.33, rightForeLeg: 3.33 } }), stillNotRiding);
 poseOf(whirl).splice(3, 0, when(clip(PL("slash_whirl"), { bones: ["root.position"], frame: tAA }, { smoothing: { root: [null, 1.67, null] }, vectorModes: { root: "slide" } }), NOT(state("entityIsRiding"))));
 poseOf(whirl).splice(4, 0, mirrored(clip(PL("slash_whirl"), { bones: ["root.rotation"], frame: tAA }, { snap: true })));
-// The whirl's still clip has no root position track: its legs item writes and smooths only the legs.
-for (const item of poseOf(whirl) as Obj[]) {
+// The whirl's still clip has no root position track, so slashNode's still legs item (legs and root
+// position) goes: the one above writes the legs.
+const whirlPose = poseOf(whirl) as Obj[];
+whirlPose.splice(whirlPose.findIndex((item) => {
   const c = item["core:clip"] as Obj | undefined;
-  if (c?.animationKey === PL("slash_whirl_still") && (c.bones as string[] | undefined)?.includes("root.position")) {
-    c.bones = (c.bones as string[]).filter((bone) => bone !== "root.position");
-    delete (item["@smoothing"] as Obj).root;
-    delete item["@vectorModes"];
-  }
-}
+  return c?.animationKey === PL("slash_whirl_still") && (c.bones as string[] | undefined)?.includes("root.position");
+}), 1);
 slashes.slash_whirl = whirl;
 for (const node of Object.values(slashes)) {
   poseOf(node).unshift(swordTrail);

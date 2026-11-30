@@ -2577,19 +2577,6 @@
                   {"core:rotate": {"bone": "head", "axis": "y", "angle": "entityHeadYaw"}, "@space": "pre"},
                   {
                     "@when": "entityIsStandingStill",
-                    "core:clip": {
-                      "animationKey": "mobends:bends/animations/legacy/player/slash_whirl_still.json",
-                      "bones": ["leftLeg", "rightLeg", "leftForeLeg", "rightForeLeg"]
-                    },
-                    "@smoothing": {
-                      "leftLeg": 3.33,
-                      "rightLeg": 3.33,
-                      "leftForeLeg": 3.33,
-                      "rightForeLeg": 3.33
-                    }
-                  },
-                  {
-                    "@when": "entityIsStandingStill",
                     "core:clip": {"animationKey": "mobends:bends/animations/legacy/player/slash_whirl_still.json"},
                     "@smoothing": {"leftLeg": 3.33, "rightLeg": 3.33, "leftForeLeg": 3.33, "rightForeLeg": 3.33}
                   }
