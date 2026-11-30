@@ -743,7 +743,10 @@ version starts with (`3.2.2+26.3-fabric` is `3.2.2`, `1.12.2-14.23.5.2860` is `1
 doesn't start with a number. Both are computed once, when the expression is compiled (they fold, and
 are selector-safe), from what the mod loader says is installed (`InstalledMods.set`; a host that
 doesn't set it makes every use a load error). An operation another mod registers is still checked
-when the animator loads, even under a condition that folds to false: give it a `@fallback`.
+when the animator loads, even under a condition that folds to false, and one that isn't registered
+is a load error (a `@fallback` doesn't help): put what names it in a file that's only read where it
+is (a type or an extension with an `@when`), or register it everywhere, holding for nothing where
+the mod isn't, as Mo' Bends does `mobends:compat_pal_animation_playing`.
 
 `decreased`, `rose` and `fell` remember their value from the previous evaluation. Each place one
 is written keeps its own memory (two uses keep two memories), and it starts over, noting the
