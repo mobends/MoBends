@@ -1087,7 +1087,8 @@ its animator reads it as `"canSpinAttack": {"live": {"and": ["option.spinAttack"
   re-aimed every frame on top of another writer is `retarget`. Where the write below snaps
   (`@snap`, a `snap` mode, `snapOnEnter`, `enterPose`), the smoothing above starts from the
   snapped value; a position written below without any smoothing isn't a snap, so a smoothed write
-  above keeps gliding from where the bone is.
+  above keeps gliding from where the bone is. A position a layer writes without any smoothing (no
+  item's, node's or layer's) gets the bone's base smoothing, not what the layers below smoothed it by.
 * Poses are declarative: what a frame shows depends only on what the layers write in that frame.
   Beneath the first layer is the rest pose (no rotation, no offset, a scale of one), never what an
   earlier frame left. A bone's rotation, position or scale that nothing writes in a frame goes back

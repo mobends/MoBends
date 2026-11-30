@@ -1084,6 +1084,11 @@ public class LayerState
             {
                 dst.vectorMode = src.vectorMode;
                 dst.vectorAsIs = src.vectorAsIs;
+                if (src.vectorAsIs)
+                {
+                    // Not the smoothing of the layers beneath: the bone's base smoothing.
+                    dst.vectorSmoothing.set(Float.NaN, Float.NaN, Float.NaN);
+                }
             }
             if (src.hasOffset) dst.offsetMode = src.offsetMode;
         }
