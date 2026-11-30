@@ -36,6 +36,9 @@
   where 1.12 had the mob (`minecraft:zombie_pigman`), which is read as today's. A class name is a
   load error. An id names that entity type alone, so Mo' Bends' zombie definition lists the husk
   and the drowned, its spider the cave spider and its squid the glow squid. Keys are unchanged.
+- A type only gives its model to the entity types its definition names, not to their subclasses:
+  a pack's type that gave `mobends:zombie` to another mod's zombie no longer bends it. A definition
+  of the pack's own that names that mob's id does.
 
 ### Fixed
 
