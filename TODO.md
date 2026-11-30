@@ -95,12 +95,12 @@ Needs the first `core` release with it (after 2.0.0-alpha.4). On `main`, a rotat
 `root`/`center` position a layer writes outright gets that layer's smoothing (an item's, the node's
 or the layer's) or the bone's base smoothing, not what the layers beneath smoothed it by. A relative
 write, an axis an `override` leaves out and a layer fading out still smooth as the layers below do,
-and so do `core:step_turn` and the IK drivers while their `weight` blends them in. A node's
-`smoothing` only reaches the channels the node writes. The built-in animators' upper layers relied
-on what they took from below, so on `main` each such node now gives those bones the rotation
-smoothing it used to take (`"smoothing": {"leftLeg": {"rotation": 3.33}}`); the planted feet need
-none. 20 of the lab's goldens and 4 of the Legacy pack's were re-recorded, and new scenarios cover
-upper layers over walking, sprinting, jumping and sneaking.
+and so do `core:step_turn`, the IK drivers and an `override` clip while their `weight` blends them
+in. A node's `smoothing` only reaches the channels the node writes. The built-in animators' upper
+layers relied on what they took from below, so on `main` each such node now gives those bones the
+rotation smoothing it used to take (`"smoothing": {"leftLeg": {"rotation": 3.33}}`); the planted
+feet need none. 15 of the lab's goldens and 4 of the Legacy pack's were re-recorded, and new
+scenarios cover upper layers over walking, sprinting, jumping and sneaking.
 
 - [ ] Bump `core_version` (gradle.properties) to that release.
 - [ ] Port `main`'s `animation-lab/tools/gen_animators.ts` changes: the `NODE_SMOOTHING` table and
