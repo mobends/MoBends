@@ -68,11 +68,12 @@ frame. A clip's `@smoothing`, `@snap` and `@vectorModes` on a part's position go
 only to the channels the item writes. And an item's `@smoothing` or `@vectorModes` that names a bone
 the item doesn't write (one a clip has no track of or no keyframes for, or its `bones` leaves out) is
 a load error, as is an `@vectorModes` for a bone whose position it doesn't write. An item that never
-says what it writes (an addon's driver with its own `ItemEffects`) still smooths both channels.
+says what it writes (an addon's driver with its own `ItemEffects`) keeps its effects as before.
 
-On the current shared assets the new `core` refuses two animators: the spider's jump smooths `root`
-(`"root": 1.67`) and the player's swimming smooths `body` (`"body": 2`) on items that don't write
-them. On `main` four animators moved that smoothing onto the items that write those bones (the
+On the current shared assets the new `core` refuses three animators and the Legacy pack's player:
+the spider's jump smooths `root` (`"root": 1.67`), the player's swimming `body` (`"body": 2`), the
+sword whirl's still legs `root` (in both players) and the creeper's hunch `lowerBody`, all on items
+that don't write them. On `main` four animators moved that smoothing onto the items that write those bones (the
 player's swimming and sword whirl, the spider's jump, the creeper's hunch), and they come here as
 shared assets.
 
