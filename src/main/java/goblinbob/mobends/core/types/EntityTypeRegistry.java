@@ -8,7 +8,6 @@ import goblinbob.mobends.core.configuration.ClientConfig;
 import goblinbob.mobends.core.data.EntityDatabase;
 import goblinbob.mobends.core.data.IEntityDataFactory;
 import goblinbob.mobends.core.network.ResourcePackPolicy;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -18,6 +17,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -327,11 +327,13 @@ public final class EntityTypeRegistry {
 
     /** The switches of 2.0.0-alpha.4 and before (per model, and keepEntityAsVanilla) become switches per entity type. */
     private void migrateLegacySwitches() {
-        List<String> registered = new ArrayList<>();
-        for (ResourceLocation id : BuiltInRegistries.ENTITY_TYPE.keySet()) {
-            registered.add(id.toString());
+        Set<String> animated = new LinkedHashSet<>();
+        for (DefinedEntity defined : getDefinedEntities()) {
+            for (ResourceLocation id : getEntityTypesOf(defined)) {
+                animated.add(id.toString());
+            }
         }
-        ClientConfig.INSTANCE.migrateLegacySwitches(registered, key -> {
+        ClientConfig.INSTANCE.migrateLegacySwitches(animated, key -> {
             DefinedEntity defined = DefinedEntities.byKey(key);
             List<String> entityTypes = new ArrayList<>();
             if (defined != null) {
