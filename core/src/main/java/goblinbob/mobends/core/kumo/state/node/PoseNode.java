@@ -422,14 +422,13 @@ public class PoseNode implements INodeState
             for (int slot = 0; slot < pose.size(); slot++)
             {
                 BoneTarget target = pose.get(slot);
-                boolean posed = target.hasRotation || target.hasPre || target.hasPost || target.hasVector;
-                if (posed && !has(explicitRotation, slot) && Float.isNaN(target.smoothing))
+                if (rotates(target) && !has(explicitRotation, slot) && Float.isNaN(target.smoothing))
                 {
                     ItemEffects.applyRotationSmoothing(target, defaultSmoothing);
                 }
                 if (!has(explicitPosition, slot))
                 {
-                    if (posed && isUnsmoothed(target.vectorSmoothing))
+                    if (target.hasVector && isUnsmoothed(target.vectorSmoothing))
                     {
                         ItemEffects.applyVectorSmoothing(target, defaultSmoothing);
                     }

@@ -14,10 +14,12 @@
   beneath) gets the smoothing that layer gives it, or its base smoothing, not what a layer below
   smoothed it by. An axis an `override` leaves out, a relative write and a layer fading out still
   smooth as the layers below do, and so do `core:step_turn`, the IK drivers and an `override` clip
-  while their `weight` blends them in. A pack's layer that relied on the layers below to ease its bones gives them a
-  `smoothing` of its own. The built-in animators' upper layers (held items, the bow, eating, the
-  shield, the sword's stance and slashes, punches, the torch) now say what they took from below, so
-  they look nearly as before.
+  while their `weight` blends them in. A node's or layer's `smoothing` only reaches the channels it
+  writes, a number or `@default` too: one that only moves `root` no longer changes how its turn
+  eases. A pack's layer that relied on the layers below to ease its bones gives them a `smoothing`
+  of its own. The built-in animators' upper layers (held items, the bow, eating, the shield, the
+  sword's stance and slashes, punches, the torch) now say what they took from below, so they look
+  nearly as before.
 
 ### Fixed
 

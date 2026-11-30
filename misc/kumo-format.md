@@ -1091,9 +1091,10 @@ its animator reads it as `"canSpinAttack": {"live": {"and": ["option.spinAttack"
   (not relative to what is beneath) gets the smoothing that layer gives it (an item's, the node's or
   the layer's), or else the bone's base smoothing, not what the layers below smoothed it by. A
   relative write (`pre`, `post`, an additive offset or position), and an axis an `override` leaves
-  out, builds on what is beneath, its smoothing too, unless the layer gives its own. A node's
-  `smoothing` only reaches what the node writes: a bone's rotation it doesn't turn keeps the
-  smoothing of the layer that does. While a layer fades out (`@fade`), what it writes smooths as the
+  out, builds on what is beneath, its smoothing too, unless the layer gives its own. A node's or a
+  layer's `smoothing`, a bone's entry, a number or `@default` alike, only reaches what the node
+  writes: the turn of a `root` it only moves keeps the smoothing of the layer that turns it, and
+  the other way round. While a layer fades out (`@fade`), what it writes smooths as the
   layers below do; while it fades in, it smooths as it does itself from the first frame, so a bone
   its layer doesn't smooth follows the fade at once rather than easing after it.
 * An offset vector written by two layers in one frame keeps only the last write; a vector

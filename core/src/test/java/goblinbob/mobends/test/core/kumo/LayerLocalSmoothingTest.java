@@ -123,4 +123,54 @@ public class LayerLocalSmoothingTest
         assertEquals(10F, smoothing, 0F);
     }
 
+    @Test
+    public void aNodesDefaultSmoothingLeavesTheRootsTurnToTheLayerThatTurnsIt() throws MalformedKumoTemplateException
+    {
+        // Beneath, the root is turned and moved, both eased by 10; the node only moves it, its
+        // default smoothing 4.
+        KumoAnimatorState animator = TestSubject.instance(("{'formatVersion': 2, 'layers': ["
+                + "{'defaultOnEntry': 'a', 'nodes': {'a': {'core:pose': {'pose': ["
+                + "{'core:rotate': {'bone': 'root', 'axis': 'y', 'angle': 90}, '@space': 'override', '@smoothing': {'root': 10}}, "
+                + "{'core:translate': {'bone': 'root', 'y': 4}, '@space': 'override', '@smoothing': {'root': 10}}]}}}}, "
+                + "{'defaultOnEntry': 'b', 'nodes': {'b': {'core:pose': {'smoothing': 4, 'pose': ["
+                + "{'core:translate': {'bone': 'root', 'y': 2}, '@space': 'override'}]}}}}]}").replace('\'', '"'));
+        TestSubject subject = new TestSubject("head");
+        animator.update(subject, 1F);
+
+        assertEquals("the turn, the layer beneath's", 10F, subject.root.rotation.getSmoothing(), 0F);
+        assertEquals("the position, the node's", 4F, subject.root.position.smoothing.y, 0F);
+    }
+
+    @Test
+    public void aNodesDefaultSmoothingLeavesTheRootsPositionToTheLayerThatMovesIt() throws MalformedKumoTemplateException
+    {
+        KumoAnimatorState animator = TestSubject.instance(("{'formatVersion': 2, 'layers': ["
+                + "{'defaultOnEntry': 'a', 'nodes': {'a': {'core:pose': {'pose': ["
+                + "{'core:rotate': {'bone': 'root', 'axis': 'y', 'angle': 90}, '@space': 'override', '@smoothing': {'root': 10}}, "
+                + "{'core:translate': {'bone': 'root', 'y': 4}, '@space': 'override', '@smoothing': {'root': 10}}]}}}}, "
+                + "{'defaultOnEntry': 'b', 'nodes': {'b': {'core:pose': {'smoothing': {'@default': 4}, 'pose': ["
+                + "{'core:rotate': {'bone': 'root', 'axis': 'y', 'angle': 45}, '@space': 'override'}]}}}}]}").replace('\'', '"'));
+        TestSubject subject = new TestSubject("head");
+        animator.update(subject, 1F);
+
+        assertEquals("the turn, the node's", 4F, subject.root.rotation.getSmoothing(), 0F);
+        assertEquals("the position, the layer beneath's", 10F, subject.root.position.smoothing.y, 0F);
+    }
+
+    @Test
+    public void aLayersSmoothingLeavesTheRootsTurnToTheLayerThatTurnsIt() throws MalformedKumoTemplateException
+    {
+        KumoAnimatorState animator = TestSubject.instance(("{'formatVersion': 2, 'layers': ["
+                + "{'defaultOnEntry': 'a', 'nodes': {'a': {'core:pose': {'pose': ["
+                + "{'core:rotate': {'bone': 'root', 'axis': 'y', 'angle': 90}, '@space': 'override', '@smoothing': {'root': 10}}, "
+                + "{'core:translate': {'bone': 'root', 'y': 4}, '@space': 'override', '@smoothing': {'root': 10}}]}}}}, "
+                + "{'smoothing': 4, 'defaultOnEntry': 'b', 'nodes': {'b': {'core:pose': {'pose': ["
+                + "{'core:translate': {'bone': 'root', 'y': 2}, '@space': 'override'}]}}}}]}").replace('\'', '"'));
+        TestSubject subject = new TestSubject("head");
+        animator.update(subject, 1F);
+
+        assertEquals("the turn, the layer beneath's", 10F, subject.root.rotation.getSmoothing(), 0F);
+        assertEquals("the position, the layer's", 4F, subject.root.position.smoothing.y, 0F);
+    }
+
 }
