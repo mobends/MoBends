@@ -24,16 +24,13 @@ public class CompareKumo
     public static void main(String[] args) throws Exception
     {
         boolean legacy = args.length > 0 && args[0].equals("--legacy");
-        if (legacy)
-        {
-            args = java.util.Arrays.copyOfRange(args, 1, args.length);
-        }
-        Path root = Paths.get(args[0]);
+        String[] rest = legacy ? java.util.Arrays.copyOfRange(args, 1, args.length) : args;
+        Path root = Paths.get(rest[0]);
         for (Scenario scenario : Scenarios.all())
         {
             String animator = legacy ? Animators.legacyForKind(scenario.kind) : Animators.forKind(scenario.kind);
             if (animator == null) continue;
-            if (args.length > 1 && !matches(scenario, args)) continue;
+            if (rest.length > 1 && !matches(scenario, rest)) continue;
 
             PoseTrace golden = TraceIO.read(TraceIO.fileFor(root, scenario.kind.id(), scenario.name));
             PoseTrace actual = new KumoSession(scenario, KumoSession.loadAnimator(animator)).run();
