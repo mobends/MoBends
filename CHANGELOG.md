@@ -17,6 +17,9 @@
 
 ### Fixed
 
+- The Legacy Mo' Bends pack comes in a zip of its own for Minecraft 26.x,
+  `Legacy-Mo-Bends-26.x-<version>.zip`. 26.x asked to confirm the other one, whose `pack.mcmeta`
+  also says it's for 1.12.2's pack formats.
 - A left-handed player spins the right way in the sword combo's last hit. It spun the way a
   right-handed one does, with its head and sword turned against the spin.
 

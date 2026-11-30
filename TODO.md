@@ -24,8 +24,8 @@ on the Mo' Bends menu (`GuiBendsMenu`) and by *Open Dashboard* on the linking sc
 
 ## Legacy Mo' Bends pack
 
-CI builds and signs the pack on release tags of `main` and attaches it to the GitHub release; its
-Modrinth and CurseForge upload (the `publish-legacy-pack` job of `.github/workflows/release.yml`) is
+CI builds and signs the pack on release tags of `main`, one zip for 1.12.2 to 1.21.1 and one for
+26.x, and attaches both to the GitHub release; their Modrinth and CurseForge upload (the `publish-legacy-pack` job of `.github/workflows/release.yml`) is
 switched off for now.
 
 - [ ] Once the pack has its Modrinth and CurseForge pages (around the alpha's release), set the
@@ -41,11 +41,11 @@ the GitHub release, beside the Legacy Mo' Bends pack. It isn't on Modrinth or Cu
 - [ ] Publish it on Modrinth and CurseForge: give it its own pages, set
       `COMPAT_PLUS_PACK_MODRINTH_PROJECT_ID` and `COMPAT_PLUS_PACK_CURSEFORGE_PROJECT_ID`, and give
       `.github/workflows/release.yml` a `publish-compat-plus-pack` job like `publish-legacy-pack`
-      (the `compat-plus-pack` artifact). Its game versions are only those whose Mo' Bends has
-      `core:mod_loaded` (not 1.12.2 until `forge-1.12` takes the core that has it).
+      (the `compat-plus-pack` artifact), for the 26.x nodes' Minecraft releases.
 - [ ] Better Combat on 1.21.1 and 1.20.1: its animations play with Player Animation Library 1.1.x
       there (or playerAnimator), which `mobends:compat_pal_animation_playing` doesn't read yet (it
-      holds for nothing before 26.1).
+      holds for nothing before 26.1). The pack would then need a zip for those versions too, as the
+      Legacy pack has (`registerPack` in `core/build.gradle.kts`).
 - [ ] `mobends:compat_pal_animation_playing` holds for any active PAL layer, Better Combat's idle
       weapon poses included, so a player holding a Better Combat weapon is vanilla while it poses.
       If that's too much, tell the attacks apart (Better Combat's own layer).

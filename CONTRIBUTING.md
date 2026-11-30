@@ -198,17 +198,22 @@ prerelease), give `CHANGELOG.md` a `## <version>` section, merge that into `main
 `.github/workflows/release.yml`, which:
 
 1. checks the tag matches `mod.version` and is on `main`, and stops otherwise;
-2. builds every node (`./gradlew buildAndCollect`), and the signed Legacy Mo' Bends resource pack
-   (`misc/legacy-pack`, for 1.12.2 and the modern versions alike), `Legacy-Mo-Bends-<version>.zip`;
-3. attaches every jar, `mobends-<version>+<minecraft>-<loader>.jar`, and the pack to the tag's GitHub
+2. builds every node (`./gradlew buildAndCollect`), and Mo' Bends' signed resource packs: Legacy
+   Mo' Bends (`misc/legacy-pack`) twice, `Legacy-Mo-Bends-<version>.zip` for 1.12.2 to 1.21.1 and
+   `Legacy-Mo-Bends-26.x-<version>.zip` for 26.x (26.x refuses a `pack.mcmeta` that also says it
+   supports 1.12.2's formats, so the build gives that one 26.x's range instead), and Mo' Bends
+   Compat+ (`misc/compat-plus-pack`, for 26.x), `Mo-Bends-Compat-Plus-<version>.zip`;
+3. attaches every jar, `mobends-<version>+<minecraft>-<loader>.jar`, and the packs to the tag's GitHub
    release, creating it (from the changelog section) if there isn't one. A version with a `-` suffix
    is a prerelease;
 4. uploads each jar to Modrinth and CurseForge as its own version, `<version>+<minecraft>-<loader>`,
    for its loader and the Minecraft releases in its `mod.mc_releases`, with the changelog section as
    its changelog. A version with `alpha` in it is released as an alpha, with any other `-` suffix as
    a beta, otherwise as a release;
-5. uploads the pack to its own Modrinth and CurseForge projects, as `<version>`, for 1.12.2 and every
-   node's Minecraft releases. **Also switched off for now** (TODO.md, *Legacy Mo' Bends pack*).
+5. uploads the Legacy pack to its own Modrinth and CurseForge projects: the one zip as `<version>`,
+   for 1.12.2 and the nodes' Minecraft releases before 26, the other as `<version>+26.x`, for the
+   26.x nodes'. **Also switched off for now** (TODO.md, *Legacy Mo' Bends pack*). Compat+ isn't
+   uploaded yet either.
 
 A new node needs no change to the workflow: give its Minecraft version a `mod.mc_releases` in
 `stonecutter.properties.toml`.
@@ -229,8 +234,8 @@ CONTRIBUTING.md on `forge-1.12` and `forge-1.8.9`), under *Settings → Secrets 
 A version can't be uploaded to Modrinth or CurseForge twice. If a release fails partway, re-run the
 failed jobs rather than pushing the tag again.
 
-The pack is signed with `MOBENDS_PACK_SIGNING_KEY`. Locally, `./gradlew :core:legacyPack
--Ppack_signing_key=<file>` does the same into `build/packs/`. The private key is never committed. Keep
+The packs are signed with `MOBENDS_PACK_SIGNING_KEY`. Locally, `./gradlew :core:legacyPack
+:core:legacyPack26 :core:compatPlusPack -Ppack_signing_key=<file>` does the same into `build/packs/`. The private key is never committed. Keep
 a copy in a password manager. A lost key means new packs need a mod release that ships a new public
 key.
 
