@@ -44,10 +44,11 @@ A pattern is a `namespace:path` whose namespace and path may each start or end w
 Up to 2.0.0-alpha.4 the file switched mobs off per model (`animated`, by key: `mobends:zombie`)
 and kept entity types vanilla by pattern (`keepEntityAsVanilla`). The first time the types load,
 both become `animatedEntities` (`ClientConfig.migrateLegacySwitches`): a model switched off
-switches off every entity type it animates, and a pattern every registered entity type it
-matches. A model no type brings yet (its pack is off, or the server denies packs) stays in
-`animated` until one does, and a pattern no registered type matches yet (its mod isn't installed)
-in `keepEntityAsVanilla`.
+switches off every entity type it animates, and a pattern every animated entity type it matches
+(those the Settings window has a row for: `minecraft:*` doesn't switch off boats). A model no type
+brings yet (its pack is off, or the server denies packs) stays in `animated` until one does, and a
+pattern no animated type matches yet (its mod isn't installed, or nothing animates its mobs) in
+`keepEntityAsVanilla`.
 
 A server's rules for its players' resource packs are in its `config/mobends-server.json` (see
 [server-networking.md](server-networking.md)).

@@ -20,7 +20,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -211,32 +210,24 @@ public final class ClientConfig {
 
     /**
      * Moves the switches of 2.0.0-alpha.4 and before to the entity types they switched off, once the
-     * types are loaded: a mob switched off ({@code animated}, by its model's key) switches off every
-     * entity type it animates, and {@code keepEntityAsVanilla} every registered entity type one of
-     * its patterns matches. A pattern that matches no registered type (its mod isn't installed)
-     * stays in {@code keepEntityAsVanilla} until a launch where it does. A mob no type brings now (its pack is off, or the server denies packs)
-     * stays in {@code animated} until one does.
+     * types are loaded (see {@link LegacySwitches}): a mob switched off ({@code animated}, by its
+     * model's key) switches off every entity type it animates, and {@code keepEntityAsVanilla} every
+     * animated entity type one of its patterns matches. A pattern that matches none (its mod isn't
+     * installed, or nothing animates its mobs yet) stays in {@code keepEntityAsVanilla} until a launch
+     * where it does. A mob no type brings now (its pack is off, or the server denies packs) stays in
+     * {@code animated} until one does.
      *
-     * @param registeredEntityTypes every entity type of the game, by id
-     * @param entityTypesOfModel    the entity types a model (by key) animates; empty if no type brings it
+     * @param animatedEntityTypes the entity types a type gives a model, by id (the Settings window's rows)
+     * @param entityTypesOfModel  the entity types a model (by key) animates; empty if no type brings it
      */
-    public void migrateLegacySwitches(Collection<String> registeredEntityTypes, Function<String, Collection<String>> entityTypesOfModel) {
+    public void migrateLegacySwitches(Collection<String> animatedEntityTypes, Function<String, Collection<String>> entityTypesOfModel) {
         boolean changed = false;
         if (values.keepEntityAsVanilla != null) {
-            // A pattern that matches no entity type yet (a mod that isn't installed now) waits for a
-            // launch where it does; one that matched is done, so a type switched back on stays on.
-            List<String> waiting = new ArrayList<>();
+            // A pattern that matches no animated entity type yet (a mod that isn't installed now)
+            // waits for a launch where it does; one that matched is done, so a type switched back on
+            // stays on.
             List<String> moved = new ArrayList<>();
-            for (String pattern : values.keepEntityAsVanilla) {
-                boolean matched = false;
-                for (String entityType : registeredEntityTypes) {
-                    if (WildcardPattern.matchesLocation(entityType, pattern)) {
-                        values.animatedEntities.put(entityType, false);
-                        matched = true;
-                    }
-                }
-                (matched ? moved : waiting).add(pattern);
-            }
+            List<String> waiting = LegacySwitches.movePatterns(values.keepEntityAsVanilla, animatedEntityTypes, values.animatedEntities, moved);
             if (!moved.isEmpty()) {
                 MoBends.LOGGER.info("Mo' Bends: keepEntityAsVanilla {} in {} is now a switch per entity type (animatedEntities).",
                         moved, FILE_NAME);
@@ -247,27 +238,11 @@ public final class ClientConfig {
             }
         }
         if (values.animated != null) {
-            Iterator<Map.Entry<String, Boolean>> entries = values.animated.entrySet().iterator();
-            while (entries.hasNext()) {
-                Map.Entry<String, Boolean> entry = entries.next();
-                if (Boolean.TRUE.equals(entry.getValue())) {
-                    // Animated is what an entity is anyway.
-                    entries.remove();
-                    changed = true;
-                    continue;
-                }
-                Collection<String> entityTypes = entityTypesOfModel.apply(entry.getKey());
-                if (entityTypes.isEmpty()) {
-                    continue;
-                }
-                for (String entityType : entityTypes) {
-                    values.animatedEntities.put(entityType, false);
-                }
-                MoBends.LOGGER.info("Mo' Bends: the switched off {} in {} is now switched off per entity type: {}.",
-                        entry.getKey(), FILE_NAME, entityTypes);
-                entries.remove();
-                changed = true;
-            }
+            int before = values.animated.size();
+            Map<String, Collection<String>> moved = LegacySwitches.moveModels(values.animated, entityTypesOfModel, values.animatedEntities);
+            moved.forEach((model, entityTypes) -> MoBends.LOGGER.info(
+                    "Mo' Bends: the switched off {} in {} is now switched off per entity type: {}.", model, FILE_NAME, entityTypes));
+            changed |= values.animated.size() != before;
             if (values.animated.isEmpty()) {
                 values.animated = null;
                 changed = true;
