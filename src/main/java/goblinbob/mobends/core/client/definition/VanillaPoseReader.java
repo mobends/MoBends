@@ -307,7 +307,9 @@ public final class VanillaPoseReader implements IVanillaPose {
     /** The axis (0, 1, 2) that {@code turn} brings the given one nearest. */
     private int nearestAxis(Quaternionf turn, float x, float y, float z) {
         turn.transform(vector.set(x, y, z));
-        float ax = Math.abs(vector.x), ay = Math.abs(vector.y), az = Math.abs(vector.z);
+        float ax = Math.abs(vector.x);
+        float ay = Math.abs(vector.y);
+        float az = Math.abs(vector.z);
         return ax >= ay && ax >= az ? 0 : ay >= az ? 1 : 2;
     }
 
