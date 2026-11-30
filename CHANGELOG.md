@@ -8,16 +8,20 @@
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
 
-### Fixed
-
-- A left-handed player spins the right way in the sword combo's last hit. It spun the way a
-  right-handed one does, with its head and sword turned against the spin.
 ### Changed
 
 - A model definition names its entities by registry id only (`"entity": "minecraft:cow"`), 1.12's
   where 1.12 had the mob (`minecraft:zombie_pigman`), which is read as today's. A class name is a
   load error. An id names that entity type alone, so Mo' Bends' zombie definition lists the husk
   and the drowned, its spider the cave spider and its squid the glow squid. Keys are unchanged.
+- A type only gives its model to the entity types its definition names, not to their subclasses:
+  a pack's type that gave `mobends:zombie` to another mod's zombie no longer bends it. A definition
+  of the pack's own that names that mob's id does.
+
+### Fixed
+
+- A left-handed player spins the right way in the sword combo's last hit. It spun the way a
+  right-handed one does, with its head and sword turned against the spin.
 
 ### Not yet
 

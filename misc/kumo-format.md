@@ -1300,8 +1300,8 @@ A type applies to an entity only if its model is for the entity's type (the defi
 type fits any entity. Which of those entities get the model is the selector's to say: Mo' Bends'
 zombie definition is for the zombie, the husk and the drowned, and its type names them
 (`{"core:entity_type": ["minecraft:zombie", "minecraft:husk", "minecraft:drowned"]}`). Another
-mod's subclass of a vanilla mob bends only if a definition and a type name it. To give a mob another model, a pack
-replaces its type (the same id) or adds one that takes precedence.
+mod's subclass of a vanilla mob bends only if a definition and a type name it. To give a mob
+another model, a pack replaces its type (the same id) or adds one that takes precedence.
 
 **Model keys.** A model a type file names by path gets a **key**: the definition's namespace, and
 its `key` or else the entity's id (`mobends:player`, `mobends:zombie`, `mobends:cow`; an entity of
