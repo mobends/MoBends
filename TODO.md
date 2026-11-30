@@ -89,6 +89,51 @@ the key) but uses it whatever it says, so a file meant for other versions only w
       with versions around 1.12.2 (`["<", "1.10"]` doesn't hold here).
 - [ ] Take `misc/kumo-format.md`'s passages on it from `main`.
 
+### #506: A layer's smoothing stays in that layer
+
+Needs the first `core` release with it (after 2.0.0-alpha.4). On `main`, a rotation, part offset or
+`root`/`center` position a layer writes outright gets that layer's smoothing (an item's, the node's
+or the layer's) or the bone's base smoothing, not what the layers beneath smoothed it by. A relative
+write, an axis an `override` leaves out and a layer fading out still smooth as the layers below do,
+and so do `core:step_turn`, the IK drivers and an `override` clip while their `weight` blends them
+in. A node's or layer's `smoothing` only reaches the channels the node writes, a number or
+`@default` too (it set both channels of a `root` or `center` the node posed at all). The built-in
+animators' upper layers relied on what they took from below, so on `main` each such node now gives
+those bones the rotation smoothing it used to take (`"smoothing": {"leftLeg": {"rotation": 3.33}}`);
+the planted feet need none. 15 of the lab's goldens and 4 of the Legacy pack's were re-recorded, and
+new scenarios cover upper layers over walking, sprinting, jumping and sneaking.
+
+- [ ] Bump `core_version` (gradle.properties) to that release.
+- [ ] Port `main`'s `animation-lab/tools/gen_animators.ts` changes: the `NODE_SMOOTHING` table and
+      `addNodeSmoothing` (it writes the node entries above into the player, skeleton and pig zombie
+      animators), and the whirl's root turn `mirrored` (#483). Check that `./gradlew
+      generateAnimators` leaves `git status` clean, or the next run drops the entries.
+- [ ] Port the lab scenarios `main` added with it (`Scenarios.java`, *Upper layers over a moving
+      body*: `sword_combo_walking` and `sprint_jump_sneak_hits` for the player and the skeleton,
+      `shield_and_eat` and its left-handed one, the skeleton's `punch_and_tool`, and the villager's
+      `jump_stand_walk` with a `VILLAGER` entity kind), and `CompareKumo`'s `--legacy`. Record their
+      goldens on the current `core` first: they're what "what it took from below" is measured on.
+- [ ] Give this branch's animators the node `smoothing` entries `main` has after #506, for the
+      nodes this branch has too: `player.json` (torch, riding, sitting, and the idle layer's bow,
+      eat, shield, tool, punch, slash, whirl and sprint stance nodes), `skeleton.json` (the same hand
+      and sword nodes), `pig_zombie.json` (the slash), and the legacy pack's `player.json`; on `main`
+      they're in `animation-lab/tools/gen_animators.ts` (`NODE_SMOOTHING`). Where a node here
+      writes other bones than on `main`, find what it took from below before the bump: log, in
+      `LayerState.composite`, each rotation a layer writes outright with no smoothing over one a lower
+      layer smoothed (the layer, its node, the bone and the value), run the lab's scenarios, and give
+      each node its most common value.
+- [ ] Copy from `misc/kumo-format.md` on `main`: the *A layer's smoothing stays in that layer*
+      bullet and the reworded offset vector bullet after it (#503's "isn't a snap" sentence, #504's
+      root smoothing one) under *Semantics worth knowing*, and the `weight` bullets of
+      `core:step_turn` and the IK drivers and the clip's `weight` paragraph. Mention it in
+      CHANGELOG.md.
+- [ ] Run the animation lab and re-record the goldens that still move (`./gradlew record`), saying
+      why in the commit. On `main`, against the old engine, everything is within 0.01° but a few
+      short transitions: eating while walking (13.5° on one frame), the whirl standing (9.3° on its
+      first frame), the bow (2°) and the torch (1.6°).
+- [ ] Check in the game that the player's sword, bow, torch and riding, and the planted feet of the
+      walking mobs, look as before.
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
