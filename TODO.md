@@ -87,7 +87,8 @@ jumping and sneaking. The animators come here as shared assets.
 - [ ] Copy from `misc/kumo-format.md` on `main`: the *A layer's smoothing stays in that layer*
       bullet and the reworded offset vector bullet after it (#503's "isn't a snap" sentence, #504's
       root smoothing one) under *Semantics worth knowing*, and the `weight` bullets of
-      `core:step_turn` and the IK drivers. Mention it in CHANGELOG.md.
+      `core:step_turn` and the IK drivers and the clip's `weight` paragraph. Mention it in
+      CHANGELOG.md.
 - [ ] Run the animation lab and re-record the goldens that move (`./gradlew record`), saying why in
       the commit. Where 1.8.9's scenarios differ from `main`'s, check that what moved is small (on
       `main`, against the old engine, the worst is 13.5° on one frame, eating while walking).
