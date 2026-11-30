@@ -74,6 +74,7 @@ definition does it yet, but a pack's that does loads on `main`.
       segments put in (`putSegments`) as `DefinedModelBuilder` does.
 - [ ] Port the lab's `BonePivotsTest`, and take the `bones[].parent` row of `misc/kumo-format.md`
       from `main`.
+- [ ] Mention it in CHANGELOG.md, as `main` does under *Fixed*.
 - [ ] Check in the game that the split arms and legs still sit where they did.
 
 ## Other tasks
