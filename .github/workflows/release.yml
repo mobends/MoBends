@@ -2,8 +2,8 @@ name: Release
 
 # Releases Mo' Bends for the modern Minecraft versions for every release tag v<version> on main
 # (e.g. v2.0.0 or v2.0.0-alpha.2): builds every version node at once and Mo' Bends' signed resource
-# packs (Legacy Mo' Bends, misc/legacy-pack, in one zip for 1.12.2 to 1.21.1 and one for 26.x, and
-# Mo' Bends Compat+, misc/compat-plus-pack, for 26.x), attaches them to the tag's GitHub release, and uploads the jars to Modrinth and CurseForge
+# packs (Legacy Mo' Bends, misc/legacy-pack, and Mo' Bends Compat+, misc/compat-plus-pack, each in
+# one zip for 1.12.2 to 1.21.1 and one for 26.x), attaches them to the tag's GitHub release, and uploads the jars to Modrinth and CurseForge
 # (the packs not yet, see TODO.md). See CONTRIBUTING.md, *Releasing the mod*. The 1.12.2 tags
 # (v<version>-1.12.2) are released from forge-1.12, the 1.8.9 tags (v<version>-1.8.9) from
 # forge-1.8.9, and the core's (core-<version>) by publish-core.yml.
@@ -144,11 +144,12 @@ jobs:
     strategy:
       matrix:
         # 26.x reads a pack's formats as a range and refuses one that also says it supports 1.12.2's,
-        # so the Legacy pack is built twice: as its folder has it, and with 26.x's range (--formats).
+        # so each pack is built twice: as its folder has it, and with 26.x's range (--formats).
         pack:
           - { artifact: legacy-pack, folder: misc/legacy-pack, file: Legacy-Mo-Bends, formats: "" }
           - { artifact: legacy-pack-26, folder: misc/legacy-pack, file: Legacy-Mo-Bends-26.x, formats: "--formats 84 97" }
           - { artifact: compat-plus-pack, folder: misc/compat-plus-pack, file: Mo-Bends-Compat-Plus, formats: "" }
+          - { artifact: compat-plus-pack-26, folder: misc/compat-plus-pack, file: Mo-Bends-Compat-Plus-26.x, formats: "--formats 84 97" }
 
     steps:
       - name: Checkout repository
@@ -204,7 +205,7 @@ jobs:
               --title "Mo' Bends ${{ needs.build.outputs.version }} for Minecraft ${{ needs.build.outputs.minecraft }}" \
               --notes-file release/release-notes/release-notes.md "${prerelease[@]}"
           fi
-          gh release upload "$GITHUB_REF_NAME" release/mod/*.jar release/legacy-pack/*.zip release/legacy-pack-26/*.zip release/compat-plus-pack/*.zip --clobber
+          gh release upload "$GITHUB_REF_NAME" release/mod/*.jar release/legacy-pack/*.zip release/legacy-pack-26/*.zip release/compat-plus-pack/*.zip release/compat-plus-pack-26/*.zip --clobber
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}

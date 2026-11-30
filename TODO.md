@@ -41,11 +41,10 @@ the GitHub release, beside the Legacy Mo' Bends pack. It isn't on Modrinth or Cu
 - [ ] Publish it on Modrinth and CurseForge: give it its own pages, set
       `COMPAT_PLUS_PACK_MODRINTH_PROJECT_ID` and `COMPAT_PLUS_PACK_CURSEFORGE_PROJECT_ID`, and give
       `.github/workflows/release.yml` a `publish-compat-plus-pack` job like `publish-legacy-pack`
-      (the `compat-plus-pack` artifact), for the 26.x nodes' Minecraft releases.
+      (the `compat-plus-pack` and `compat-plus-pack-26` artifacts, as two versions, as the Legacy pack's).
 - [ ] Better Combat on 1.21.1 and 1.20.1: its animations play with Player Animation Library 1.1.x
       there (or playerAnimator), which `mobends:compat_pal_animation_playing` doesn't read yet (it
-      holds for nothing before 26.1). The pack would then need a zip for those versions too, as the
-      Legacy pack has (`registerPack` in `core/build.gradle.kts`).
+      holds for nothing before 26.1).
 - [ ] `mobends:compat_pal_animation_playing` holds for any active PAL layer, Better Combat's idle
       weapon poses included, so a player holding a Better Combat weapon is vanilla while it poses.
       If that's too much, tell the attacks apart (Better Combat's own layer).
