@@ -11,7 +11,8 @@
   with what other mods add to it (Player Animation Library, which Better Combat and emote mods
   animate the player with). The entity is still drawn bent, so the node's own items and the layers
   above can bend that pose further, and it fades in and out like any other pose. It carries the
-  vanilla parts' rotations, offsets and scales. On 1.20.1, 1.21.1 and 26.3.
+  vanilla parts' rotations, offsets and scales, and the entity's own turn (a swimming body's tilt)
+  through `root`, so that fades and smooths as `root` does. On 1.20.1, 1.21.1 and 26.3.
 
 ### Changed
 
