@@ -73,7 +73,7 @@ the 1.12 class names the shared definitions name today, so after that copy none 
       ids to 1.8.9's (`minecraft:villager_golem` is `VillagerGolem`), players as `minecraft:player`,
       `minecraft:zombie_villager` and `minecraft:wither_skeleton` to the zombie and the skeleton with
       their variant (`preparePreview`), and the ids 1.8.9 doesn't have (the husk, the drowned, the
-      glow squid) skipped as `isMissingEntityClass` skips classes now.
+      glow squid, the polar bear) skipped as `isMissingEntityClass` skips classes now.
 - [ ] Copy the shared assets from a `main` commit with #485 (`misc/shared-assets.sh copy <ref>`), and
       `misc/kumo-format.md`'s `entity` row and *Field names* bullet, and mention it in CHANGELOG.md.
 - [ ] Check that the lab passes (`DefinedModelsTest`'s `everyModelDefinitionIsUsed` and the ids it
