@@ -67,11 +67,12 @@ Needs the first `core` release with it (after 2.0.0-alpha.4). On `main`, a rotat
 or the layer's) or the bone's base smoothing, not what the layers beneath smoothed it by. A relative
 write, an axis an `override` leaves out and a layer fading out still smooth as the layers below do,
 and so do `core:step_turn`, the IK drivers and an `override` clip while their `weight` blends them
-in. A node's `smoothing` only reaches the channels the node writes. The built-in animators' upper
-layers relied on what they took from below, so on `main` each such node now gives those bones the
-rotation smoothing it used to take (the planted feet need none), 15 of the lab's goldens and 4 of
-the Legacy pack's were re-recorded, and new scenarios cover upper layers over walking, sprinting,
-jumping and sneaking. The animators come here as shared assets.
+in. A node's or layer's `smoothing` only reaches the channels the node writes, a number or
+`@default` too (it set both channels of a `root` or `center` the node posed at all). The built-in
+animators' upper layers relied on what they took from below, so on `main` each such node now gives
+those bones the rotation smoothing it used to take (the planted feet need none), 15 of the lab's
+goldens and 4 of the Legacy pack's were re-recorded, and new scenarios cover upper layers over
+walking, sprinting, jumping and sneaking. The animators come here as shared assets.
 
 - [ ] Bump `core_version` (gradle.properties) to that release, and copy the shared assets from a
       `main` commit that has #506 (`misc/shared-assets.sh copy <ref>`), with the groups that copy
