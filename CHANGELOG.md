@@ -7,9 +7,20 @@
 - Type and extension files can say which Minecraft versions they're for, with `@when`
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
+- Mo' Bends Compat+, a resource pack that makes Mo' Bends get along with other mods that animate the
+  player, on the GitHub release (a zip for 26.x and one for the earlier versions). So far, Better
+  Combat: while it plays an attack on Minecraft 26.3, the player is drawn with the vanilla model,
+  which its animations pose.
+- Resource packs can ask which mods are installed, to turn on what they have for them only where
+  they are: `core:mod_loaded` and `core:mod_version` (see `misc/kumo-format.md`).
+- `mobends:compat_pal_animation_playing`: Player Animation Library plays something on the player
+  (26.x).
 
 ### Fixed
 
+- The Legacy Mo' Bends pack comes in a zip of its own for Minecraft 26.x,
+  `Legacy-Mo-Bends-26.x-<version>.zip`. 26.x asked to confirm the other one, whose `pack.mcmeta`
+  also says it's for 1.12.2's pack formats.
 - A left-handed player spins the right way in the sword combo's last hit. It spun the way a
   right-handed one does, with its head and sword turned against the spin.
 
