@@ -538,7 +538,8 @@ from where it is drawn when the driver comes in.
   back by whatever lies beneath in the rotation bone, so a counter-rotation there (of vanilla
   rocking the model) doesn't carry the hips off.
 * `weight` (an expression, 0..1) blends the driver in. At 0 it writes nothing, and the feet are
-  placed anew under the body when it goes up again. Run it in its own layer with an accumulator
+  placed anew under the body when it goes up again; in between, the legs blend from what lies
+  beneath, on top of it, so they smooth as the layers beneath smooth them. Run it in its own layer with an accumulator
   that goes up while the mob is on the ground, so the jump shows beneath it and the body turns back to
   vanilla's yaw while it plays.
 * It reads `yaw` (a number expression, `entityBodyYaw` unless written), `x` and `z` (double
@@ -641,7 +642,8 @@ a hand put on a ledge, a foot on a step.
   the model (vanilla draws the player at 0.9375); the bones are assumed to have no `restRotation`,
   and the chain's own bones no scale.
 * `weight` (0..1) blends it in from what lies beneath. At 1 the bones snap to it, so the end
-  doesn't slide; at 0 it writes nothing (and still says its `stretch`).
+  doesn't slide; at 0 it writes nothing (and still says its `stretch`); in between, the bones blend
+  on top of what lies beneath, so they smooth as the layers beneath smooth them.
 
 ### Expressions
 
@@ -1086,9 +1088,12 @@ its animator reads it as `"canSpinAttack": {"live": {"and": ["option.spinAttack"
 * A layer's smoothing stays in that layer. A rotation, offset or position a layer writes outright
   (not relative to what is beneath) gets the smoothing that layer gives it (an item's, the node's or
   the layer's), or else the bone's base smoothing, not what the layers below smoothed it by. A
-  relative write (`pre`, `post`, an additive offset or position) builds on what is beneath, its
-  smoothing too, unless it gives its own. While a layer fades out (`@fade`), what it writes smooths
-  as the layers below do.
+  relative write (`pre`, `post`, an additive offset or position), and an axis an `override` leaves
+  out, builds on what is beneath, its smoothing too, unless the layer gives its own. A node's
+  `smoothing` only reaches what the node writes: a bone's rotation it doesn't turn keeps the
+  smoothing of the layer that does. While a layer fades out (`@fade`), what it writes smooths as the
+  layers below do; while it fades in, it smooths as it does itself from the first frame, so a bone
+  its layer doesn't smooth follows the fade at once rather than easing after it.
 * An offset vector written by two layers in one frame keeps only the last write; a vector
   re-aimed every frame on top of another writer is `retarget`. Where the write below snaps
   (`@snap`, a `snap` mode, `snapOnEnter`, `enterPose`), the smoothing above starts from the

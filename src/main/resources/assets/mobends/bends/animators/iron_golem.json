@@ -780,7 +780,6 @@
       "nodes": {
         "planted": {
           "core:pose": {
-            "smoothing": {"leftLeg": {"rotation": 2}, "rightLeg": {"rotation": 2}, "leftForeLeg": {"rotation": 2}, "rightForeLeg": {"rotation": 2}},
             "pose": [
               {
                 "core:accumulate": {"inout": "node.onFeet", "rate": {"if": ["animator.inJump", -0.5, 0.15]}, "min": 0, "max": 1}

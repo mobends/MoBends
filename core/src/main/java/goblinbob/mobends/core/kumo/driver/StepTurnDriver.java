@@ -137,6 +137,8 @@ public class StepTurnDriver implements DriverEvaluator
     private final Quaternion lower = new Quaternion();
     private final Quaternion below = new Quaternion();
     private final Quaternion blended = new Quaternion();
+    private final Quaternion beneathInverse = new Quaternion();
+    private static final Quaternion IDENTITY = new Quaternion();
     private final Quaternion turn = new Quaternion();
     private final Quaternion roll = new Quaternion();
     private final Vec3f offsetBelow = new Vec3f();
@@ -420,9 +422,9 @@ public class StepTurnDriver implements DriverEvaluator
             placed = false;
             if (wrote)
             {
-                // Hand the whole-model bones back as they are beneath.
-                pose.rotationSoFar(rotationSlot, below);
-                pose.rotate(rotationSlot, below, Pose.Space.OVERRIDE);
+                // Hand the whole-model bones back as they are beneath: the turn smoothed as the
+                // layers beneath smooth it (nothing on top of it).
+                pose.rotate(rotationSlot, IDENTITY, Pose.Space.POST);
                 pose.vectorSoFar(offsetSlot, offsetBelow);
                 pose.vector(offsetSlot, offsetBelow.x, offsetBelow.y, offsetBelow.z, Pose.Space.OVERRIDE);
                 wrote = false;
@@ -673,7 +675,11 @@ public class StepTurnDriver implements DriverEvaluator
         writeBlended(pose, leg.lowerSlot, lower, w);
     }
 
-    /** At full weight the bone snaps to the IK, so planted feet don't slide; below it, it blends from what's beneath with the bone's damping. */
+    /**
+     * At full weight the bone snaps to the IK, so planted feet don't slide; below it, it blends from
+     * what's beneath, written on top of it, so it smooths as the layers beneath smooth the bone (as a
+     * layer fading out does).
+     */
     private void writeBlended(PoseWriter pose, int slot, Quaternion rotation, float w)
     {
         if (w >= 1F)
@@ -684,7 +690,11 @@ public class StepTurnDriver implements DriverEvaluator
         }
         pose.rotationSoFar(slot, below);
         PoseMath.slerp(below, rotation, w, blended);
-        pose.rotate(slot, blended, Pose.Space.OVERRIDE);
+        beneathInverse.set(below);
+        beneathInverse.normalise();
+        beneathInverse.conjugate();
+        Quaternion.mul(beneathInverse, blended, blended);
+        pose.rotate(slot, blended, Pose.Space.POST);
     }
 
     private void simulate(float dt, double bodyYaw, double px, double pz)

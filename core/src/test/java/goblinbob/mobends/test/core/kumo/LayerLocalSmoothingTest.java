@@ -5,6 +5,7 @@ import goblinbob.mobends.core.kumo.state.template.MalformedKumoTemplateException
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 /**
  * A layer's smoothing stays in that layer: what a layer writes in full gets the smoothing it gives
@@ -25,8 +26,13 @@ public class LayerLocalSmoothingTest
 
     private static KumoAnimatorState animator(String upper, String upperLayerKeys) throws MalformedKumoTemplateException
     {
+        return animator(upper, upperLayerKeys, "");
+    }
+
+    private static KumoAnimatorState animator(String upper, String upperLayerKeys, String upperNodeKeys) throws MalformedKumoTemplateException
+    {
         return TestSubject.instance(("{'formatVersion': 2, 'layers': [{'defaultOnEntry': 'a', 'nodes': {'a': {'core:pose': {'pose': [" + LOWER + "]}}}}, "
-                + "{" + upperLayerKeys + "'defaultOnEntry': 'b', 'nodes': {'b': {'core:pose': {'pose': [" + upper + "]}}}}]}")
+                + "{" + upperLayerKeys + "'defaultOnEntry': 'b', 'nodes': {'b': {'core:pose': {" + upperNodeKeys + "'pose': [" + upper + "]}}}}]}")
                 .replace('\'', '"'));
     }
 
@@ -91,6 +97,30 @@ public class LayerLocalSmoothingTest
         subject.states.put("GO", false);
         animator.update(subject, 1F);
         assertEquals("fading out: the layer beneath's", 10F, subject.bones.get("head").getSmoothing(), 0F);
+    }
+
+    @Test
+    public void anAxisAnOverrideLeavesOutKeepsTheSmoothingBeneath() throws MalformedKumoTemplateException
+    {
+        KumoAnimatorState animator = animator("{'core:translate': {'bone': 'head', 'y': 2}, '@space': 'override'}");
+        TestSubject subject = new TestSubject("head");
+
+        animator.update(subject, 1F);
+        subject.updateOffsets(1F);
+
+        assertTrue("x eases towards 8 as the layer beneath smooths it: " + subject.offsets.get("head").x, subject.offsets.get("head").x < 7F);
+        assertEquals("y is the layer's own, applied as is", 2F, subject.offsets.get("head").y, 1e-6F);
+    }
+
+    @Test
+    public void aNodesSmoothingLeavesAChannelItDoesntWriteToTheLayerThatDoes() throws MalformedKumoTemplateException
+    {
+        // The node moves the head but doesn't turn it: its rotation smoothing has nothing to smooth.
+        TestSubject subject = new TestSubject("head");
+        float smoothing = headSmoothing(animator("{'core:translate': {'bone': 'head', 'y': 2}, '@space': 'override'}", "",
+                "'smoothing': {'head': {'rotation': 4}}, "), subject);
+
+        assertEquals(10F, smoothing, 0F);
     }
 
 }

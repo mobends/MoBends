@@ -12,10 +12,12 @@
 
 - A layer's smoothing stays in that layer: a bone a layer writes outright (not relative to what is
   beneath) gets the smoothing that layer gives it, or its base smoothing, not what a layer below
-  smoothed it by. A pack's layer that relied on the layers below to ease its bones gives them a
-  `smoothing` of its own. The built-in animators' upper layers (planted feet, held items, the bow,
-  eating, the shield, the sword's slashes, the torch) now say what they took from below, so they
-  look nearly as before.
+  smoothed it by. An axis an `override` leaves out, a relative write and a layer fading out still
+  smooth as the layers below do, and so do `core:step_turn` and the IK drivers while their `weight`
+  blends them in. A pack's layer that relied on the layers below to ease its bones gives them a
+  `smoothing` of its own. The built-in animators' upper layers (held items, the bow, eating, the
+  shield, the sword's stance and slashes, punches, the torch) now say what they took from below, so
+  they look nearly as before.
 
 ### Fixed
 

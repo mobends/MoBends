@@ -1525,7 +1525,12 @@
       "nodes": {
         "torch": {
           "core:pose": {
-            "smoothing": {"leftArm": {"rotation": 2.5}, "leftForeArm": {"rotation": 3.33}, "rightArm": {"rotation": 2.5}, "rightForeArm": {"rotation": 3.33}},
+            "smoothing": {
+              "leftArm": {"rotation": 2.5},
+              "leftForeArm": {"rotation": 3.33},
+              "rightArm": {"rotation": 2.5},
+              "rightForeArm": {"rotation": 3.33}
+            },
             "pose": [
               {
                 "@when": {
@@ -2158,7 +2163,11 @@
             },
             "slash_up": {
               "core:pose": {
-                "smoothing": {"leftLeg": {"rotation": 3.33}, "rightLeg": {"rotation": 3.33}, "rightForeLeg": {"rotation": 3.33}},
+                "smoothing": {
+                  "leftLeg": {"rotation": 3.33},
+                  "rightLeg": {"rotation": 3.33},
+                  "rightForeLeg": {"rotation": 3.33}
+                },
                 "pose": [
                   {
                     "@when": {"and": [{"lt": ["entityTicksAfterAttack", 4]}, {"mobends:attack_action": ["sword"]}]},
@@ -2239,7 +2248,11 @@
             },
             "slash_inward": {
               "core:pose": {
-                "smoothing": {"leftLeg": {"rotation": 3.33}, "rightLeg": {"rotation": 3.33}, "rightForeLeg": {"rotation": 3.33}},
+                "smoothing": {
+                  "leftLeg": {"rotation": 3.33},
+                  "rightLeg": {"rotation": 3.33},
+                  "rightForeLeg": {"rotation": 3.33}
+                },
                 "pose": [
                   {
                     "@when": {"and": [{"lt": ["entityTicksAfterAttack", 4]}, {"mobends:attack_action": ["sword"]}]},
@@ -2489,7 +2502,7 @@
             },
             "slash_whirl": {
               "core:pose": {
-                "smoothing": {"root": {"rotation": 1.665}},
+                "smoothing": {"root": {"rotation": 1.665}, "head": {"rotation": 2}},
                 "pose": [
                   {
                     "@when": {"lt": ["entityTicksAfterAttack", 0.5]},
@@ -2785,7 +2798,6 @@
         "planted": {
           "@define": {"onFeet": {"state": 0}, "turnLag": {"state": 0}},
           "core:pose": {
-            "smoothing": {"leftLeg": {"rotation": 3.33}, "rightLeg": {"rotation": 3.33}, "leftForeLeg": {"rotation": 3.33}, "rightForeLeg": {"rotation": 3.33}, "root": {"rotation": 1.665}},
             "pose": [
               {
                 "core:accumulate": {

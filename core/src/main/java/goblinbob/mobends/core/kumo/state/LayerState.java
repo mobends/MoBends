@@ -1008,7 +1008,8 @@ public class LayerState
             a.offsetSmoothing.set(b.offsetSmoothing);
             a.snap = b.snap;
             a.vectorMode = b.vectorMode;
-            a.vectorAsIs = b.vectorAsIs;
+            a.vectorKept = b.hasVector ? b.vectorKept : a.vectorKept;
+            a.offsetKept = b.hasOffset ? b.offsetKept : a.offsetKept;
             a.offsetMode = b.offsetMode;
             a.hasSnapFrom = b.hasSnapFrom;
             a.snapFrom.set(b.snapFrom);
@@ -1047,12 +1048,16 @@ public class LayerState
         }
     }
 
-    /** A layer's smoothing of a vector or an offset: all of it where it writes it in full (see {@link #composite}), else the axes it smooths. */
-    private static void takeSmoothing(boolean inFull, Vec3f src, Vec3f dst)
+    /**
+     * A layer's smoothing of a vector or an offset (see {@link #composite}): the axes it writes
+     * outright, all but those an override left out to keep what is beneath ({@code kept}, or NaN),
+     * and else the axes it smooths.
+     */
+    private static void takeSmoothing(boolean outright, int kept, Vec3f value, Vec3f src, Vec3f dst)
     {
-        if (inFull || !Float.isNaN(src.x)) dst.x = src.x;
-        if (inFull || !Float.isNaN(src.y)) dst.y = src.y;
-        if (inFull || !Float.isNaN(src.z)) dst.z = src.z;
+        if (outright && (kept & 1) == 0 && !Float.isNaN(value.x) || !Float.isNaN(src.x)) dst.x = src.x;
+        if (outright && (kept & 2) == 0 && !Float.isNaN(value.y) || !Float.isNaN(src.y)) dst.y = src.y;
+        if (outright && (kept & 4) == 0 && !Float.isNaN(value.z) || !Float.isNaN(src.z)) dst.z = src.z;
     }
 
     private void composite(Pose layerPose, Pose animatorPose)
@@ -1102,22 +1107,19 @@ public class LayerState
                 dst.vectorStart.set(src.vectorStart);
             }
 
-            // A layer's smoothing is its own: what it writes in full (a rotation, an offset, a
-            // vector) takes the smoothing the layer gives it, or none for the bone's base
-            // smoothing, not what the layers beneath smoothed it by. A relative write builds on what
-            // is beneath, its smoothing too, unless it gives its own.
+            // A layer's smoothing is its own: what it writes outright (a rotation, an offset's or a
+            // vector's axes) takes the smoothing the layer gives it, or none for the bone's base
+            // smoothing, not what the layers beneath smoothed it by. A relative write, and an axis
+            // an override leaves out, builds on what is beneath, its smoothing too, unless the
+            // layer gives its own.
             if (src.hasRotation || !Float.isNaN(src.smoothing)) dst.smoothing = src.smoothing;
-            takeSmoothing(src.hasVector && !src.vectorAdditive, src.vectorSmoothing, dst.vectorSmoothing);
-            takeSmoothing(src.hasOffset && !src.offsetAdditive, src.offsetSmoothing, dst.offsetSmoothing);
+            takeSmoothing(src.hasVector && !src.vectorAdditive, src.vectorKept, src.vector, src.vectorSmoothing, dst.vectorSmoothing);
+            takeSmoothing(src.hasOffset && !src.offsetAdditive, src.offsetKept, src.offset, src.offsetSmoothing, dst.offsetSmoothing);
             if (src.snap) dst.snap = true;
             if (src.restartX) dst.restartX = true;
             if (src.restartY) dst.restartY = true;
             if (src.restartZ) dst.restartZ = true;
-            if (src.hasVector)
-            {
-                dst.vectorMode = src.vectorMode;
-                dst.vectorAsIs = src.vectorAsIs;
-            }
+            if (src.hasVector) dst.vectorMode = src.vectorMode;
             if (src.hasOffset) dst.offsetMode = src.offsetMode;
         }
     }

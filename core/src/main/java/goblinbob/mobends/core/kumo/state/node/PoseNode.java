@@ -392,7 +392,8 @@ public class PoseNode implements INodeState
         // channel apart (an item that smooths a bone's rotation leaves its position to the node): a
         // bone's own entries first, then the default for the channels they leave out. A part's
         // offset is smoothed apart from its rotation, as an item's translate smooths it, and counts
-        // as its position.
+        // as its position. A channel the node doesn't write this frame keeps the smoothing of the
+        // layer that does.
         for (int i = 0; i < smoothingSlots.length; i++)
         {
             BoneTarget target = pose.get(smoothingSlots[i]);
@@ -402,7 +403,7 @@ public class PoseNode implements INodeState
         for (int i = 0; i < rotationSlots.length; i++)
         {
             BoneTarget target = pose.get(rotationSlots[i]);
-            if (Float.isNaN(target.smoothing))
+            if (rotates(target) && Float.isNaN(target.smoothing))
             {
                 ItemEffects.applyRotationSmoothing(target, rotationValues[i]);
             }
@@ -410,7 +411,7 @@ public class PoseNode implements INodeState
         for (int i = 0; i < positionSlots.length; i++)
         {
             BoneTarget target = pose.get(positionSlots[i]);
-            if (isUnsmoothed(target.vectorSmoothing))
+            if (target.hasVector && isUnsmoothed(target.vectorSmoothing))
             {
                 ItemEffects.applyVectorSmoothing(target, positionValues[i]);
             }
@@ -549,37 +550,30 @@ public class PoseNode implements INodeState
             }
             state[snapPendingSlot] = 0;
         }
-
-        for (int slot = 0; slot < pose.size(); slot++)
-        {
-            BoneTarget target = pose.get(slot);
-            if (target.hasVector && isUnsmoothed(target.vectorSmoothing) && target.vectorMode == IVectorSink.Mode.RETARGET)
-            {
-                // Keyframed root motion is already smooth: nothing in the node smoothed it, so it gets
-                // the bone's base smoothing, and without one it's applied as is. It stays a retarget,
-                // not a snap, so the base smoothing (or a retarget the node asked for) holds.
-                target.vectorAsIs = true;
-            }
-        }
     }
 
-    /** Gives the bone's rotation and position the node's smoothing, each unless an item smoothed it already. */
+    /** Gives the bone's rotation and position the node's smoothing, each where the node writes it and no item smoothed it already. */
     private static void smooth(BoneTarget target, float[] value)
     {
-        if (Float.isNaN(target.smoothing))
+        if (rotates(target) && Float.isNaN(target.smoothing))
         {
             ItemEffects.applyRotationSmoothing(target, value);
         }
-        if (isUnsmoothed(target.vectorSmoothing))
+        if (target.hasVector && isUnsmoothed(target.vectorSmoothing))
         {
             ItemEffects.applyVectorSmoothing(target, value);
         }
     }
 
-    /** Gives a part's offset the node's smoothing, unless an item smoothed it already. */
+    private static boolean rotates(BoneTarget target)
+    {
+        return target.hasRotation || target.hasPre || target.hasPost;
+    }
+
+    /** Gives a part's offset the node's smoothing, where the node writes it and no item smoothed it already. */
     private static void smoothOffset(BoneTarget target, float[] value)
     {
-        if (isUnsmoothed(target.offsetSmoothing))
+        if (target.hasOffset && isUnsmoothed(target.offsetSmoothing))
         {
             ItemEffects.applyOffsetSmoothing(target, value);
         }

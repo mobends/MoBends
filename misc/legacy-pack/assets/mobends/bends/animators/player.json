@@ -2505,7 +2505,7 @@
             },
             "slash_whirl": {
               "core:pose": {
-                "smoothing": {"root": {"rotation": 1.665}},
+                "smoothing": {"root": {"rotation": 1.665}, "head": {"rotation": 2}},
                 "pose": [
                   {
                     "@when": {"lt": ["entityTicksAfterAttack", 0.5]},

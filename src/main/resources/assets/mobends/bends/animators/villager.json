@@ -112,7 +112,6 @@
       "nodes": {
         "planted": {
           "core:pose": {
-            "smoothing": {"leftLeg": {"rotation": 0.1}, "rightLeg": {"rotation": 0.1}, "foreLeftLeg": {"rotation": 0.1}, "foreRightLeg": {"rotation": 0.1}},
             "pose": [
               {
                 "core:accumulate": {"inout": "node.onFeet", "rate": {"if": [{"or": ["animator.jumping", {"not": ["entityIsStandingStill"]}]}, -0.5, 4]}, "min": 0, "max": 1}
