@@ -60,6 +60,42 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
+### #506: A layer's smoothing stays in that layer
+
+Needs the first `core` release with it (after 2.0.0-alpha.4). On `main`, a rotation, part offset or
+`root`/`center` position a layer writes outright gets that layer's smoothing (an item's, the node's
+or the layer's) or the bone's base smoothing, not what the layers beneath smoothed it by. A relative
+write, an axis an `override` leaves out and a layer fading out still smooth as the layers below do,
+and so do `core:step_turn`, the IK drivers and an `override` clip while their `weight` blends them
+in. A node's or layer's `smoothing` only reaches the channels the node writes, a number or
+`@default` too (it set both channels of a `root` or `center` the node posed at all). The built-in
+animators' upper layers relied on what they took from below, so on `main` each such node now gives
+those bones the rotation smoothing it used to take (the planted feet need none), 15 of the lab's
+goldens and 4 of the Legacy pack's were re-recorded, and new scenarios cover upper layers over
+walking, sprinting, jumping and sneaking. The animators come here as shared assets.
+
+- [ ] Bump `core_version` (gradle.properties) to that release, and copy the shared assets from a
+      `main` commit that has #506 (`misc/shared-assets.sh copy <ref>`), with the groups that copy
+      needs done first (#485's ids).
+- [ ] Take `animation-lab/tools/gen_animators.ts` from the same `main` commit (it isn't a shared
+      asset, but it generates the animators the shared ones replace here: `NODE_SMOOTHING` writes
+      #506's node entries) and check that `./gradlew generateAnimators` leaves `git status` clean.
+- [ ] Port the lab scenarios `main` added with it (`Scenarios.java`, *Upper layers over a moving
+      body*: `sword_combo_walking` and `sprint_jump_sneak_hits` for the player and the skeleton,
+      `shield_and_eat` and its left-handed one, the skeleton's `punch_and_tool`, and the villager's
+      `jump_stand_walk` with a `VILLAGER` entity kind), and `CompareKumo`'s `--legacy`. Record their
+      goldens with the new `core` and the shared assets.
+- [ ] Copy from `misc/kumo-format.md` on `main`: the *A layer's smoothing stays in that layer*
+      bullet and the reworded offset vector bullet after it (#503's "isn't a snap" sentence, #504's
+      root smoothing one) under *Semantics worth knowing*, and the `weight` bullets of
+      `core:step_turn` and the IK drivers and the clip's `weight` paragraph. Mention it in
+      CHANGELOG.md.
+- [ ] Run the animation lab and re-record the goldens that move (`./gradlew record`), saying why in
+      the commit. Where 1.8.9's scenarios differ from `main`'s, check that what moved is small (on
+      `main`, against the old engine, the worst is 13.5° on one frame, eating while walking).
+- [ ] Check in the game that the player's sword, bow, torch and riding, and the planted feet of the
+      walking mobs, look as before.
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
