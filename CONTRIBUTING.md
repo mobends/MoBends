@@ -157,12 +157,12 @@ forge-1.8.9              Mo' Bends 2.X for Minecraft 1.8.9
 - Nothing goes straight to `main`: every change is a pull request. Keep its description stupidly
   simple and clear: a sentence of what it does, a short *What changed* list, *Not yet*, *Tested*. No
   implementation detail. Say plainly what was and wasn't checked in the game, and on which loader.
-- **Every pull request comes with its entry in [CHANGELOG.md](CHANGELOG.md)**, under
-  `## Unreleased` at the top (add the section if the last release took it), in *Added*, *Changed*,
-  *Fixed* or *Not yet*. Write it for players and pack authors: what they'll see, not how it was done.
-  If the PR changes or finishes something an entry there already mentions, update that entry instead
-  of adding another. Only a change nobody using the mod can see (a refactor, the build, CI, the docs,
-  the lab) goes without one.
+- **Every pull request comes with its entry in [CHANGELOG.md](CHANGELOG.md)**, under `## Unreleased`
+  at the top (add the section if the last release took it), in *Added*, *Changed*, *Fixed*,
+  *Removed* or *Not yet*, in that order. Write it for players and pack authors: what they'll see,
+  not how it was done. If the PR changes or finishes something an entry there already mentions,
+  update that entry instead of adding another. Only a change nobody using the mod can see (a
+  refactor, the build, CI, the docs, the lab) goes without one.
 - `forge-1.12` and `forge-1.8.9` don't merge from `main`. They share the engine by depending on a
   published, pinned release of `core` (see [TODO.md](TODO.md)): an engine fix is made in `core/` on
   `main`, released, and the dependency bumped on each of them.
