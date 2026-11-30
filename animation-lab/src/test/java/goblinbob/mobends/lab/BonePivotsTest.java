@@ -20,7 +20,8 @@ public class BonePivotsTest
     {
         // The player's right arm: 4 x 12 x 4 at (-3, -2, -2), turning at (-5, 2, 0), split at the
         // elbow, which hinges at the back.
-        float[] min = { -3, -2, -2 }, max = { 1, 10, 2 };
+        float[] min = { -3, -2, -2 };
+        float[] max = { 1, 10, 2 };
         List<BoxSplitter.Segment> pieces = BoxSplitter.split(min, max, new float[6][4], 1, new float[] { 0.5F }, 2, 1, false);
         Map<String, float[]> positions = new HashMap<>();
         positions.put("rightForeArm", pieces.get(1).pivot);
