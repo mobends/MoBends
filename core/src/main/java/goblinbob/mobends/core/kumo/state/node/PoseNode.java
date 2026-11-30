@@ -27,6 +27,9 @@ import java.util.*;
  */
 public class PoseNode implements INodeState
 {
+    private static final int OFFSET = 0;
+    private static final int VECTOR = 1;
+    private static final int SCALE = 2;
 
     private final String name;
     private final List<IPoseItem> items;
@@ -571,22 +574,24 @@ public class PoseNode implements INodeState
         }
     }
 
-    private static final int OFFSET = 0, VECTOR = 1, SCALE = 2;
-
     /** Puts the axes of {@code v} that are NaN at what {@code below} has of the bone's offset, vector or scale so far (rest, with nothing below). */
     private static void keepBeneath(Vec3f v, Pose below, int slot, int channel)
     {
         if (!Float.isNaN(v.x) && !Float.isNaN(v.y) && !Float.isNaN(v.z)) return;
-        Vec3f beneath = channel == SCALE ? new Vec3f(1, 1, 1) : new Vec3f();
-        if (below != null)
-        {
-            if (channel == VECTOR) below.vectorSoFar(slot, beneath);
-            else if (channel == SCALE) below.scaleSoFar(slot, beneath);
-            else below.offsetSoFar(slot, beneath);
-        }
+        Vec3f beneath = soFar(below, slot, channel);
         if (Float.isNaN(v.x)) v.x = beneath.x;
         if (Float.isNaN(v.y)) v.y = beneath.y;
         if (Float.isNaN(v.z)) v.z = beneath.z;
+    }
+
+    private static Vec3f soFar(Pose below, int slot, int channel)
+    {
+        Vec3f beneath = channel == SCALE ? new Vec3f(1, 1, 1) : new Vec3f();
+        if (below == null) return beneath;
+        if (channel == VECTOR) below.vectorSoFar(slot, beneath);
+        else if (channel == SCALE) below.scaleSoFar(slot, beneath);
+        else below.offsetSoFar(slot, beneath);
+        return beneath;
     }
 
     private static boolean isUnsmoothed(Vec3f smoothing)
