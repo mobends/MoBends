@@ -398,7 +398,9 @@ A clip's own fields are `animationKey`, `frame`, `duration`, `weight` and `bones
 `weight` (an expression) is how much of the clip is applied. For a bone the clip writes relatively
 (`pre` / `post`) it scales the rotation angle and the offset; for a bone it replaces (`override`)
 it blends from what the bone has so far this frame (from the layers below and the items before)
-to the clip, or from the rest pose where nothing has written the bone yet. `bones` restricts the
+to the clip, or from the rest pose where nothing has written the bone yet; short of 1, that blend
+is written on top of what is beneath, so the bone smooths as it does there (see *A layer's
+smoothing stays in that layer*), unless the item gives a smoothing of its own. `bones` restricts the
 clip; `"root.rotation"` or `"root.position"` there applies only that of one of the entity's own
 bones (below).
 Clip files (`animations/...json`) hold their `formatVersion` (2), `bones` with keyframes (`position`, `rotation` as a
@@ -538,7 +540,8 @@ from where it is drawn when the driver comes in.
   back by whatever lies beneath in the rotation bone, so a counter-rotation there (of vanilla
   rocking the model) doesn't carry the hips off.
 * `weight` (an expression, 0..1) blends the driver in. At 0 it writes nothing, and the feet are
-  placed anew under the body when it goes up again. Run it in its own layer with an accumulator
+  placed anew under the body when it goes up again; in between, the legs blend from what lies
+  beneath, on top of it, so they smooth as the layers beneath smooth them. Run it in its own layer with an accumulator
   that goes up while the mob is on the ground, so the jump shows beneath it and the body turns back to
   vanilla's yaw while it plays.
 * It reads `yaw` (a number expression, `entityBodyYaw` unless written), `x` and `z` (double
@@ -641,7 +644,8 @@ a hand put on a ledge, a foot on a step.
   the model (vanilla draws the player at 0.9375); the bones are assumed to have no `restRotation`,
   and the chain's own bones no scale.
 * `weight` (0..1) blends it in from what lies beneath. At 1 the bones snap to it, so the end
-  doesn't slide; at 0 it writes nothing (and still says its `stretch`).
+  doesn't slide; at 0 it writes nothing (and still says its `stretch`); in between, the bones blend
+  on top of what lies beneath, so they smooth as the layers beneath smooth them.
 
 ### Expressions
 
@@ -1083,12 +1087,21 @@ its animator reads it as `"canSpinAttack": {"live": {"and": ["option.spinAttack"
   reach its target, frame by frame: in a frame where nothing smooths a bone, it gets its base
   smoothing (0, at once, unless the model definition gives one), not what an earlier state gave it.
   A state that should ease the bones it takes over says so itself (or fades in, `transitionDuration`).
+* A layer's smoothing stays in that layer. A rotation, offset or position a layer writes outright
+  (not relative to what is beneath) gets the smoothing that layer gives it (an item's, the node's or
+  the layer's), or else the bone's base smoothing, not what the layers below smoothed it by. A
+  relative write (`pre`, `post`, an additive offset or position), and an axis an `override` leaves
+  out, builds on what is beneath, its smoothing too, unless the layer gives its own. A node's or a
+  layer's `smoothing`, a bone's entry, a number or `@default` alike, only reaches what the node
+  writes: the turn of a `root` it only moves keeps the smoothing of the layer that turns it, and
+  the other way round. While a layer fades out (`@fade`), what it writes smooths as the
+  layers below do; while it fades in, it smooths as it does itself from the first frame, so a bone
+  its layer doesn't smooth follows the fade at once rather than easing after it.
 * An offset vector written by two layers in one frame keeps only the last write; a vector
   re-aimed every frame on top of another writer is `retarget`. Where the write below snaps
   (`@snap`, a `snap` mode, `snapOnEnter`, `enterPose`), the smoothing above starts from the
   snapped value; a position written below without any smoothing isn't a snap, so a smoothed write
-  above keeps gliding from where the bone is. A position a layer writes without any smoothing (no
-  item's, node's or layer's) gets the bone's base smoothing, not what the layers below smoothed it by.
+  above keeps gliding from where the bone is.
 * Poses are declarative: what a frame shows depends only on what the layers write in that frame.
   Beneath the first layer is the rest pose (no rotation, no offset, a scale of one), never what an
   earlier frame left. A bone's rotation, position or scale that nothing writes in a frame goes back

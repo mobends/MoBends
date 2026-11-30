@@ -488,6 +488,11 @@ public class Pose
         BoneTarget target = targets[index];
         if (space == Space.OVERRIDE)
         {
+            // The axes left out keep what is beneath, smoothing included; over this layer's own
+            // outright offset, only those it left out too.
+            int left = (Float.isNaN(x) ? 1 : 0) | (Float.isNaN(y) ? 2 : 0) | (Float.isNaN(z) ? 4 : 0);
+            boolean own = target.hasOffset && !target.offsetAdditive;
+            target.offsetKept = own ? target.offsetKept & left : left;
             if ((Float.isNaN(x) || Float.isNaN(y) || Float.isNaN(z)) && offsetBeneath(index, offsetTemp))
             {
                 if (Float.isNaN(x)) x = offsetTemp.x;
@@ -552,6 +557,11 @@ public class Pose
         BoneTarget target = targets[index];
         if (space == Space.OVERRIDE)
         {
+            // The axes left out keep what is beneath, smoothing included; over this layer's own
+            // outright vector, only those it left out too.
+            int left = (Float.isNaN(x) ? 1 : 0) | (Float.isNaN(y) ? 2 : 0) | (Float.isNaN(z) ? 4 : 0);
+            boolean own = target.hasVector && !target.vectorAdditive;
+            target.vectorKept = own ? target.vectorKept & left : left;
             if ((Float.isNaN(x) || Float.isNaN(y) || Float.isNaN(z)) && vectorBeneath(index, offsetTemp))
             {
                 if (Float.isNaN(x)) x = offsetTemp.x;
@@ -561,8 +571,7 @@ public class Pose
             if (target.hasVector && target.vectorMode == IVectorSink.Mode.SNAP)
             {
                 // A snap followed by another write in the same frame: the new interpolation
-                // starts from the snapped value. A write nothing smoothed isn't a snap: the bone
-                // keeps going from where it is.
+                // starts from the snapped value.
                 target.hasVectorStart = true;
                 target.vectorStart.set(target.vector);
             }

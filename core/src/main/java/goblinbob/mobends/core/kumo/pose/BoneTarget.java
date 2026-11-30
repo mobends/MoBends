@@ -70,12 +70,12 @@ public class BoneTarget
     public boolean restartX, restartY, restartZ;
     public IVectorSink.Mode vectorMode = IVectorSink.Mode.RETARGET;
     /**
-     * The node that wrote the vector smoothed none of it (a node's keyframed root motion): it gets
-     * the bone's base smoothing, not what a layer beneath smoothed it by, and without a base
-     * smoothing it's applied as is. It isn't a snap: a write over it in the same frame (a layer
-     * above) doesn't start from it.
+     * The axes of an outright vector an OVERRIDE left out, as bits (1: x, 2: y, 4: z): they keep
+     * what is beneath, its smoothing too (see {@code LayerState#composite}).
      */
-    public boolean vectorAsIs;
+    public int vectorKept;
+    /** As {@link #vectorKept}, for a part's offset. */
+    public int offsetKept;
     /** How a part's offset target is applied, as {@link #vectorMode} for a vector. */
     public IVectorSink.Mode offsetMode = IVectorSink.Mode.RETARGET;
 
@@ -98,7 +98,8 @@ public class BoneTarget
         snap = false;
         restartX = restartY = restartZ = false;
         vectorMode = IVectorSink.Mode.RETARGET;
-        vectorAsIs = false;
+        vectorKept = 0;
+        offsetKept = 0;
         offsetMode = IVectorSink.Mode.RETARGET;
     }
 
@@ -143,7 +144,8 @@ public class BoneTarget
         restartY = other.restartY;
         restartZ = other.restartZ;
         vectorMode = other.vectorMode;
-        vectorAsIs = other.vectorAsIs;
+        vectorKept = other.vectorKept;
+        offsetKept = other.offsetKept;
         offsetMode = other.offsetMode;
     }
 
