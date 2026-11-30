@@ -398,7 +398,9 @@ A clip's own fields are `animationKey`, `frame`, `duration`, `weight` and `bones
 `weight` (an expression) is how much of the clip is applied. For a bone the clip writes relatively
 (`pre` / `post`) it scales the rotation angle and the offset; for a bone it replaces (`override`)
 it blends from what the bone has so far this frame (from the layers below and the items before)
-to the clip, or from the rest pose where nothing has written the bone yet. `bones` restricts the
+to the clip, or from the rest pose where nothing has written the bone yet; short of 1, that blend
+is written on top of what is beneath, so the bone smooths as it does there (see *A layer's
+smoothing stays in that layer*), unless the item gives a smoothing of its own. `bones` restricts the
 clip; `"root.rotation"` or `"root.position"` there applies only that of one of the entity's own
 bones (below).
 Clip files (`animations/...json`) hold their `formatVersion` (2), `bones` with keyframes (`position`, `rotation` as a
