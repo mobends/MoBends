@@ -103,6 +103,15 @@ none. 20 of the lab's goldens and 4 of the Legacy pack's were re-recorded, and n
 upper layers over walking, sprinting, jumping and sneaking.
 
 - [ ] Bump `core_version` (gradle.properties) to that release.
+- [ ] Port `main`'s `animation-lab/tools/gen_animators.ts` changes: the `NODE_SMOOTHING` table and
+      `addNodeSmoothing` (it writes the node entries above into the player, skeleton and pig zombie
+      animators), and the whirl's root turn `mirrored` (#483). Check that `./gradlew
+      generateAnimators` leaves `git status` clean, or the next run drops the entries.
+- [ ] Port the lab scenarios `main` added with it (`Scenarios.java`, *Upper layers over a moving
+      body*: `sword_combo_walking` and `sprint_jump_sneak_hits` for the player and the skeleton,
+      `shield_and_eat` and its left-handed one, the skeleton's `punch_and_tool`, and the villager's
+      `jump_stand_walk` with a `VILLAGER` entity kind), and `CompareKumo`'s `--legacy`. Record their
+      goldens on the current `core` first: they're what "what it took from below" is measured on.
 - [ ] Give this branch's animators the node `smoothing` entries `main` has after #506, for the
       nodes this branch has too: `player.json` (torch, riding, sitting, and the idle layer's bow,
       eat, shield, tool, punch, slash, whirl and sprint stance nodes), `skeleton.json` (the same hand
@@ -112,8 +121,10 @@ upper layers over walking, sprinting, jumping and sneaking.
       `LayerState.composite`, each rotation a layer writes outright with no smoothing over one a lower
       layer smoothed (the layer, its node, the bone and the value), run the lab's scenarios, and give
       each node its most common value.
-- [ ] Copy the *A layer's smoothing stays in that layer* bullet of `misc/kumo-format.md` (under
-      *Semantics worth knowing*) from `main`, and mention it in CHANGELOG.md.
+- [ ] Copy from `misc/kumo-format.md` on `main`: the *A layer's smoothing stays in that layer*
+      bullet and the reworded offset vector bullet after it (#503's "isn't a snap" sentence, #504's
+      root smoothing one) under *Semantics worth knowing*, and the `weight` bullets of
+      `core:step_turn` and the IK drivers. Mention it in CHANGELOG.md.
 - [ ] Run the animation lab and re-record the goldens that still move (`./gradlew record`), saying
       why in the commit. On `main`, against the old engine, everything is within 0.01° but a few
       short transitions: eating while walking (13.5° on one frame), the whirl standing (9.3° on its
