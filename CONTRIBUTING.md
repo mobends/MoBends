@@ -202,7 +202,8 @@ prerelease), give `CHANGELOG.md` a `## <version>` section, merge that into `main
    Mo' Bends (`misc/legacy-pack`) twice, `Legacy-Mo-Bends-<version>.zip` for 1.12.2 to 1.21.1 and
    `Legacy-Mo-Bends-26.x-<version>.zip` for 26.x (26.x refuses a `pack.mcmeta` that also says it
    supports 1.12.2's formats, so the build gives that one 26.x's range instead), and Mo' Bends
-   Compat+ (`misc/compat-plus-pack`, for 26.x), `Mo-Bends-Compat-Plus-<version>.zip`;
+   Compat+ (`misc/compat-plus-pack`) the same way, `Mo-Bends-Compat-Plus-<version>.zip` and
+   `Mo-Bends-Compat-Plus-26.x-<version>.zip`;
 3. attaches every jar, `mobends-<version>+<minecraft>-<loader>.jar`, and the packs to the tag's GitHub
    release, creating it (from the changelog section) if there isn't one. A version with a `-` suffix
    is a prerelease;
@@ -235,7 +236,7 @@ A version can't be uploaded to Modrinth or CurseForge twice. If a release fails 
 failed jobs rather than pushing the tag again.
 
 The packs are signed with `MOBENDS_PACK_SIGNING_KEY`. Locally, `./gradlew :core:legacyPack
-:core:legacyPack26 :core:compatPlusPack -Ppack_signing_key=<file>` does the same into `build/packs/`. The private key is never committed. Keep
+:core:legacyPack26 :core:compatPlusPack :core:compatPlusPack26 -Ppack_signing_key=<file>` does the same into `build/packs/`. The private key is never committed. Keep
 a copy in a password manager. A lost key means new packs need a mod release that ships a new public
 key.
 
