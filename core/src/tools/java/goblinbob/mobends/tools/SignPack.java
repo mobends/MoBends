@@ -1,6 +1,8 @@
 package goblinbob.mobends.tools;
 
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import goblinbob.mobends.core.pack.PackSignature;
 import goblinbob.mobends.core.pack.PackSigningKeys;
 
@@ -41,15 +43,28 @@ public final class SignPack
     public static void main(String[] args) throws Exception
     {
         Path keyFile = null;
+        int[] formats = null;
         int first = 0;
-        if (args.length > 1 && args[0].equals("--key-file"))
+        while (first < args.length && args[first].startsWith("--"))
         {
-            keyFile = Paths.get(args[1]);
-            first = 2;
+            if (args[first].equals("--key-file") && first + 1 < args.length)
+            {
+                keyFile = Paths.get(args[first + 1]);
+                first += 2;
+            }
+            else if (args[first].equals("--formats") && first + 2 < args.length)
+            {
+                formats = new int[] { Integer.parseInt(args[first + 1]), Integer.parseInt(args[first + 2]) };
+                first += 3;
+            }
+            else
+            {
+                break;
+            }
         }
         if (args.length - first != 2)
         {
-            System.err.println("usage: SignPack [--key-file <private-key-file>] <pack-folder> <out.zip>");
+            System.err.println("usage: SignPack [--key-file <private-key-file>] [--formats <min> <max>] <pack-folder> <out.zip>");
             System.exit(2);
         }
         Path pack = Paths.get(args[first]).toAbsolutePath();
@@ -77,6 +92,10 @@ public final class SignPack
         {
             throw new IOException(pack + " has no pack.mcmeta");
         }
+        if (formats != null)
+        {
+            entries.put("pack.mcmeta", withFormats(entries.get("pack.mcmeta"), formats[0], formats[1]));
+        }
 
         Map<String, byte[]> signed = new TreeMap<>();
         for (Map.Entry<String, byte[]> entry : entries.entrySet())
@@ -98,7 +117,7 @@ public final class SignPack
         {
             throw new IllegalStateException("The signing key isn't one PackSigningKeys trusts, so the mod would refuse the pack.");
         }
-        entries.put(SIGNATURE_ENTRY, (new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(signature.toJson()) + "\n").getBytes(StandardCharsets.UTF_8));
+        entries.put(SIGNATURE_ENTRY, (new GsonBuilder().setPrettyPrinting().create().toJson(signature.toJson()) + "\n").getBytes(StandardCharsets.UTF_8));
 
         Files.createDirectories(out.getParent());
         try (OutputStream file = Files.newOutputStream(out); ZipOutputStream zip = new ZipOutputStream(file))
@@ -115,4 +134,21 @@ public final class SignPack
         System.out.println("Signed " + signed.size() + " files: " + out);
     }
 
+
+    /**
+     * The pack's {@code pack.mcmeta} for Minecraft 1.21.9 and up (formats 65 and up): a range,
+     * {@code min_format} to {@code max_format}, in place of {@code pack_format} and
+     * {@code supported_formats}. Those versions refuse a file that also says it supports formats
+     * below 15, which the pack's own pack.mcmeta does for 1.12.2 and 1.8.9, so it's built twice.
+     */
+    private static byte[] withFormats(byte[] mcmeta, int min, int max)
+    {
+        JsonObject root = new JsonParser().parse(new String(mcmeta, StandardCharsets.UTF_8)).getAsJsonObject();
+        JsonObject packObject = root.getAsJsonObject("pack");
+        packObject.remove("pack_format");
+        packObject.remove("supported_formats");
+        packObject.addProperty("min_format", min);
+        packObject.addProperty("max_format", max);
+        return (new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(root) + "\n").getBytes(StandardCharsets.UTF_8);
+    }
 }
