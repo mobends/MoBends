@@ -101,9 +101,9 @@ with `@snap` leaves an earlier translate of the head easing. And an item's `@smo
 `@vectorModes` that names a bone the item doesn't write (one a clip has no track of or no keyframes
 for, or its `bones` leaves out) is a load error (they smoothed what other items wrote); so is an
 `@vectorModes` for a bone whose position it doesn't write. An item that never says what it writes (a
-driver here with its own `ItemEffects` that doesn't call `writes` and `requireWritten`) still smooths
-both channels, as before. `core`'s API only
-grows: `INodeState.start(context, below)`, a default method, and `LayerState.start(context, below)`;
+driver here with its own `ItemEffects` that doesn't call `requireWritten`) keeps its effects as
+before: on a part's rotation, not its offset, and on what `writes` says of `root` and `center`.
+`core`'s API only grows: `INodeState.start(context, below)`, a default method, and `LayerState.start(context, below)`;
 the lab's `layer.start(context)` still works. The lab's goldens didn't move on `main`.
 
 - [ ] Right away (it changes nothing on the current `core`): move the smoothing four animators give
