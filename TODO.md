@@ -76,8 +76,18 @@ sneaking. The animators come here as shared assets.
 - [ ] Bump `core_version` (gradle.properties) to that release, and copy the shared assets from a
       `main` commit that has #506 (`misc/shared-assets.sh copy <ref>`), with the groups that copy
       needs done first (#485's ids).
-- [ ] Copy the *A layer's smoothing stays in that layer* bullet of `misc/kumo-format.md` (under
-      *Semantics worth knowing*) from `main`, and mention it in CHANGELOG.md.
+- [ ] Take `animation-lab/tools/gen_animators.ts` from the same `main` commit (it isn't a shared
+      asset, but it generates the animators the shared ones replace here: `NODE_SMOOTHING` writes
+      #506's node entries) and check that `./gradlew generateAnimators` leaves `git status` clean.
+- [ ] Port the lab scenarios `main` added with it (`Scenarios.java`, *Upper layers over a moving
+      body*: `sword_combo_walking` and `sprint_jump_sneak_hits` for the player and the skeleton,
+      `shield_and_eat` and its left-handed one, the skeleton's `punch_and_tool`, and the villager's
+      `jump_stand_walk` with a `VILLAGER` entity kind), and `CompareKumo`'s `--legacy`. Record their
+      goldens with the new `core` and the shared assets.
+- [ ] Copy from `misc/kumo-format.md` on `main`: the *A layer's smoothing stays in that layer*
+      bullet and the reworded offset vector bullet after it (#503's "isn't a snap" sentence, #504's
+      root smoothing one) under *Semantics worth knowing*, and the `weight` bullets of
+      `core:step_turn` and the IK drivers. Mention it in CHANGELOG.md.
 - [ ] Run the animation lab and re-record the goldens that move (`./gradlew record`), saying why in
       the commit. Where 1.8.9's scenarios differ from `main`'s, check that what moved is small (on
       `main`, against the old engine, the worst is 13.5° on one frame, eating while walking).
