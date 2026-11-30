@@ -124,7 +124,8 @@ scenarios cover upper layers over walking, sprinting, jumping and sneaking.
 - [ ] Copy from `misc/kumo-format.md` on `main`: the *A layer's smoothing stays in that layer*
       bullet and the reworded offset vector bullet after it (#503's "isn't a snap" sentence, #504's
       root smoothing one) under *Semantics worth knowing*, and the `weight` bullets of
-      `core:step_turn` and the IK drivers. Mention it in CHANGELOG.md.
+      `core:step_turn` and the IK drivers and the clip's `weight` paragraph. Mention it in
+      CHANGELOG.md.
 - [ ] Run the animation lab and re-record the goldens that still move (`./gradlew record`), saying
       why in the commit. On `main`, against the old engine, everything is within 0.01° but a few
       short transitions: eating while walking (13.5° on one frame), the whirl standing (9.3° on its
