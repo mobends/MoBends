@@ -166,7 +166,7 @@ public abstract class LivingEntityRendererMixin implements BendingEntityRenderer
     private void mobends$poseVanilla(LivingEntity entity, EntityModel<?> model, float partialTicks) {
         EntityModel<LivingEntity> posed = (EntityModel<LivingEntity>) model;
         posed.attackTime = getAttackAnim(entity, partialTicks);
-        posed.riding = entity.isPassenger();
+        posed.riding = BendsRenderer.sits(entity);
         posed.young = entity.isBaby();
         BendsRenderer.RenderArguments arguments = BendsRenderer.RenderArguments.of(entity, partialTicks);
         posed.prepareMobModel(entity, arguments.limbSwing(), arguments.limbSwingAmount(), partialTicks);

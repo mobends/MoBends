@@ -261,14 +261,26 @@ public final class BendsRenderer {
     }
 
     /**
+     * Whether {@code LivingEntityRenderer.render} draws the entity sitting: riding something, which
+     * on Forge and NeoForge also has to want its rider to sit (a mod's vehicle whose rider stands
+     * says not to).
+     */
+    public static boolean sits(LivingEntity entity) {
+        //? if forge || neoforge {
+        /*return entity.isPassenger() && entity.getVehicle() != null && entity.getVehicle().shouldRiderSit();
+        *///?} else {
+        return entity.isPassenger();
+        //?}
+    }
+
+    /**
      * What {@code LivingEntityRenderer.render} passes the model's {@code prepareMobModel} and
      * {@code setupAnim}, as it computes them for this render: the limb swing and its amount, and the
      * head's yaw and pitch against the body (as vanilla passes them, unwrapped where it doesn't wrap).
      */
     public record RenderArguments(float limbSwing, float limbSwingAmount, float netHeadYaw, float headPitch) {
         public static RenderArguments of(LivingEntity entity, float partialTicks) {
-            // Vanilla's test (NeoForge also asks the vehicle, which hardly any does differently).
-            boolean shouldSit = entity.isPassenger();
+            boolean shouldSit = sits(entity);
             float bodyYaw = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
             float headYaw = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
             float netHeadYaw = headYaw - bodyYaw;
