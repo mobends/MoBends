@@ -12,6 +12,8 @@
 
 - A left-handed player spins the right way in the sword combo's last hit. It spun the way a
   right-handed one does, with its head and sword turned against the spin.
+- A bone in a model definition can hang from a segment of a split bone, e.g. a wrist with
+  `"parent": "rightForeArm"`. The model couldn't be built, as the segment had no point to turn from.
 
 ## 2.0.0-alpha.4
 
