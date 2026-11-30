@@ -89,6 +89,28 @@ the key) but uses it whatever it says, so a file meant for other versions only w
       with versions around 1.12.2 (`["<", "1.10"]` doesn't hold here).
 - [ ] Take `misc/kumo-format.md`'s passages on it from `main`.
 
+### #485: Model definitions name their entities by registry id
+
+Doesn't need a new `core`, but the next Legacy Mo' Bends pack needs it: on `main` a model
+definition's `entity` is a registry id or a list of them (`"entity": ["minecraft:zombie",
+"minecraft:husk"]`), never a class, 1.12's id where 1.12 had the mob (`minecraft:zombie_pigman`).
+The Legacy pack is built from `main` for 1.12.2 too, and its 4 definitions name ids now. This branch
+reads a single class name (`DefinedBenders.entityClass`), so they don't load here.
+
+- [ ] Read `entity` as a registry id or a list of them, as `EntityNamesDeserializer` on `main` does,
+      and match entities by id as `core:entity_type` does here (players as `minecraft:player`, which
+      `EntityList` has no entry for). The class only decides which entities a bender matches, its
+      default key and its preview, so a list can give one bender that matches any of its ids. Keep
+      reading a single class name too: packs made for 1.12.2 name classes.
+- [ ] Copy `misc/kumo-format.md`'s `entity` row and *Field names* bullet from `main`, saying that
+      1.12.2 reads a class name as well, and mention it in CHANGELOG.md.
+- [ ] Skip an id 1.12.2 doesn't have, as an id this version doesn't know (`main`'s `VanillaNames`
+      and `misc/kumo-format.md`, *Field names*), instead of failing the definition: the Legacy
+      pack's `zombie.json` names `minecraft:drowned`, which came after 1.12.2.
+- [ ] Check that the lab passes, and in the game with the Legacy pack built from `main`
+      (`./gradlew :core:legacyPack` there): the player and the zombies bend as with the pack's
+      previous release.
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
