@@ -27,6 +27,11 @@
   swimming and sword whirl, the spider's jump and the creeper's hunch smooth those bones on the
   items that write them, as before. An addon's driver that doesn't say what it writes keeps its
   effects as they were.
+- An item's `@smoothing` given apart can only name a channel of a bone the item writes:
+  `{"head": {"position": 3}}` on a `core:rotate` of the head, or a `rotation` on a
+  `core:translate`, is a load error. It used to smooth what other items wrote there. The biped's
+  and player's jump ease the center back from where the ladder left it with an item that writes
+  its position, as before.
 
 ### Fixed
 

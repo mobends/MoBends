@@ -256,7 +256,9 @@ const walk: Obj = poseNode([
     kneel,
   ]);
 const jump: Obj = poseNode([
-    clip(B("jump"), { frame: "entityTicksInAir" }, { smoothing: { ...entitySmoothing, center: { rotation: 1.43, position: 3.33 }, body: 5, rightArm: 20, leftArm: 20, rightForeArm: 3.33, leftForeArm: 3.33 }, vectorModes: { root: "slide" } }),
+    clip(B("jump"), { frame: "entityTicksInAir" }, { smoothing: { ...entitySmoothing, center: { rotation: 1.43 }, body: 5, rightArm: 20, leftArm: 20, rightForeArm: 3.33, leftForeArm: 3.33 }, vectorModes: { root: "slide" } }),
+    // The jump clip turns the center but doesn't move it: what moved it before (the ladder) eases back.
+    item("core:translate", { bone: "center", x: 0, y: 0, z: 0 }, { space: "override", smoothing: { center: 3.33 } }),
     ...headLook,
     clip(B("jump_moving_base"), { frame: limbFrame }, { when: NOT(state("entityIsStandingStill")), smoothing: { rightLeg: 1, leftLeg: 1, leftForeArm: 3.33, rightForeArm: 3.33 } }),
     clip(B("jump_moving_forelegs"), { frame: limbFrame }, { when: NOT(state("entityIsStandingStill")), smoothing: { leftForeLeg: 3.33, rightForeLeg: 3.33 } }),
