@@ -123,7 +123,7 @@
                 "core:clip": {"animationKey": "mobends:bends/animations/biped/jump.json", "frame": "entityTicksInAir"},
                 "@smoothing": {
                   "root": 1.665,
-                  "center": {"rotation": 1.43, "position": 3.33},
+                  "center": {"rotation": 1.43},
                   "rightHeldItem": 3.33,
                   "leftHeldItem": 3.33,
                   "body": 5,
@@ -133,6 +133,11 @@
                   "leftForeArm": 3.33
                 },
                 "@vectorModes": {"root": "slide"}
+              },
+              {
+                "core:translate": {"bone": "center", "x": 0, "y": 0, "z": 0},
+                "@space": "override",
+                "@smoothing": {"center": 3.33}
               },
               {"core:rotate": {"bone": "head", "axis": "y", "angle": "entityHeadYaw"}, "@space": "pre"},
               {"core:rotate": {"bone": "head", "axis": "x", "angle": "entityHeadPitch"}, "@space": "post"},

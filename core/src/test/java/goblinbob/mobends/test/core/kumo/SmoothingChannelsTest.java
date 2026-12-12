@@ -10,14 +10,20 @@ import static org.junit.Assert.assertEquals;
 public class SmoothingChannelsTest
 {
 
-    /** One node that turns and moves {@code root}, with the item smoothing {@code itemSmoothing}, under the given layer and node smoothing. */
+    /** One node that turns and moves {@code root}, with the turn smoothing {@code itemSmoothing}, under the given layer and node smoothing. */
     private static KumoAnimatorState animator(String itemSmoothing, String layerSmoothing, String nodeSmoothing) throws MalformedKumoTemplateException
+    {
+        return animator(itemSmoothing, null, layerSmoothing, nodeSmoothing);
+    }
+
+    /** As {@link #animator(String, String, String)}, with the move smoothing {@code moveSmoothing} too. */
+    private static KumoAnimatorState animator(String turnSmoothing, String moveSmoothing, String layerSmoothing, String nodeSmoothing) throws MalformedKumoTemplateException
     {
         return TestSubject.instance(("{'formatVersion': 2, 'layers': [{'defaultOnEntry': 'a', "
                 + (layerSmoothing == null ? "" : "'smoothing': " + layerSmoothing + ", ")
                 + "'nodes': {'a': {'core:pose': {'pose': ["
-                + "{'core:rotate': {'bone': 'root', 'axis': 'y', 'angle': 90}, '@smoothing': " + itemSmoothing + "}, "
-                + "{'core:translate': {'bone': 'root', 'x': 4}}]"
+                + "{'core:rotate': {'bone': 'root', 'axis': 'y', 'angle': 90}" + (turnSmoothing == null ? "" : ", '@smoothing': " + turnSmoothing) + "}, "
+                + "{'core:translate': {'bone': 'root', 'x': 4}" + (moveSmoothing == null ? "" : ", '@smoothing': " + moveSmoothing) + "}]"
                 + (nodeSmoothing == null ? "" : ", 'smoothing': " + nodeSmoothing)
                 + "}}}}]}").replace('\'', '"'));
     }
@@ -38,7 +44,7 @@ public class SmoothingChannelsTest
     @Test
     public void aNodeSmoothsTheRotationOfABoneWhosePositionAnItemSmooths() throws MalformedKumoTemplateException
     {
-        KumoAnimatorState animator = animator("{'root': {'position': 2}}", null, "{'root': 10}");
+        KumoAnimatorState animator = animator(null, "{'root': {'position': 2}}", null, "{'root': 10}");
         TestSubject subject = new TestSubject("arm");
         animator.update(subject, 1F);
 
