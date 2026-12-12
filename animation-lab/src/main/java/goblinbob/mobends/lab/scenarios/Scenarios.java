@@ -343,6 +343,93 @@ public class Scenarios
             lookAround(in, tick);
         }));
 
+        // --- Upper layers over a moving body ---------------------------------------------------
+        // What an upper layer writes outright takes its own smoothing, not the layers' below (see
+        // misc/kumo-format.md): these put the held-item, sword and punch nodes over walking, sprinting,
+        // jumping and sneaking, on the player and on the skeleton, which shares the player's nodes.
+        for (EntityKind kind : new EntityKind[] { EntityKind.PLAYER, EntityKind.SKELETON })
+        {
+            // The whole combo, the whirl last, while walking.
+            add(new Scenario(kind, "sword_combo_walking", FPS, 120, (tick, in) -> {
+                in.mainHand = new ItemStack(Items.IRON_SWORD);
+                if (between(tick, 10, 110)) walk(in, WALK_SPEED);
+                if (tick == 20 || tick == 32 || tick == 44 || tick == 56 || tick == 68) in.attack = true;
+                lookAround(in, tick);
+            }));
+
+            // Sprinting with a sword (the sprinting stance), a hit while sprinting, then jumping and
+            // sneaking with punches.
+            add(new Scenario(kind, "sprint_jump_sneak_hits", FPS, 200, (tick, in) -> {
+                if (tick < 90) in.mainHand = new ItemStack(Items.IRON_SWORD);
+                if (between(tick, 10, 70)) { walk(in, SPRINT_SPEED); in.sprinting = true; }
+                if (tick == 40) in.attack = true;
+                if (between(tick, 90, 140)) walk(in, WALK_SPEED);
+                if (tick == 100 || tick == 125) in.jump = true;
+                if (tick == 102 || tick == 114 || tick == 127) in.attack = true;
+                if (between(tick, 140, 200)) { walk(in, SNEAK_SPEED); in.sneaking = true; }
+                if (tick == 150 || tick == 165) in.attack = true;
+                lookAround(in, tick);
+            }));
+        }
+
+        // The player's fists and tool, on the skeleton.
+        add(new Scenario(EntityKind.SKELETON, "punch_and_tool", FPS, 200, (tick, in) -> {
+            if (tick == 10 || tick == 22 || tick == 34) in.attack = true;
+            if (between(tick, 50, 90)) walk(in, WALK_SPEED);
+            if (tick == 60) in.attack = true;
+            if (tick >= 110) in.mainHand = new ItemStack(Items.IRON_PICKAXE);
+            if (tick == 120 || tick == 132) in.attack = true;
+            if (between(tick, 150, 200)) walk(in, WALK_SPEED);
+            if (tick == 160 || tick == 175) in.attack = true;
+            lookAround(in, tick);
+        }));
+
+        for (EntityKind kind : new EntityKind[] { EntityKind.PLAYER, EntityKind.SKELETON })
+        for (boolean left : new boolean[] { false, true })
+        {
+            add(new Scenario(kind, left ? "shield_and_eat_left_handed" : "shield_and_eat", FPS, 200, (tick, in) -> {
+                in.leftHanded = left;
+                in.mainHand = new ItemStack(Items.IRON_SWORD);
+                in.offHand = new ItemStack(Items.SHIELD);
+                // Blocking with the off-hand shield, walking, then a slash once it is lowered.
+                if (between(tick, 10, 70))
+                {
+                    in.usedItemHand = InteractionHand.OFF_HAND;
+                    in.useItemRemaining = 72000 - (tick - 10);
+                    in.ticksUsingItem = tick - 10;
+                }
+                if (between(tick, 40, 100)) walk(in, WALK_SPEED);
+                if (tick == 80) in.attack = true;
+                // Eating from either hand, walking for the second.
+                if (between(tick, 100, 140))
+                {
+                    in.offHand = new ItemStack(Items.APPLE);
+                    in.usedItemHand = InteractionHand.OFF_HAND;
+                    in.useItemRemaining = Math.max(0, 32 - (tick - 100));
+                    in.ticksUsingItem = tick - 100;
+                }
+                if (between(tick, 150, 200))
+                {
+                    in.mainHand = new ItemStack(Items.APPLE);
+                    in.usedItemHand = InteractionHand.MAIN_HAND;
+                    in.useItemRemaining = Math.max(0, 32 - (tick - 150));
+                    in.ticksUsingItem = tick - 150;
+                    walk(in, WALK_SPEED);
+                }
+                lookAround(in, tick);
+            }));
+        }
+
+        // --- Villager ---------------------------------------------------------------------------
+        // Planted feet standing, a jump standing and one walking: the planted node writes nothing
+        // while it's off, so the jump's legs keep the jump's smoothing.
+        add(new Scenario(EntityKind.VILLAGER, "jump_stand_walk", FPS, 160, (tick, in) -> {
+            if (tick == 30) in.jump = true;
+            if (between(tick, 70, 140)) walk(in, 0.19D);
+            if (tick == 100) in.jump = true;
+            lookAround(in, tick);
+        }));
+
         // --- Iron golem -------------------------------------------------------------------------
         // Jumps in the open: standing, then walking.
         add(new Scenario(EntityKind.IRON_GOLEM, "jump_stand_walk", FPS, 140, (tick, in) -> {

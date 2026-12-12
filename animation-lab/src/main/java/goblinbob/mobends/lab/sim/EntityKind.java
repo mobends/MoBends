@@ -17,6 +17,7 @@ import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.monster.ZombifiedPiglin;
+import net.minecraft.world.entity.npc.Villager;
 
 import java.io.IOException;
 import java.util.function.Function;
@@ -35,7 +36,8 @@ public enum EntityKind
     SPIDER("mobends:spider", "spider", Spider::new),
     SQUID("mobends:squid", "squid", Squid::new),
     WOLF("mobends:wolf", "wolf", Wolf::new),
-    IRON_GOLEM("mobends:villager_golem", "iron_golem", IronGolem::new);
+    IRON_GOLEM("mobends:villager_golem", "iron_golem", IronGolem::new),
+    VILLAGER("mobends:villager", "villager", Villager::new);
 
     /** The key the mod registers the entity bender under. */
     public final String benderKey;

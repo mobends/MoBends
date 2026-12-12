@@ -84,7 +84,8 @@ public class ClipBinding
     /**
      * Applies the clip at {@code weight}. A bone written relatively (PRE / POST) gets the clip's
      * rotation and offset scaled by the weight; one it replaces (OVERRIDE) is blended by the weight
-     * from what the bone has so far this frame (the rest pose if nothing wrote it) to the clip.
+     * from what the bone has so far this frame (the rest pose if nothing wrote it) to the clip, and
+     * short of a weight of 1 that blend is written on top of what is beneath, so it smooths as that does.
      *
      * @param spaces per-bone spaces, parallel to the clip's bone list (see {@link #spaces}).
      */
@@ -105,14 +106,20 @@ public class ClipBinding
             {
                 if (blend)
                 {
+                    // Blended from what is beneath, written on top of it (beneath⁻¹ · blend), so it
+                    // smooths as what is beneath does, as a weighted driver's blend does.
                     pose.rotationSoFar(slots[i], beneathRotation);
                     PoseMath.slerp(beneathRotation, rotation, weight, scaled);
+                    beneathRotation.normalise();
+                    beneathRotation.conjugate();
+                    Quaternion.mul(beneathRotation, scaled, scaled);
+                    pose.composeRotation(slots[i], scaled, Pose.Space.POST);
                 }
                 else
                 {
                     PoseMath.scale(rotation, weight, scaled);
+                    pose.composeRotation(slots[i], scaled, boneSpace);
                 }
-                pose.composeRotation(slots[i], scaled, boneSpace);
             }
 
             if (!keysPosition[i])
@@ -124,7 +131,7 @@ public class ClipBinding
                 if (blend)
                 {
                     pose.vectorSoFar(slots[i], beneath);
-                    pose.composeVector(slots[i], lerp(beneath.x, position.x, weight), lerp(beneath.y, position.y, weight), lerp(beneath.z, position.z, weight), boneSpace);
+                    pose.composeVector(slots[i], (position.x - beneath.x) * weight, (position.y - beneath.y) * weight, (position.z - beneath.z) * weight, Pose.Space.PRE);
                 }
                 else
                 {
@@ -134,7 +141,7 @@ public class ClipBinding
             else if (blend)
             {
                 pose.offsetSoFar(slots[i], beneath);
-                pose.composeOffset(slots[i], lerp(beneath.x, -position.x, weight), lerp(beneath.y, -position.y, weight), lerp(beneath.z, -position.z, weight), boneSpace);
+                pose.composeOffset(slots[i], (-position.x - beneath.x) * weight, (-position.y - beneath.y) * weight, (-position.z - beneath.z) * weight, Pose.Space.PRE);
             }
             else
             {
@@ -159,11 +166,6 @@ public class ClipBinding
         {
             effects.writes(slots[i], keysRotation[i], keysPosition[i]);
         }
-    }
-
-    private static float lerp(float from, float to, float t)
-    {
-        return from + (to - from) * t;
     }
 
     /** The space of each bone the clip writes, parallel to its bone list: an item's {@code @space}, OVERRIDE where it has none. */
