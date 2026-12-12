@@ -19,7 +19,8 @@ public class ClipSampler
         int count = 0;
         for (Bone bone : animation.bones.values())
         {
-            if (bone.keyframes.size() > count)
+            // A bone given without keyframes ({"head": {}}) has none.
+            if (bone.keyframes != null && bone.keyframes.size() > count)
             {
                 count = bone.keyframes.size();
             }
@@ -32,11 +33,11 @@ public class ClipSampler
      * @param step         true for stepped (hold) interpolation instead of linear.
      * @param rotation     receives the sampled rotation (normalised).
      * @param position     receives the sampled position.
-     * @return false if the bone has no keyframes.
+     * @return false if the bone has no keyframes (or none given).
      */
     public static boolean sample(Bone bone, float index, boolean step, Quaternion rotation, Vec3f position)
     {
-        final int count = bone.keyframes.size();
+        final int count = bone.keyframes == null ? 0 : bone.keyframes.size();
         if (count == 0)
         {
             return false;
