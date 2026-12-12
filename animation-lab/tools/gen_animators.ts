@@ -572,8 +572,9 @@ const deepT: ValueOptions = { ease: "ease_in_out", power: 3, min: 0, max: 1 };
 const pSwimming: Obj = poseNode([
   // 0 at the surface, going to 1 over ten ticks under it, and back
   item("core:accumulate", { inout: "node.deep", rate: { if: [deep, 0.1, -0.1] }, min: 0, max: 1 }),
-  clip(PL("swim_common"), {}, { smoothing: { head: 1, root: 1.43, center: 3.33, body: 2 }, vectorModes: { center: "slide" } }),
-  when(clip(PL("swim_surface_arms"), { frame: looped(scaled("ticks", 0.0825)) }, { smoothing: { leftArm: 3.33, rightArm: 3.33, leftForeArm: 3.33, rightForeArm: 3.33 } }), surface),
+  clip(PL("swim_common"), {}, { smoothing: { head: 1, root: 1.43, center: 3.33 }, vectorModes: { center: "slide" } }),
+  // The body is the surface arms' (swim_common has no track of it).
+  when(clip(PL("swim_surface_arms"), { frame: looped(scaled("ticks", 0.0825)) }, { smoothing: { leftArm: 3.33, rightArm: 3.33, leftForeArm: 3.33, rightForeArm: 3.33, body: 2 } }), surface),
   when(clip(PL("swim_surface_legs"), { frame: looped(scaled("ticks", 0.2625)) }, { smoothing: { leftLeg: 3.33, rightLeg: 3.33, leftForeLeg: 2.5, rightForeLeg: 2.5 } }), surface),
   when(clip(PL("swim_deep_arm_inner"), { frame: looped(scaled("ticks", 0.1625)) }, { smoothing: { leftArm: 3.33, rightArm: 3.33 } }), deep),
   when(drv("leftArm", "Y", "node.deep", { scale: -90, ease: "ease_in_out", power: 3, min: 0, max: 1 }), deep),
@@ -680,6 +681,13 @@ const whirl = slashNode("attack_whirl_slash", "slash_whirl", true, 3.33, true, n
 poseOf(whirl)[poseOf(whirl).length - 1] = when(clip(PL("slash_whirl_still"), {}, { smoothing: { leftLeg: 3.33, rightLeg: 3.33, leftForeLeg: 3.33, rightForeLeg: 3.33 } }), stillNotRiding);
 poseOf(whirl).splice(3, 0, when(clip(PL("slash_whirl"), { bones: ["root.position"], frame: tAA }, { smoothing: { root: [null, 1.67, null] }, vectorModes: { root: "slide" } }), NOT(state("entityIsRiding"))));
 poseOf(whirl).splice(4, 0, mirrored(clip(PL("slash_whirl"), { bones: ["root.rotation"], frame: tAA }, { snap: true })));
+// The whirl's still clip has no root position track, so slashNode's still legs item (legs and root
+// position) goes: the one above writes the legs.
+const whirlPose = poseOf(whirl) as Obj[];
+whirlPose.splice(whirlPose.findIndex((item) => {
+  const c = item["core:clip"] as Obj | undefined;
+  return c?.animationKey === PL("slash_whirl_still") && (c.bones as string[] | undefined)?.includes("root.position");
+}), 1);
 slashes.slash_whirl = whirl;
 for (const node of Object.values(slashes)) {
   poseOf(node).unshift(swordTrail);
@@ -1091,11 +1099,12 @@ const alternate = (i: number) => (i % 2 ? -1 : 1);
 // Nothing in the jump reads resetLimbs: the next legs driver to start does, and replants the feet.
 const spJump: Obj = poseNode([
   withSnap(clip(SP("jump"), { bones: ["root.position"] })),
-  clip(SP("jump"), { bones: range(8).map((i) => `leg${i + 1}`) }, { smoothing: { ...Object.fromEntries(range(8).map((i) => [`leg${i + 1}`, 1])), root: 1.67 } }),
+  clip(SP("jump"), { bones: range(8).map((i) => `leg${i + 1}`) }, { smoothing: Object.fromEntries(range(8).map((i) => [`leg${i + 1}`, 1])) }),
   ...range(8).map((i) => drv(`leg${i + 1}`, "Z", jumpMotion(25 * alternate(i), -20 * alternate(i)), { space: "post" })),
   ...range(8).map((i) => withSmoothing(drv(`foreLeg${i + 1}`, "Z", jumpMotion(-40 * alternate(i), -70 * alternate(i)), { space: "override" }),
                                      { [`foreLeg${i + 1}`]: 1 })),
-  ...spiderHead, spiderRest,
+  // The root is the rest clip's (the jump clip's legs item has no track of it).
+  ...spiderHead, clip(SP("rest"), {}, { smoothing: { center: 1, root: 1.67 }, vectorModes: { center: "slide" } }),
 ], { on: { enter: [set("layer.resetLimbs", 1)] } });
 // death: legs splay (instant), sway with the last limb swing, and wiggle with a decaying speed
 const deathZ = [-45, 45, -33.3, 33.3, -33.3, 33.3, -45, 45];
