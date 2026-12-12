@@ -130,6 +130,20 @@ the lab's `layer.start(context)` still works. The lab's goldens didn't move on `
       player, the biped mobs and the iron golem still enter their nodes as before, and that the
       player swims and whirls the sword, the spider jumps and the creeper hunches as before.
 
+### #457: A clip's bone with no keyframes doesn't count as written
+
+Needs the first `core` release after 2.0.0-alpha.4. On `main` a clip's bone with no keyframes (an
+empty list, `"keyframes": []`, or none given, `{"head": {}}`, which failed to load) no longer counts
+as written by the clip item: its `@snap` and `@smoothing` leave that bone alone (a snapping clip that
+listed `head` with no keyframes snapped the head's rotation from the items before it). All of it is in
+`core`; no asset changes.
+
+- [ ] Bump `core_version` (gradle.properties) to that release.
+- [ ] Copy the sentence `misc/kumo-format.md` adds on `main` after "Keyframes straddling the ±180°
+      wrap interpolate the short way." (this branch's copy differs elsewhere, so don't copy the whole
+      file).
+- [ ] Run the animation lab. Its goldens shouldn't change (`main`'s didn't).
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
