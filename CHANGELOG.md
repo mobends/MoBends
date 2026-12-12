@@ -16,6 +16,9 @@
   clip item's `@snap` and `@smoothing` leave it alone. A bone given with none failed to load.
 - A bone's position that a layer smooths glides to where it's going over a layer below that writes
   it without smoothing. It jumped straight there every frame.
+- A `root` or `center` position that nothing smooths gets the model definition's base smoothing
+  for it (`"smoothing": {"root": {"position": 10}}`), and a `retarget` in an item's `@vectorModes`
+  stays one. Both used to be applied as is.
 
 ## 2.0.0-alpha.4
 
