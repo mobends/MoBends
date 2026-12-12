@@ -61,6 +61,24 @@ public class ItemNamesWrittenBonesTest
     }
 
     @Test
+    public void aPositionSmoothingOfABoneWhoseRotationAloneTheItemWritesIsRefused()
+    {
+        assertRefused("{'core:rotate': {'bone': 'head', 'axis': 'x', 'angle': 10}, '@smoothing': {'head': {'position': 3}}}",
+                "The @smoothing of core:rotate 'head' names 'head', whose position the item doesn't write");
+        assertRefused("{'core:clip': {'animationKey': 'clip', 'bones': ['head.rotation']}, '@smoothing': {'head': {'rotation': 1, 'position': 1}}}",
+                "whose position the item doesn't write");
+    }
+
+    @Test
+    public void aRotationSmoothingOfABoneWhosePositionAloneTheItemWritesIsRefused()
+    {
+        assertRefused("{'core:translate': {'bone': 'root', 'y': 1}, '@smoothing': {'root': {'rotation': 1}}}",
+                "The @smoothing of core:translate 'root' names 'root', whose rotation the item doesn't write");
+        assertRefused("{'core:clip': {'animationKey': 'clip', 'bones': ['head.position']}, '@smoothing': {'head': {'rotation': 1}}}",
+                "whose rotation the item doesn't write");
+    }
+
+    @Test
     public void aClipsVectorModeOfABoneItLeavesOutIsRefused()
     {
         assertRefused("{'core:clip': {'animationKey': 'clip', 'bones': ['arm']}, '@vectorModes': {'head': 'snap'}}",
@@ -104,7 +122,8 @@ public class ItemNamesWrittenBonesTest
     {
         load("{'core:clip': {'animationKey': 'clip', 'bones': ['arm', 'head.rotation']}, '@smoothing': {'@default': 1, 'arm': 2, 'head': {'mul': [2, 1]}}, "
                 + "'@vectorModes': {'arm': 'slide'}}");
-        load("{'core:clip': {'animationKey': 'clip', 'bones': ['head.rotation']}, '@smoothing': {'head': {'rotation': 1, 'position': 1}}}");
+        load("{'core:clip': {'animationKey': 'clip', 'bones': ['head.rotation']}, '@smoothing': {'head': {'rotation': 1}}}");
+        load("{'core:translate': {'bone': 'root', 'y': 1}, '@smoothing': {'root': {'position': 1}}}");
         load("{'core:translate': {'bone': 'root', 'y': 1}, '@smoothing': {'root': [null, 1, null]}, '@vectorModes': {'root': 'slide'}}");
         load("{'core:rotate': {'bone': 'head', 'axis': 'x', 'angle': 10}, '@smoothing': {'head': 1}}");
     }

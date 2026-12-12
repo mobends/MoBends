@@ -323,7 +323,7 @@ holds the item's own fields. The modifiers, the same for every item:
 |---|---|
 | `@when` | a condition; the item is skipped while it does not hold |
 | `@space` | `override` (replace), `pre` (rotate in the parent's space, the `rotate*` idiom), `post` (the bone's own space, the `localRotate*` idiom). Default: `override` for clips, `pre` for drivers. A clip writes many bones, so its `@space` can also be one per bone: `{"@default": "pre", "body": "post", "root": "override"}`. |
-| `@smoothing` | per bone the item writes (naming any other bone is a load error: smooth a bone on the item that writes it), the ticks it takes to reach its target (0: at once; for a `slide`, the tween's length), `{"body": 2, "root": [null, 1.67, null]}`; an expression is allowed (a name or an operation, evaluated every frame); a bone's rotation and position can be given apart, `{"root": {"rotation": 1.67, "position": [3, 1.7, 3]}}` (numbers); it holds for the frames the item applies, and a bone nothing smooths in a frame gets its base smoothing (see *Model definitions*' `smoothing`; otherwise 0, at once). A bone's position is its offset on a part, its vector on `root` and `center` |
+| `@smoothing` | per bone the item writes (naming any other bone is a load error: smooth a bone on the item that writes it), the ticks it takes to reach its target (0: at once; for a `slide`, the tween's length), `{"body": 2, "root": [null, 1.67, null]}`; an expression is allowed (a name or an operation, evaluated every frame); a bone's rotation and position can be given apart, `{"root": {"rotation": 1.67, "position": [3, 1.7, 3]}}` (numbers), each only of what the item writes (a `position` on a `core:rotate` is a load error); it holds for the frames the item applies, and a bone nothing smooths in a frame gets its base smoothing (see *Model definitions*' `smoothing`; otherwise 0, at once). A bone's position is its offset on a part, its vector on `root` and `center` |
 | `@vectorModes` | for the positions the item writes, of `root` and `center` and of parts (their offsets); naming a bone whose position the item doesn't write is a load error: `slide` (tween restarted when the target changes), `retarget` (exponential approach re-aimed every frame), `snap` |
 | `@snap` | the written bones jump to their target this frame (`orientInstant`, `finish`) |
 | `@mirror` | evaluate as the left-right mirror image while the layer's mirror condition holds (paired bones swapped, Y and Z rotations and X offsets negated; see *Mirroring*) |
@@ -430,8 +430,9 @@ positions alone (root motion) leaves the root's rotation to the rest of the anim
 item, of these and of parts: its `@snap`, `@smoothing` and `@vectorModes` go to what it writes of
 a bone (a `core:rotate` to the rotation, a `core:translate` to the position, a clip to what its
 tracks and its `bones` give: a clip of `"head.rotation"` leaves the head's offset another item
-gives it as it is), unless its `@smoothing` gives them apart. They can't name a bone the item
-doesn't write (one a clip has no track of or no keyframes for, or its `bones` leaves out): that is a
+gives it as it is). They can't name a bone the item doesn't write (one a clip has no track of or
+no keyframes for, or its `bones` leaves out), and a smoothing given apart can't name a channel of
+it the item doesn't write (`{"head": {"position": 3}}` on a `core:rotate` of the head): that is a
 load error.
 
 ### Drivers

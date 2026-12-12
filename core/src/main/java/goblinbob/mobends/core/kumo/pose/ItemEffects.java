@@ -160,8 +160,8 @@ public class ItemEffects
     }
 
     /**
-     * Says what the item writes of a bone: its snap, smoothing (but a smoothing given apart,
-     * {"rotation": ..., "position": ...}) and vector mode then go to that alone, so an item that moves
+     * Says what the item writes of a bone: its snap, smoothing and vector mode then go to that alone
+     * (a smoothing given apart, {"rotation": ..., "position": ...}, names only that), so an item that moves
      * the root doesn't snap or smooth the turn another item gives it, and a clip of a part's rotation
      * alone doesn't snap or smooth the offset another item gives it. Every bone the item writes is
      * told, before {@link #requireWritten}.
@@ -205,7 +205,8 @@ public class ItemEffects
     /**
      * Refuses a bone the item's {@code @smoothing} or {@code @vectorModes} names but the item doesn't
      * write: they say how what the item writes gets there, so another item's bone is smoothed where
-     * it's written. {@code @vectorModes} names a bone whose position the item writes.
+     * it's written. A smoothing given apart ({"rotation": ..., "position": ...}) names a bone whose
+     * rotation, or position, the item writes, and {@code @vectorModes} one whose position it writes.
      *
      * @param item what the item is, for the message ({@code core:clip 'mobends:...'})
      */
@@ -214,8 +215,8 @@ public class ItemEffects
         told = true;
         requireWritten(item, "@smoothing", smoothingSlots, BOTH);
         requireWritten(item, "@smoothing", dynamicSlots, BOTH);
-        requireWritten(item, "@smoothing", rotationSlots, BOTH);
-        requireWritten(item, "@smoothing", positionSlots, BOTH);
+        requireWritten(item, "@smoothing", rotationSlots, ROTATION);
+        requireWritten(item, "@smoothing", positionSlots, POSITION);
         requireWritten(item, "@vectorModes", modeSlots, POSITION);
     }
 
@@ -225,8 +226,10 @@ public class ItemEffects
         {
             if ((channels(slot) & needed) == 0)
             {
+                String what = needed == POSITION ? "whose position the item doesn't write"
+                        : needed == ROTATION ? "whose rotation the item doesn't write" : "which the item doesn't write";
                 throw new MalformedKumoTemplateException(String.format("The %s of %s names '%s', %s: give it to the item that writes it.",
-                        key, item, skeleton.nameOf(slot), needed == POSITION ? "whose position the item doesn't write" : "which the item doesn't write"));
+                        key, item, skeleton.nameOf(slot), what));
             }
         }
     }
