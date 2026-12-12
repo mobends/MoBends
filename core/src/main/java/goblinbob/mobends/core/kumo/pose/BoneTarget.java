@@ -70,9 +70,10 @@ public class BoneTarget
     public boolean restartX, restartY, restartZ;
     public IVectorSink.Mode vectorMode = IVectorSink.Mode.RETARGET;
     /**
-     * The vector's {@link IVectorSink.Mode#SNAP} only applies an unsmoothed write as is (a node's
-     * keyframed root motion), it isn't a snap: a write over it in the same frame (a layer above)
-     * doesn't start from it.
+     * The node that wrote the vector smoothed none of it (a node's keyframed root motion): it gets
+     * the bone's base smoothing, not what a layer beneath smoothed it by, and without a base
+     * smoothing it's applied as is. It isn't a snap: a write over it in the same frame (a layer
+     * above) doesn't start from it.
      */
     public boolean vectorAsIs;
     /** How a part's offset target is applied, as {@link #vectorMode} for a vector. */
