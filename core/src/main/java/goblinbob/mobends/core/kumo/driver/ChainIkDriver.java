@@ -266,10 +266,15 @@ public final class ChainIkDriver implements DriverEvaluator
             }
             else
             {
+                // Blended from what's beneath, written on top of it, so it smooths as the layers
+                // beneath smooth the bone (as a layer fading out does).
                 double[] s = posedSoFar[i];
                 blended.set((float) s[0], (float) s[1], (float) s[2], (float) s[3]);
                 PoseMath.slerp(blended, quaternion, w, scratch);
-                pose.rotate(bones[i], scratch, Pose.Space.OVERRIDE);
+                blended.normalise();
+                blended.conjugate();
+                Quaternion.mul(blended, scratch, scratch);
+                pose.rotate(bones[i], scratch, Pose.Space.POST);
             }
         }
     }

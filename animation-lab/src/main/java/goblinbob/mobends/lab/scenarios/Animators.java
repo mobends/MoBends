@@ -27,6 +27,7 @@ public class Animators
         BY_KIND.put(EntityKind.SPIDER, "mobends:bends/animators/spider.json");
         BY_KIND.put(EntityKind.WOLF, "mobends:bends/animators/wolf.json");
         BY_KIND.put(EntityKind.IRON_GOLEM, "mobends:bends/animators/iron_golem.json");
+        BY_KIND.put(EntityKind.VILLAGER, "mobends:bends/animators/villager.json");
 
         LEGACY_BY_KIND.put(EntityKind.ZOMBIE, "mobends_legacy:bends/animators/zombie.json");
         LEGACY_BY_KIND.put(EntityKind.ZOMBIE_VILLAGER, "mobends_legacy:bends/animators/zombie.json");

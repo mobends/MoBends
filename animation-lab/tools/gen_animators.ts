@@ -679,7 +679,7 @@ const slashes: Record<string, Obj> = {
 const whirl = slashNode("attack_whirl_slash", "slash_whirl", true, 3.33, true, null, stillNotRiding, 1.11, false);
 poseOf(whirl)[poseOf(whirl).length - 1] = when(clip(PL("slash_whirl_still"), {}, { smoothing: { leftLeg: 3.33, rightLeg: 3.33, leftForeLeg: 3.33, rightForeLeg: 3.33 } }), stillNotRiding);
 poseOf(whirl).splice(3, 0, when(clip(PL("slash_whirl"), { bones: ["root.position"], frame: tAA }, { smoothing: { root: [null, 1.67, null] }, vectorModes: { root: "slide" } }), NOT(state("entityIsRiding"))));
-poseOf(whirl).splice(4, 0, clip(PL("slash_whirl"), { bones: ["root.rotation"], frame: tAA }, { snap: true }));
+poseOf(whirl).splice(4, 0, mirrored(clip(PL("slash_whirl"), { bones: ["root.rotation"], frame: tAA }, { snap: true })));
 slashes.slash_whirl = whirl;
 for (const node of Object.values(slashes)) {
   poseOf(node).unshift(swordTrail);
@@ -1310,10 +1310,59 @@ function definitionsFirst(node: unknown): unknown {
   return out;
 }
 
+// ---- what the upper layers took from below --------------------------------------------------
+// A layer's smoothing stays in that layer (see misc/kumo-format.md): a bone an upper layer writes
+// outright no longer eases as the layers beneath smoothed it. These nodes give the rotations they
+// took from below before that a smoothing of their own, so they look as they did. Added after the
+// biped halving: the values are as the files have them.
+const rot = (ticks: number) => ({ rotation: ticks });
+const heldItems = { leftHeldItem: rot(3.33), rightHeldItem: rot(3.33) };
+const slashLegs = { leftLeg: rot(3.33), rightLeg: rot(3.33), rightForeLeg: rot(3.33) };
+const punchRoot = { root: rot(1.665) };
+const handNodes = (bowForeArm: number): Record<string, Obj> => ({
+  tool: { leftArm: rot(2.5), rightArm: rot(2.5) },
+  eat_right: { rightArm: rot(2.5), rightForeArm: rot(3.33) },
+  eat_left: { leftArm: rot(2.5), leftForeArm: rot(3.33) },
+  shield_right: { rightArm: rot(2.5), rightForeArm: rot(3.33) },
+  shield_left: { leftArm: rot(2.5), leftForeArm: rot(3.33) },
+  bow_right: { leftForeArm: rot(bowForeArm) },
+  bow_left: { rightForeArm: rot(bowForeArm) },
+  stance_sprint: { leftArm: rot(1.25), rightArm: rot(1.25) },
+  slash_up: slashLegs, slash_inward: slashLegs, slash_down: heldItems, slash_outward: heldItems,
+  punch_right: punchRoot, punch_left: punchRoot,
+});
+const NODE_SMOOTHING: Record<string, Record<string, Obj>> = {
+  player: {
+    ...handNodes(2),
+    riding: heldItems, sitting: heldItems,
+    torch: { leftArm: rot(2.5), leftForeArm: rot(3.33), rightArm: rot(2.5), rightForeArm: rot(3.33) },
+    slash_whirl: { root: rot(1.665), head: rot(2) },
+  },
+  skeleton: handNodes(3.33),
+  pig_zombie: { slash: slashLegs },
+};
+
+/** Gives every node named in {@code table} its smoothing, first in its core:pose. */
+function addNodeSmoothing(node: unknown, table: Record<string, Obj>): void {
+  if (Array.isArray(node)) {
+    node.forEach((child) => addNodeSmoothing(child, table));
+    return;
+  }
+  if (typeof node !== "object" || node === null) return;
+  const nodes = (node as Obj).nodes as Obj | undefined;
+  for (const [name, smoothing] of Object.entries(table)) {
+    const state = nodes?.[name] as Obj | undefined;
+    const pose = state?.["core:pose"] as Obj | undefined;
+    if (pose !== undefined) state!["core:pose"] = { smoothing, ...pose };
+  }
+  Object.values(node as Obj).forEach((child) => addNodeSmoothing(child, table));
+}
+
 for (const [name, built] of animators) {
   // A deep copy: the builders share value objects between items.
   const data = definitionsFirst(JSON.parse(JSON.stringify(built))) as Obj;
   if (BIPEDS.has(name)) halveBodySmoothing(data);
+  if (name in NODE_SMOOTHING) addNodeSmoothing(data, NODE_SMOOTHING[name]);
   writeFileSync(join(ANIM, name + ".json"), pretty(data) + "\n");
   console.log("wrote", name + ".json");
 }

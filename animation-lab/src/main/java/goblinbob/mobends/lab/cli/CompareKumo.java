@@ -14,20 +14,26 @@ import java.nio.file.Paths;
 
 /**
  * Runs every scenario whose entity has a KUMO animator and prints the parity report against the
- * golden trace. Usage: CompareKumo &lt;golden-dir&gt; [entity/scenario ...]
+ * golden trace. Usage: CompareKumo [--legacy] &lt;golden-dir&gt; [entity/scenario ...]
+ * <p>
+ * With {@code --legacy}, the legacy resource pack's animators run instead (against
+ * {@code golden/legacy}, see RecordGolden).
  */
 public class CompareKumo
 {
     public static void main(String[] args) throws Exception
     {
-        Path root = Paths.get(args[0]);
+        boolean legacy = args.length > 0 && args[0].equals("--legacy");
+        String[] rest = legacy ? java.util.Arrays.copyOfRange(args, 1, args.length) : args;
+        Path root = Paths.get(rest[0]);
         for (Scenario scenario : Scenarios.all())
         {
-            if (!Animators.has(scenario.kind)) continue;
-            if (args.length > 1 && !matches(scenario, args)) continue;
+            String animator = legacy ? Animators.legacyForKind(scenario.kind) : Animators.forKind(scenario.kind);
+            if (animator == null) continue;
+            if (rest.length > 1 && !matches(scenario, rest)) continue;
 
             PoseTrace golden = TraceIO.read(TraceIO.fileFor(root, scenario.kind.id(), scenario.name));
-            PoseTrace actual = new KumoSession(scenario, KumoSession.loadAnimator(Animators.forKind(scenario.kind))).run();
+            PoseTrace actual = new KumoSession(scenario, KumoSession.loadAnimator(animator)).run();
             actual.retainBonesOf(golden);
             ComparisonReport report = PoseComparator.compare(scenario.id(), golden, actual);
             System.out.println(report.toMarkdown());
