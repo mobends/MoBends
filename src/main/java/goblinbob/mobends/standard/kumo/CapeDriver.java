@@ -38,7 +38,12 @@ public class CapeDriver implements IPoseItem {
 
     public static IPoseItem create(IKumoInstancingContext context, Skeleton skeleton, Template template) throws MalformedKumoTemplateException {
         ItemEffects effects = new ItemEffects(context.getExpressionScope(), skeleton, template.smoothing, template.vectorModes, template.snap);
-        return new CapeDriver(skeleton.indexOf(template.bone == null ? "cape" : template.bone), effects.isEmpty() ? null : effects);
+        String bone = template.bone == null ? "cape" : template.bone;
+        int slot = skeleton.indexOf(bone);
+        // It writes the cape's rotation: its @smoothing and @snap go to that.
+        effects.writes(slot, true, false);
+        effects.requireWritten("mobends:cape '" + bone + "'");
+        return new CapeDriver(slot, effects.isEmpty() ? null : effects);
     }
 
     @Override
