@@ -69,6 +69,12 @@ public class BoneTarget
      */
     public boolean restartX, restartY, restartZ;
     public IVectorSink.Mode vectorMode = IVectorSink.Mode.RETARGET;
+    /**
+     * The vector's {@link IVectorSink.Mode#SNAP} only applies an unsmoothed write as is (a node's
+     * keyframed root motion), it isn't a snap: a write over it in the same frame (a layer above)
+     * doesn't start from it.
+     */
+    public boolean vectorAsIs;
     /** How a part's offset target is applied, as {@link #vectorMode} for a vector. */
     public IVectorSink.Mode offsetMode = IVectorSink.Mode.RETARGET;
 
@@ -91,6 +97,7 @@ public class BoneTarget
         snap = false;
         restartX = restartY = restartZ = false;
         vectorMode = IVectorSink.Mode.RETARGET;
+        vectorAsIs = false;
         offsetMode = IVectorSink.Mode.RETARGET;
     }
 
@@ -135,6 +142,7 @@ public class BoneTarget
         restartY = other.restartY;
         restartZ = other.restartZ;
         vectorMode = other.vectorMode;
+        vectorAsIs = other.vectorAsIs;
         offsetMode = other.offsetMode;
     }
 

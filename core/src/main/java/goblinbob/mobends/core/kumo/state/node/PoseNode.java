@@ -557,6 +557,7 @@ public class PoseNode implements INodeState
             {
                 // Keyframed root motion is already smooth; without an explicit smoothing entry it is applied as is.
                 target.vectorMode = IVectorSink.Mode.SNAP;
+                target.vectorAsIs = true;
             }
         }
     }
