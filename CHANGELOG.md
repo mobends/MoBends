@@ -12,6 +12,8 @@
 
 - A left-handed player spins the right way in the sword combo's last hit. It spun the way a
   right-handed one does, with its head and sword turned against the spin.
+- A clip's bone with no keyframes (an empty list, or none given) doesn't count as written, so the
+  clip item's `@snap` and `@smoothing` leave it alone. A bone given with none failed to load.
 
 ## 2.0.0-alpha.4
 
