@@ -1,6 +1,5 @@
 package goblinbob.mobends.core.client.preview;
 
-import goblinbob.mobends.core.client.definition.DefinedEntities.DefinedEntity;
 import goblinbob.mobends.core.data.IEntityDataFactory;
 import goblinbob.mobends.core.data.LivingEntityData;
 import goblinbob.mobends.core.types.EntityTypeRegistry;
@@ -34,30 +33,27 @@ public final class PreviewWorld {
 
     private final List<LivingEntity> entities = new ArrayList<>();
 
-    /** A preview entity: the mob it shows, its type (found when first drawn) and its data. */
     private static final class Preview {
-        final DefinedEntity defined;
-        boolean selected;
         @Nullable
-        EntityTypeRegistry.Selection selection;
+        final EntityTypeRegistry.Selection selection;
         @Nullable
         LivingEntityData<LivingEntity> data;
         @Nullable
         IEntityDataFactory<LivingEntity> factory;
 
-        Preview(DefinedEntity defined) {
-            this.defined = defined;
+        Preview(@Nullable EntityTypeRegistry.Selection selection) {
+            this.selection = selection;
         }
     }
 
-    /** Makes the entity a preview of {@code defined}. */
-    public void register(LivingEntity entity, DefinedEntity defined) {
+    /** Keep the row's own selection even when another type would win for this entity in the game. */
+    public void register(LivingEntity entity, @Nullable EntityTypeRegistry.Selection selection) {
         //? if >=26.1 {
         /*// 26.x gives an entity its id as the level adds it, which a preview's never does; drawing it
         // (and telling it from another) needs one. Below 0, clear of the server's.
         entity.setId(--lastId);
         *///?}
-        PREVIEWS.put(entity, new Preview(defined));
+        PREVIEWS.put(entity, new Preview(selection));
         entities.add(entity);
     }
 
@@ -66,20 +62,12 @@ public final class PreviewWorld {
         return PREVIEWS.containsKey(entity);
     }
 
-    /**
-     * The type the preview entity is animated by: the first one (in precedence order) that gives
-     * it the mob it shows, preferring one whose selector holds for it. Null if there is none, or
-     * the entity isn't a preview.
-     */
+    /** A disabled row draws its mob vanilla. The same preview is kept when the user turns it back on. */
     @Nullable
     public static EntityTypeRegistry.Selection getSelection(LivingEntity entity) {
         Preview preview = PREVIEWS.get(entity);
-        if (preview == null) {
+        if (preview == null || preview.selection == null || !preview.selection.type().isEnabled()) {
             return null;
-        }
-        if (!preview.selected) {
-            preview.selected = true;
-            preview.selection = EntityTypeRegistry.INSTANCE.selectionAs(preview.defined, entity);
         }
         return preview.selection;
     }
@@ -110,12 +98,10 @@ public final class PreviewWorld {
         return preview == null ? null : preview.data;
     }
 
-    /** Drops the preview entity's data and type: both are found again when it's next drawn (the animation started over). */
+    /** Starts the preview animation over on its next draw. */
     static void forget(LivingEntity entity) {
         Preview preview = PREVIEWS.get(entity);
         if (preview != null) {
-            preview.selected = false;
-            preview.selection = null;
             preview.data = null;
             preview.factory = null;
         }

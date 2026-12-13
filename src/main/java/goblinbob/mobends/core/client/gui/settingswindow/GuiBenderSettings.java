@@ -2,15 +2,14 @@ package goblinbob.mobends.core.client.gui.settingswindow;
 
 import goblinbob.mobends.MoBends;
 import goblinbob.mobends.core.client.PackTrust;
-import goblinbob.mobends.core.client.definition.DefinedEntities.DefinedEntity;
 import goblinbob.mobends.core.client.event.DataUpdateHandler;
 import goblinbob.mobends.core.client.gui.elements.GuiCustomButton;
 import goblinbob.mobends.core.client.gui.elements.GuiSmallToggleButton;
 import goblinbob.mobends.core.client.gui.elements.IGuiListElement;
 import goblinbob.mobends.core.client.preview.EntityPreview;
-import goblinbob.mobends.core.configuration.ClientConfig;
+import goblinbob.mobends.core.types.EntityType;
+import goblinbob.mobends.core.types.EntityTypeRegistry;
 import goblinbob.mobends.core.util.Draw;
-import goblinbob.mobends.core.util.Ids;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -39,8 +38,7 @@ public class GuiBenderSettings implements IGuiListElement {
     private static final int BUTTON_HEIGHT = 14;
 
     private final GuiBenderList list;
-    private final DefinedEntity defined;
-    private final String key;
+    private final EntityType type;
     private final EntityPreview preview;
     private final String name;
     private final String source;
@@ -65,18 +63,17 @@ public class GuiBenderSettings implements IGuiListElement {
     private boolean hovered;
     private int listOrder;
 
-    public GuiBenderSettings(GuiBenderList list, DefinedEntity defined, EntityPreview preview,
+    public GuiBenderSettings(GuiBenderList list, EntityType type, EntityPreview preview,
                              int typeCount, Runnable onOpenOrder, int extensionCount, Runnable onOpenExtensions,
                              int optionCount, Runnable onOpenOptions) {
         this.list = list;
-        this.defined = defined;
-        this.key = defined.key();
+        this.type = type;
         this.preview = preview;
-        this.name = nameOf(defined).getString();
-        this.source = sourceOf(defined);
+        this.name = nameOf(type).getString();
+        this.source = sourceOf(type);
         this.mc = Minecraft.getInstance();
         this.toggleButton = new GuiSmallToggleButton();
-        this.toggleButton.setToggleState(ClientConfig.INSTANCE.isAnimated(key));
+        this.toggleButton.setToggleState(type.isEnabled());
         this.orderButton = typeCount > 1 ? compactButton(Component.translatable("mobends.gui.typeorder.button", typeCount)) : null;
         this.onOpenOrder = onOpenOrder;
         this.extensionsButton = extensionCount > 1 ? compactButton(Component.translatable("mobends.gui.extensionorder.button", extensionCount)) : null;
@@ -91,16 +88,16 @@ public class GuiBenderSettings implements IGuiListElement {
         return new GuiCustomButton((textWidth + 11) & ~1, BUTTON_HEIGHT, text);
     }
 
-    /** The mob's name: its entity type's, or else its key. */
-    public static Component nameOf(DefinedEntity defined) {
-        ResourceLocation id = defined.entityTypeId();
+    /** The preview mob's name, or the type id when there is no representative mob. */
+    public static Component nameOf(EntityType row) {
+        ResourceLocation id = row.previewEntityId();
         if (id != null) {
             Optional<net.minecraft.world.entity.EntityType<?>> type = BuiltInRegistries.ENTITY_TYPE.getOptional(id);
             if (type.isPresent()) {
                 return type.get().getDescription();
             }
         }
-        return Component.literal(String.valueOf(defined.key()));
+        return Component.literal(row.getId());
     }
 
     @Override
@@ -138,7 +135,7 @@ public class GuiBenderSettings implements IGuiListElement {
     public boolean handleMouseClicked(int originX, int originY, double mouseX, double mouseY, int button) {
         layOut(originX, originY);
         if (toggleButton.mousePressed(mouseX, mouseY, button)) {
-            ClientConfig.INSTANCE.setAnimated(key, toggleButton.getToggleState());
+            EntityTypeRegistry.INSTANCE.setEnabled(type, toggleButton.getToggleState());
             return true;
         }
         if (orderButton != null && orderButton.mousePressed(mouseX, mouseY, button)) {
@@ -165,7 +162,7 @@ public class GuiBenderSettings implements IGuiListElement {
     @Override
     public void draw(GuiGraphics graphics, int originX, int originY, int mouseX, int mouseY, float partialTicks) {
         layOut(originX, originY);
-        boolean animated = ClientConfig.INSTANCE.isAnimated(key);
+        boolean animated = type.isEnabled();
         int rowX = originX + x;
         int rowY = originY + y;
         Font font = mc.font;
@@ -215,23 +212,17 @@ public class GuiBenderSettings implements IGuiListElement {
         graphics.disableScissor();
     }
 
-    /**
-     * The mod that adds the mob, followed by the resource pack that animates it ("Minecraft · from
-     * Some Pack"), or else by the mod that does ("Twilight Forest · via Some Addon") unless that is
-     * the same mod, or Mo' Bends.
-     */
-    private static String sourceOf(DefinedEntity defined) {
-        ResourceLocation entityId = defined.entityTypeId();
-        String entityMod = entityId == null ? "minecraft" : entityId.getNamespace();
-        String resourcePack = resourcePackOf(defined.location());
-        if (resourcePack != null) {
-            return Component.translatable("mobends.gui.settings.from_pack", modName(entityMod), resourcePack).getString();
+    /** The id distinguishes packs' types even when they use the same mob and model. */
+    private static String sourceOf(EntityType type) {
+        String id = type.getId();
+        if (type.getModel() != null) {
+            String resourcePack = resourcePackOf(type.getModel().location());
+            if (resourcePack != null) {
+                return Component.translatable("mobends.gui.settings.from_pack", id, resourcePack).getString();
+            }
         }
-        String benderMod = Ids.parse(String.valueOf(defined.key())).getNamespace();
-        if (benderMod.equals(MoBends.MOD_ID) || benderMod.equals(entityMod)) {
-            return modName(entityMod);
-        }
-        return Component.translatable("mobends.gui.settings.via", modName(entityMod), modName(benderMod)).getString();
+        ResourceLocation entityId = type.previewEntityId();
+        return entityId == null ? type.getSource() : id + " · " + modName(entityId.getNamespace());
     }
 
     /** The resource pack the model definition at {@code location} is read from, or null if it's a mod's. */

@@ -1,6 +1,5 @@
 package goblinbob.mobends.core.client.gui.settingswindow;
 
-import goblinbob.mobends.core.client.definition.DefinedEntities.DefinedEntity;
 import goblinbob.mobends.core.kumo.option.KumoOption;
 import goblinbob.mobends.core.kumo.option.OptionSet;
 import goblinbob.mobends.core.types.EntityType;
@@ -14,9 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The options of one kind of entity: those of its model definition, of the types that can animate
- * it and of their extensions. A change applies at once and is saved; Reset puts every one back to
- * its default.
+ * The options of a type, its model and its own extensions. Changes apply at once.
+ * Reset restores each option to its default.
  */
 public class GuiOptionsWindow extends GuiEntryWindow<GuiOptionEntry> {
     /** An option, with where it comes from. */
@@ -30,16 +28,14 @@ public class GuiOptionsWindow extends GuiEntryWindow<GuiOptionEntry> {
         }
     }
 
-    /** The options of the entities {@code defined} animates: its model definition's, then its types' and their extensions', in precedence order. */
-    public static List<Entry> optionsOf(DefinedEntity defined) {
+    /** Model options are shared by all types using that model. */
+    public static List<Entry> optionsOf(EntityType type) {
         List<Entry> entries = new ArrayList<>();
-        if (defined.key() != null) {
-            add(entries, defined.definition().options(), Component.translatable("mobends.gui.options.model").getString());
+        if (type.getModel() != null) {
+            add(entries, type.getModel().definition().options(), Component.translatable("mobends.gui.options.model").getString());
         }
-        for (EntityType type : EntityTypeRegistry.INSTANCE.getTypesFor(defined)) {
-            add(entries, type.getOptions(), Component.translatable("mobends.gui.options.type", type.getId()).getString());
-        }
-        for (Extension extension : EntityTypeRegistry.INSTANCE.getExtensionsFor(defined)) {
+        add(entries, type.getOptions(), Component.translatable("mobends.gui.options.type", type.getId()).getString());
+        for (Extension extension : EntityTypeRegistry.INSTANCE.getExtensionsFor(type)) {
             add(entries, extension.getOptions(), Component.translatable("mobends.gui.options.extension", extension.getId()).getString());
         }
         return entries;
@@ -53,9 +49,9 @@ public class GuiOptionsWindow extends GuiEntryWindow<GuiOptionEntry> {
 
     private final List<Entry> entries;
 
-    public GuiOptionsWindow(DefinedEntity defined, @Nullable Screen exit) {
-        super(Component.translatable("mobends.gui.options.title", GuiBenderSettings.nameOf(defined)), exit);
-        this.entries = optionsOf(defined);
+    public GuiOptionsWindow(EntityType type, @Nullable Screen exit) {
+        super(Component.translatable("mobends.gui.options.title", type.getId()), exit);
+        this.entries = optionsOf(type);
         for (Entry entry : entries) {
             entryList.addElement(new GuiOptionEntry(entry.option, entry.source));
         }

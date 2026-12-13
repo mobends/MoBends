@@ -127,7 +127,7 @@ public final class DefinedEntities {
         }
 
         /**
-         * Its key, which the type giving it to its entities takes as its id: the namespace of its
+         * Its key, shared by all types using this model: the namespace of its
          * definition, and the definition's {@code key}, or else one made from its first entity
          * ({@link EntityModelDefinition#defaultKey()}: {@code mobends:zombie_pigman},
          * {@code mobends:fox}); null if the definition can't be loaded.

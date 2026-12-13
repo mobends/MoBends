@@ -6,12 +6,14 @@ import goblinbob.mobends.core.data.IEntityDataFactory;
 import goblinbob.mobends.core.data.LivingEntityData;
 import goblinbob.mobends.core.kumo.option.OptionSet;
 import goblinbob.mobends.core.types.selector.ISelectorCondition;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +27,8 @@ public class EntityType implements TypeOrder.Ranked {
     private final String source;
     @Nullable
     private final ISelectorCondition selector;
+    /** Positive selector ids in file order, used only to group and preview Settings rows. */
+    private final List<ResourceLocation> entityTypes;
     private final int specificity;
     /** The model; null for a type that keeps its entities vanilla. */
     @Nullable
@@ -46,6 +50,11 @@ public class EntityType implements TypeOrder.Ranked {
         this.id = id;
         this.source = source;
         this.selector = selector;
+        List<ResourceLocation> named = new ArrayList<>();
+        if (selector != null) {
+            selector.collectEntityTypes(named);
+        }
+        this.entityTypes = List.copyOf(named);
         this.specificity = specificity;
         this.model = model;
         this.vanilla = vanilla;
@@ -56,6 +65,10 @@ public class EntityType implements TypeOrder.Ranked {
     @Override
     public String getId() {
         return id;
+    }
+
+    public boolean isEnabled() {
+        return ClientConfig.INSTANCE.isAnimated(id);
     }
 
     /** Where the type came from: the pack and the file. */
@@ -80,7 +93,7 @@ public class EntityType implements TypeOrder.Ranked {
         return model;
     }
 
-    /** Whether the type keeps its entities vanilla ({@code "model": "core:vanilla"}). */
+    /** Whether the type keeps its entities vanilla ({@code "model": "vanilla"}). */
     public boolean isVanilla() {
         return vanilla;
     }
@@ -90,13 +103,28 @@ public class EntityType implements TypeOrder.Ranked {
         return options;
     }
 
-    /** The entity types the selector requires (today's ids); empty if it doesn't name any. */
+    /** Entity ids named by the selector outside a negation, in file order. */
     public Collection<ResourceLocation> getEntityTypes() {
-        List<ResourceLocation> entityTypes = new ArrayList<>();
-        if (selector != null) {
-            selector.collectEntityTypes(entityTypes);
-        }
         return entityTypes;
+    }
+
+    /** Estimate which types to show together in the Order window. */
+    boolean mayCompeteWith(EntityType other) {
+        if (entityTypes.isEmpty() || other.entityTypes.isEmpty()) {
+            return vanilla || other.vanilla || model == other.model;
+        }
+        return !Collections.disjoint(entityTypes, other.entityTypes);
+    }
+
+    /** A representative mob for the menu. A selector can narrow a shared model to a single variant. */
+    @Nullable
+    public ResourceLocation previewEntityId() {
+        for (ResourceLocation id : entityTypes) {
+            if (BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
+                return id;
+            }
+        }
+        return model == null ? null : model.entityTypeId();
     }
 
     public boolean matches(LivingEntity entity) {
@@ -113,7 +141,7 @@ public class EntityType implements TypeOrder.Ranked {
      * entity class).
      */
     @Nullable
-    EntityTypeRegistry.Selection selectionFor(LivingEntity entity) {
+    public EntityTypeRegistry.Selection selectionFor(LivingEntity entity) {
         if (vanilla) {
             return vanillaSelection;
         }

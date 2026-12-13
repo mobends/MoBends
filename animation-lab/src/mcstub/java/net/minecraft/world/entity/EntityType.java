@@ -31,12 +31,16 @@ import net.minecraft.world.entity.vehicle.Boat;
 public final class EntityType<T extends Entity> {
     public static final EntityType<Player> PLAYER = register("player", 0.6F, 1.8F);
     public static final EntityType<Zombie> ZOMBIE = register("zombie", 0.6F, 1.8F);
+    public static final EntityType<Zombie> HUSK = register("husk", 0.6F, 1.8F);
+    public static final EntityType<Zombie> DROWNED = register("drowned", 0.6F, 1.8F);
     public static final EntityType<ZombieVillager> ZOMBIE_VILLAGER = register("zombie_villager", 0.6F, 1.8F);
     public static final EntityType<ZombifiedPiglin> ZOMBIFIED_PIGLIN = register("zombified_piglin", 0.6F, 1.8F);
     public static final EntityType<Skeleton> SKELETON = register("skeleton", 0.6F, 1.8F);
     public static final EntityType<WitherSkeleton> WITHER_SKELETON = register("wither_skeleton", 0.7F, 2.4F);
     public static final EntityType<Spider> SPIDER = register("spider", 0.6F, 1.8F);
+    public static final EntityType<Spider> CAVE_SPIDER = register("cave_spider", 0.6F, 1.8F);
     public static final EntityType<Squid> SQUID = register("squid", 0.6F, 1.8F);
+    public static final EntityType<Squid> GLOW_SQUID = register("glow_squid", 0.6F, 1.8F);
     public static final EntityType<Wolf> WOLF = register("wolf", 0.6F, 1.8F);
     public static final EntityType<IronGolem> IRON_GOLEM = register("iron_golem", 1.4F, 2.7F);
     public static final EntityType<Villager> VILLAGER = register("villager", 0.6F, 1.95F);

@@ -1,6 +1,5 @@
 package goblinbob.mobends.core.client.gui.settingswindow;
 
-import goblinbob.mobends.core.client.definition.DefinedEntities.DefinedEntity;
 import goblinbob.mobends.core.types.EntityType;
 import goblinbob.mobends.core.types.EntityTypeRegistry;
 import goblinbob.mobends.core.types.Extension;
@@ -35,11 +34,11 @@ public class GuiOrderWindow<T extends TypeOrder.Ranked> extends GuiEntryWindow<G
         void reset(List<T> entries);
     }
 
-    public static GuiOrderWindow<EntityType> forTypes(DefinedEntity defined, @Nullable Screen exit) {
+    public static GuiOrderWindow<EntityType> forTypes(EntityType row, @Nullable Screen exit) {
         return new GuiOrderWindow<>(new Source<>() {
-            @Override public Component getTitle() { return Component.translatable("mobends.gui.typeorder.title", GuiBenderSettings.nameOf(defined)); }
+            @Override public Component getTitle() { return Component.translatable("mobends.gui.typeorder.title", row.getId()); }
             @Override public Component getHint() { return Component.translatable("mobends.gui.typeorder.hint"); }
-            @Override public List<EntityType> fetch() { return EntityTypeRegistry.INSTANCE.getTypesFor(defined); }
+            @Override public List<EntityType> fetch() { return EntityTypeRegistry.INSTANCE.getTypesFor(row); }
             @Override public void setOrder(List<EntityType> order) { EntityTypeRegistry.INSTANCE.setOrder(order); }
             @Override public void reset(List<EntityType> entries) { EntityTypeRegistry.INSTANCE.resetRanks(entries); }
 
@@ -51,11 +50,11 @@ public class GuiOrderWindow<T extends TypeOrder.Ranked> extends GuiEntryWindow<G
         }, exit);
     }
 
-    public static GuiOrderWindow<Extension> forExtensions(DefinedEntity defined, @Nullable Screen exit) {
+    public static GuiOrderWindow<Extension> forExtensions(EntityType row, @Nullable Screen exit) {
         return new GuiOrderWindow<>(new Source<>() {
-            @Override public Component getTitle() { return Component.translatable("mobends.gui.extensionorder.title", GuiBenderSettings.nameOf(defined)); }
+            @Override public Component getTitle() { return Component.translatable("mobends.gui.extensionorder.title", row.getId()); }
             @Override public Component getHint() { return Component.translatable("mobends.gui.extensionorder.hint"); }
-            @Override public List<Extension> fetch() { return EntityTypeRegistry.INSTANCE.getExtensionsFor(defined); }
+            @Override public List<Extension> fetch() { return EntityTypeRegistry.INSTANCE.getExtensionsFor(row); }
             @Override public void setOrder(List<Extension> order) { EntityTypeRegistry.INSTANCE.setExtensionOrder(order); }
             @Override public void reset(List<Extension> entries) { EntityTypeRegistry.INSTANCE.resetExtensionRanks(entries); }
 
