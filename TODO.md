@@ -144,27 +144,26 @@ listed `head` with no keyframes snapped the head's rotation from the items befor
       file).
 - [ ] Run the animation lab. Its goldens shouldn't change (`main`'s didn't).
 
-### #485: Model definitions name their entities by registry id
+### #520 Switches per Mo' Bends type
 
-Doesn't need a new `core`, but the next Legacy Mo' Bends pack needs it: on `main` a model
-definition's `entity` is a registry id or a list of them (`"entity": ["minecraft:zombie",
-"minecraft:husk"]`), never a class, 1.12's id where 1.12 had the mob (`minecraft:zombie_pigman`).
-The Legacy pack is built from `main` for 1.12.2 too, and its 4 definitions name ids now. This branch
-reads a single class name (`DefinedBenders.entityClass`), so they don't load here.
+1.12.2 gives the zombie and the husk one switch because they share a model. The same goes for
+spiders and cave spiders. Both models can stay as they are. This needs no new `core` release.
 
-- [ ] Read `entity` as a registry id or a list of them, as `EntityNamesDeserializer` on `main` does,
-      and match entities by id as `core:entity_type` does here (players as `minecraft:player`, which
-      `EntityList` has no entry for). The class only decides which entities a bender matches, its
-      default key and its preview, so a list can give one bender that matches any of its ids. Keep
-      reading a single class name too: packs made for 1.12.2 name classes.
-- [ ] Copy `misc/kumo-format.md`'s `entity` row and *Field names* bullet from `main`, saying that
-      1.12.2 reads a class name as well, and mention it in CHANGELOG.md.
-- [ ] Skip an id 1.12.2 doesn't have, as an id this version doesn't know (`main`'s `VanillaNames`
-      and `misc/kumo-format.md`, *Field names*), instead of failing the definition: the Legacy
-      pack's `zombie.json` names `minecraft:drowned`, which came after 1.12.2.
-- [ ] Check that the lab passes, and in the game with the Legacy pack built from `main`
-      (`./gradlew :core:legacyPack` there): the player and the zombies bend as with the pack's
-      previous release.
+- [ ] Take `zombie.json`, `husk.json`, `spider.json` and `cave_spider.json` from `main`'s
+      `bends/types/` together. The original selectors narrow to zombies and spiders. The new
+      types name the same models by key. Leave squid alone. 1.12.2 has no drowned or glow squid.
+- [ ] Give each type a Settings row with its own preview, switch and extensions. Keep model
+      options shared. Save `Animated` by type id in `CoreClientConfig`. Keep existing values for
+      matching ids and the pre-2.0 key lookup for the original types. New types start enabled.
+- [ ] Skip disabled types before choosing the winner, including for cached matches. Switching
+      a type off should immediately let the next match win, or leave the mob vanilla if none
+      matches. Keep `keepEntityAsVanilla` in effect across packs.
+- [ ] Note in the changelog that extensions for `mobends:zombie` and `mobends:spider` now cover
+      just those types. Authors who want the variants too add separate extensions for
+      `mobends:husk` and `mobends:cave_spider`. Don't retarget existing extensions.
+- [ ] Check the two new type ids and their model keys in the lab. In game, turn off zombies
+      and spiders. Husks and cave spiders should still bend after a restart. Turn off a
+      pack's higher-priority type and check that the built-in type takes over on the same mob.
 
 ## Other tasks
 
