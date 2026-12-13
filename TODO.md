@@ -60,25 +60,30 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
-### #485: Model definitions name their entities by registry id
+### #520 Switches per Mo' Bends type
 
-Doesn't need a new `core`, but has to be done before the shared assets are copied from a `main`
-commit with #485: on `main` a model definition's `entity` is a registry id or a list of them
-(`"entity": ["minecraft:zombie", "minecraft:husk", "minecraft:drowned"]`), never a class, 1.12's id
-where 1.12 had the mob (`minecraft:zombie_pigman`, `minecraft:villager_golem`). `SharedAssets` maps
-the 1.12 class names the shared definitions name today, so after that copy none of them would load.
+The next shared asset copy splits cave spiders out of `mobends:spider`. 1.8.9 already maps
+`CaveSpider` to `minecraft:cave_spider` and can read a model by key. The Settings window still
+gives both spiders one switch. This needs no new `core` release.
 
-- [ ] Read `entity` as a registry id or a list of them, as `EntityNamesDeserializer` on `main` does,
-      and map each id to its 1.8.9 class in `SharedAssets` instead of the 1.12 class names: the 1.12
-      ids to 1.8.9's (`minecraft:villager_golem` is `VillagerGolem`), players as `minecraft:player`,
-      `minecraft:zombie_villager` and `minecraft:wither_skeleton` to the zombie and the skeleton with
-      their variant (`preparePreview`), and the ids 1.8.9 doesn't have (the husk, the drowned, the
-      glow squid, the polar bear) skipped as `isMissingEntityClass` skips classes now.
-- [ ] Copy the shared assets from a `main` commit with #485 (`misc/shared-assets.sh copy <ref>`), and
-      `misc/kumo-format.md`'s `entity` row and *Field names* bullet, and mention it in CHANGELOG.md.
-- [ ] Check that the lab passes (`DefinedModelsTest`'s `everyModelDefinitionIsUsed` and the ids it
-      expects), and in the game that every mob bends as before, with the Legacy pack built from the
-      same `main` commit too.
+- [ ] Copy the shared assets from #520 or a later commit on `main`, e.g.
+      `misc/shared-assets.sh copy 0f41e1e7781438e2e27240226deddb94e4282b34`. Keep the files unchanged.
+      `mobends:cave_spider` uses the `mobends:spider` model. The husk, drowned and glow squid
+      selectors have no match on 1.8.9.
+- [ ] Give each type a Settings row with its own switch, preview and extensions. Keep
+      model options shared. Save `Animated` by type id in `CoreClientConfig`. Keep the pre-2.0
+      key lookup for the original types. A saved `mobends:spider` value stays with the spider,
+      and `mobends:cave_spider` starts enabled.
+- [ ] Skip disabled types before choosing the winner, including for cached matches. Switching
+      a type off should immediately let the next match win, or leave the mob vanilla if none
+      matches. Keep `keepEntityAsVanilla` in effect across packs.
+- [ ] Mention in the changelog that extensions for `mobends:spider` now cover regular spiders
+      only. Authors who want both add a separate extension for `mobends:cave_spider`. Don't
+      retarget existing extensions.
+- [ ] Run `misc/shared-assets.sh check`, the build and the lab. Check the cave spider's type id
+      and model key in the lab. In game, turn off spiders and check that cave spiders still
+      bend after a restart. Disable a pack's higher-priority type and check that the built-in
+      type takes over on the same mob.
 
 ## Other tasks
 
