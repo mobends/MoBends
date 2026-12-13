@@ -50,7 +50,7 @@ public final class ClientConfig {
         List<String> keepArmorAsVanilla = new ArrayList<>();
         /** Entity type patterns: entities that stay vanilla, whatever their type says. */
         List<String> keepEntityAsVanilla = new ArrayList<>();
-        /** Per animated mob (its key, {@code mobends:player}): whether it's animated; absent means it is. */
+        /** Switches by Mo' Bends type id, like typeRanks. A missing entry is enabled. */
         Map<String, Boolean> animated = new TreeMap<>();
         /** The order the user gave the entity types, by type id; absent means 0. */
         Map<String, Integer> typeRanks = new TreeMap<>();
@@ -183,16 +183,16 @@ public final class ClientConfig {
 
     // --- what's animated ----------------------------------------------------------------------------
 
-    /** Whether the mob with this key ({@code mobends:player}) is animated. */
-    public boolean isAnimated(String key) {
-        return values.animated.getOrDefault(key, true);
+    /** Whether this type participates in selection, even if it shares a model with another type. */
+    public boolean isAnimated(String typeId) {
+        return !Boolean.FALSE.equals(values.animated.get(typeId));
     }
 
-    public void setAnimated(String key, boolean animated) {
-        if (animated) {
-            values.animated.remove(key);
+    public void setAnimated(String typeId, boolean enabled) {
+        if (enabled) {
+            values.animated.remove(typeId);
         } else {
-            values.animated.put(key, false);
+            values.animated.put(typeId, false);
         }
         save();
     }

@@ -21,13 +21,15 @@ Mo' Bends animates gets its type from a type file in `assets/mobends/bends/types
 or a pack's type file adds or overrides (the same id). No mob is registered in code.
 
 Every type names its `model`: a model's key (`mobends:player`), a model definition, or `vanilla`.
-Which entities get it is up to its selector, so a subclass bends only when a type names it: the
-zombie's type names the husk and the drowned, the spider's the cave spider, the squid's the glow
-squid. `EntityTypeRegistry` reads every type file and makes every model one names by path before
-it builds any type, so a type naming a model by key (`mobends:zombie`) finds it whatever order the
-packs were read in.
+The husk and drowned have their own types and share the zombie model. The cave spider shares
+the spider model and the glow squid shares the squid model. Each type has its own switch, rank
+and extensions. Model options are shared. `EntityTypeRegistry` reads every type file and loads
+the models named by path before it builds any type. That way a type naming a model by key
+(`mobends:zombie`) finds it regardless of the order the packs were read in.
 
-When several types match an entity, the winner is picked by (`TypeOrder`):
+Settings lists every loaded type, including those that keep entities vanilla. Switching a type
+off removes it from consideration immediately. When several enabled types match an entity,
+the winner is picked by (`TypeOrder`):
 1. the user's rank (Settings → *Order*, stored in the client config),
 2. the number of conditions (more specific first),
 3. the id.

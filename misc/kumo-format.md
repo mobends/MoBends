@@ -1215,9 +1215,10 @@ untrusted animator may set its state, never a trusted one's.
 The player, the zombie, the skeleton, the wither skeleton, the zombie villager, the zombie pigman,
 the squid, the spider and the wolf are model definitions too (`player`, `zombie`, `skeleton`,
 `wither_skeleton`, `zombie_villager`, `pig_zombie`, `squid`, `spider`, `wolf`), each given by a
-type file as the others are. The zombie's type also names the husk and the drowned, the spider's
-the cave spider and the squid's the glow squid, whose classes their definitions accept. Their bodies bend at the hips, their limbs at elbows and knees (the
-player's sleeves and trousers ride them), and they declare the components, layers, renderer
+type file as the others are. The husk and drowned share the zombie's model, the cave spider
+the spider's and the glow squid the squid's. Each has its own type. Their bodies bend at the
+hips, their limbs at elbows and knees (the player's sleeves and trousers ride them), and
+they declare the components, layers, renderer
 settings and entity values their animators and layers use (the zombie's animation set and
 walking style, the squid's tentacle phase, the spider's crawl). The squid's tentacles are cut
 into nine sections; the spider's legs are boxes it declares, longer than vanilla's, and so are the
@@ -1320,8 +1321,8 @@ it don't try to read a model of an entity class they don't have. The polar bear 
 A type applies to an entity only if its model fits the entity's class (the definition's
 `entity`): a type for a class never gives its model to another mob, whatever its selector says. A
 `vanilla` type fits any entity. Which entities get a model is the selector's to say: a definition
-for `EntityZombie` accepts the husk and the drowned, and Mo' Bends' zombie type names them
-(`{"core:entity_type": ["minecraft:zombie", "minecraft:husk", "minecraft:drowned"]}`). Another
+for `EntityZombie` accepts the husk and the drowned. The `mobends:husk` type names
+`"model": "mobends:zombie"` and selects only `{"core:entity_type": ["minecraft:husk"]}`. Another
 mod's subclass of a vanilla mob bends only if a type names it. To give a mob another model, a pack
 replaces its type (the same id) or adds one that takes precedence.
 
@@ -1330,8 +1331,8 @@ its `key` or else the entity's id (`mobends:player`, `mobends:zombie`, `mobends:
 another mod than Minecraft keeps its namespace in the path, `mobends:othermod/beast`). Another
 type names it by that key, whichever pack's type file named it by path, read before or after its
 own: every type file is read, and every model one names by path made, before any key is looked
-up. Mo' Bends gives each of its types its model's key as id, so extensions, ranks, switches and
-options name a mob the same way.
+up. Types using the same model share its model options. Each type's own options, extensions,
+rank and switch follow its type id.
 
 ## Selectors
 
@@ -1361,12 +1362,14 @@ entities aren't kept alive); types whose selector holds an operation that can ch
 again every frame, and an entity can change type mid-life. Its data is then made anew by the new
 type's factory.
 
-The entity types a selector requires (its `core:entity_type` ids, but not under a `not`) list the
-type under those entities in the settings.
+Settings shows one row per loaded type, even if its selector matches several mobs. The menu
+uses the first known `core:entity_type` id outside a `not` for the preview, falling back to the
+model's first known mob. The preview shows that row's animator even if another type would win.
 
 ## Precedence
 
-When the selectors of several types hold for an entity, exactly one type applies. Candidates are
+Disabled types are skipped. When the selectors of several enabled types hold for an entity,
+exactly one type applies. If none matches, the entity stays vanilla. Candidates are
 sorted by these keys, most significant first (`TypeOrder`):
 
 1. **rank**, higher first. Every type starts at rank 0; only the user sets ranks.
@@ -1465,7 +1468,7 @@ own animation and with other packs' extensions. Extension files are found like t
 |---|---|
 | `formatVersion` | `2` |
 | `id` | identifies the extension (ranks are stored by it); two with one id: the one from the higher-priority pack wins, with a warning (as for types) |
-| `type` | the id of the type it extends, a type file's `id`; Mo' Bends' are their models' keys (`mobends:player`, `mobends:zombie`, ...) |
+| `type` | the exact `id` of the type it extends. To extend both `mobends:zombie` and `mobends:husk`, give each its own extension file with a distinct extension id. Both can use the same animator |
 | `animator` | an animator whose layers go on top of the type's animator (or, for a type without one, its model's) |
 | `options` | optional: options the user sets in the Mo' Bends menu, which only the extension's animator reads as `option.x` (see *Options*) |
 | `@when` | optional: a condition known when the file loads, as a type file's: while it doesn't hold, the extension is left out as if its file weren't there |

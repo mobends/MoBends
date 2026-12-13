@@ -20,7 +20,7 @@ public interface ISelectorCondition {
         return true;
     }
 
-    /** Adds the entity types this condition requires, so the Mo' Bends menu can list the type under them. */
+    /** Adds the entity types named by this condition for previews and ordering in Settings. */
     default void collectEntityTypes(Collection<ResourceLocation> entityTypes) {
     }
 }
