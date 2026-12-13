@@ -23,6 +23,10 @@ public class Registry<T> {
         return value;
     }
 
+    public boolean containsKey(ResourceLocation id) {
+        return keys.values().stream().anyMatch(id::equals);
+    }
+
     public ResourceLocation getKey(T value) {
         ResourceLocation key = keys.get(value);
         return key != null ? key : defaultKey;

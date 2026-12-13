@@ -8,18 +8,14 @@ import goblinbob.mobends.core.configuration.ClientConfig;
 import goblinbob.mobends.core.data.EntityDatabase;
 import goblinbob.mobends.core.data.IEntityDataFactory;
 import goblinbob.mobends.core.network.ResourcePackPolicy;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.WeakHashMap;
 import javax.annotation.Nullable;
 
@@ -30,7 +26,7 @@ import javax.annotation.Nullable;
  * extensions ({@code bends/extensions/}).
  * <p>
  * Loaded when first asked after a resource reload, as the definitions and animators are. The
- * Mo' Bends menu lists the types and extensions of each animated mob ({@link #getTypesFor},
+ * Mo' Bends menu lists each type and its extensions ({@link #getTypesFor},
  * {@link #getExtensionsFor}) and orders them (the user's ranks, kept in {@code ClientConfig}).
  */
 public final class EntityTypeRegistry {
@@ -107,7 +103,7 @@ public final class EntityTypeRegistry {
         List<EntityType> matched = new ArrayList<>();
         List<EntityType> unstable = new ArrayList<>();
         for (EntityType type : types.values()) {
-            if (type.selectionFor(entity) == null) {
+            if (!type.isEnabled() || type.selectionFor(entity) == null) {
                 continue;
             }
             if (!type.isStable()) {
@@ -126,42 +122,18 @@ public final class EntityTypeRegistry {
         return DefinedEntities.byKey(key);
     }
 
-    /**
-     * Every mob Mo' Bends animates now, as the Mo' Bends menu lists them: those the type files
-     * brought, each once; not those whose definition can't be loaded.
-     */
-    public List<DefinedEntity> getDefinedEntities() {
+    /** One Settings row per loaded type, including disabled types and rules that keep a mob vanilla. */
+    public List<EntityType> getTypes() {
         ensureLoaded();
-        List<DefinedEntity> found = new ArrayList<>();
-        for (DefinedEntity defined : DefinedEntities.all()) {
-            if (defined.key() != null && !found.contains(defined)) {
-                found.add(defined);
-            }
-        }
-        return found;
+        return new ArrayList<>(types.values());
     }
 
-    /**
-     * The types that can animate the entities of {@code defined} with it, in precedence order: those
-     * that give that model, and those that keep entities vanilla where they could get it: for an
-     * entity type one of its types names, or for any entity, if they name no entity type.
-     */
-    public List<EntityType> getTypesFor(DefinedEntity defined) {
+    /** The types to order together. Selector ids are a hint for the menu, never a filter for selection. */
+    public List<EntityType> getTypesFor(EntityType row) {
         ensureLoaded();
         List<EntityType> found = new ArrayList<>();
-        Set<ResourceLocation> entityTypes = new HashSet<>();
         for (EntityType type : types.values()) {
-            if (type.getModel() == defined) {
-                found.add(type);
-                entityTypes.addAll(type.getEntityTypes());
-            }
-        }
-        for (EntityType type : types.values()) {
-            if (!type.isVanilla()) {
-                continue;
-            }
-            Collection<ResourceLocation> named = type.getEntityTypes();
-            if (named.isEmpty() || !Collections.disjoint(named, entityTypes)) {
+            if (row.mayCompeteWith(type)) {
                 found.add(type);
             }
         }
@@ -169,50 +141,53 @@ public final class EntityTypeRegistry {
         return found;
     }
 
-    /** The extensions of the types that can animate {@code defined}'s entities, in precedence order (the first goes on top). */
-    public List<Extension> getExtensionsFor(DefinedEntity defined) {
-        Set<String> typeIds = new HashSet<>();
-        for (EntityType type : getTypesFor(defined)) {
-            typeIds.add(type.getId());
-        }
+    /** Extensions belong to the exact type id named by the author, even when types share a model. */
+    public List<Extension> getExtensionsFor(EntityType type) {
+        ensureLoaded();
+        List<Extension> found = extensionsOf(type);
+        found.sort(TypeOrder.PRECEDENCE);
+        return found;
+    }
+
+    private List<Extension> extensionsOf(EntityType type) {
         List<Extension> found = new ArrayList<>();
         for (Extension extension : extensions.values()) {
-            if (typeIds.contains(extension.getTypeId())) {
+            if (extension.getTypeId().equals(type.getId())) {
                 found.add(extension);
             }
         }
-        found.sort(TypeOrder.PRECEDENCE);
         return found;
     }
 
-    /**
-     * What animates a preview of {@code defined} (the Mo' Bends menu's): of the types that can give
-     * the entity that model (see {@link #getTypesFor}), the first whose selector holds for it, or
-     * else the first that can apply to it at all; whatever type would win for it in the game. Null
-     * if none gives it that model.
-     */
+    /** A supporter preview shows the player model, preferring a matching type. */
     @Nullable
     public Selection selectionAs(DefinedEntity defined, LivingEntity entity) {
-        Selection fallback = null;
-        for (EntityType type : getTypesFor(defined)) {
-            Selection selection = type.selectionFor(entity);
-            if (selection == null || selection.model() != defined) {
-                continue;
-            }
-            if (type.matches(entity)) {
-                return selection;
-            }
-            if (fallback == null) {
-                fallback = selection;
+        ensureLoaded();
+        List<EntityType> choices = new ArrayList<>();
+        for (EntityType type : types.values()) {
+            if (type.isEnabled() && type.getModel() == defined && type.selectionFor(entity) != null) {
+                choices.add(type);
             }
         }
-        return fallback;
+        choices.sort(TypeOrder.PRECEDENCE);
+        for (EntityType type : choices) {
+            if (type.matches(entity)) {
+                return type.selectionFor(entity);
+            }
+        }
+        return choices.isEmpty() ? null : choices.get(0).selectionFor(entity);
+    }
+
+    /** Change the winner immediately, including for entities whose stable selector was already cached. */
+    public void setEnabled(EntityType type, boolean enabled) {
+        ClientConfig.INSTANCE.setAnimated(type.getId(), enabled);
+        onSelectionChanged();
     }
 
     /** Ranks the types so {@code order} holds (the first gets precedence), and stores the ranks. */
     public void setOrder(List<EntityType> order) {
         TypeOrder.rankInOrder(order, (type, rank) -> ClientConfig.INSTANCE.setTypeRank(type.getId(), rank));
-        onRanksChanged();
+        onSelectionChanged();
     }
 
     /** Puts the types back to rank 0, so specificity and ids decide again. */
@@ -220,14 +195,14 @@ public final class EntityTypeRegistry {
         for (EntityType type : order) {
             ClientConfig.INSTANCE.setTypeRank(type.getId(), 0);
         }
-        onRanksChanged();
+        onSelectionChanged();
     }
 
     /** Ranks the extensions so {@code order} holds (the first one highest, so on top), and stores the ranks. */
     public void setExtensionOrder(List<Extension> order) {
         TypeOrder.rankInOrder(order, (extension, rank) -> ClientConfig.INSTANCE.setExtensionRank(extension.getId(), rank));
         applyExtensions();
-        onRanksChanged();
+        onSelectionChanged();
     }
 
     /** Puts the extensions back to rank 0, so their ids decide the order again. */
@@ -236,11 +211,11 @@ public final class EntityTypeRegistry {
             ClientConfig.INSTANCE.setExtensionRank(extension.getId(), 0);
         }
         applyExtensions();
-        onRanksChanged();
+        onSelectionChanged();
     }
 
-    /** The order changed: which type wins is decided again, and every entity's data is made anew. */
-    private void onRanksChanged() {
+    /** The order or a switch changed: which type wins is decided again, and every entity's data is made anew. */
+    private void onSelectionChanged() {
         candidatesByEntity.clear();
         EntityDatabase.instance.refresh();
     }
@@ -331,13 +306,7 @@ public final class EntityTypeRegistry {
     /** Gives each type its extensions, in the order their layers go on (the user's ranks, then ids). */
     private void applyExtensions() {
         for (EntityType type : types.values()) {
-            List<Extension> own = new ArrayList<>();
-            for (Extension extension : extensions.values()) {
-                if (extension.getTypeId().equals(type.getId())) {
-                    own.add(extension);
-                }
-            }
-            type.setExtensions(Extension.inLayerOrder(own));
+            type.setExtensions(Extension.inLayerOrder(extensionsOf(type)));
         }
     }
 

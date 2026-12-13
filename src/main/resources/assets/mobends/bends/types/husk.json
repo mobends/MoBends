@@ -1,0 +1,6 @@
+{
+  "formatVersion": 2,
+  "id": "mobends:husk",
+  "selector": {"core:entity_type": ["minecraft:husk"]},
+  "model": "mobends:zombie"
+}

@@ -10,6 +10,12 @@
 
 ### Changed
 
+- Settings has a switch for each Mo' Bends type. Turn off a pack's type and the next matching
+  type takes over. If none matches, the mob stays vanilla. Search by mob name or type id.
+- Husks, drowned, cave spiders and glow squid have their own switches, on by default. An extension
+  for `mobends:zombie` now affects only zombies. To cover the variants too, add separate extensions
+  for `mobends:husk` and `mobends:drowned`. The same goes for `mobends:cave_spider` and
+  `mobends:glow_squid` alongside `mobends:spider` and `mobends:squid`.
 - A layer's smoothing stays in that layer: a bone a layer writes outright (not relative to what is
   beneath) gets the smoothing that layer gives it, or its base smoothing, not what a layer below
   smoothed it by. An axis an `override` leaves out, a relative write and a layer fading out still

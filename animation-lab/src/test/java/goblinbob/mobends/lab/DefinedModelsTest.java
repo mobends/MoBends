@@ -154,9 +154,8 @@ public class DefinedModelsTest
     }
 
     /**
-     * Every shipped type's id is its model's key, which the mobs registered in code before they were
-     * type files had as their built-in types' ids: users' ranks, switches and options, and
-     * extensions, name them by these.
+     * Built-in types that introduce a model by path keep the original id. Variants reference
+     * the shared model by key and have their own ids (see TypeSwitchesTest).
      */
     @Test
     void theShippedTypesKeepTheirIds() throws Exception
@@ -173,7 +172,7 @@ public class DefinedModelsTest
                 }
                 EntityModelDefinition definition = ModelDefinitions.INSTANCE.load(ResourceLocation.parse(type.model));
                 String key = "mobends:" + (definition.key != null ? definition.key : definition.defaultKey());
-                assertEquals(key, type.id, file.getFileName() + ": a type's id is its model's key");
+                assertEquals(key, type.id, file.getFileName() + ": the original type keeps its id");
                 ids.add(type.id);
             }
         }

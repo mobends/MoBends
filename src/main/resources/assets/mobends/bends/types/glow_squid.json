@@ -1,0 +1,6 @@
+{
+  "formatVersion": 2,
+  "id": "mobends:glow_squid",
+  "selector": {"core:entity_type": ["minecraft:glow_squid"]},
+  "model": "mobends:squid"
+}

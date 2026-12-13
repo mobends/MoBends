@@ -30,7 +30,7 @@ options and the Mo' Bends menu's settings alike:
 | `itemAttackClassifications` | none | `<item pattern>=<FISTS, SWORD or TOOL>`: the same for attacking |
 | `keepArmorAsVanilla` | none | Item patterns: armour drawn as vanilla draws it, even on a bent entity |
 | `keepEntityAsVanilla` | none | Entity type patterns (today's ids, `minecraft:zombified_piglin`): never animated |
-| `animated` | every mob on | Per animated mob, by key (`mobends:player`): `false` switches it off |
+| `animated` | every type on | By Mo' Bends type id (`mobends:player`). A `false` entry skips that type when picking an animation |
 | `typeRanks`, `extensionRanks` | none | The order the user gave entity types and extensions, by id; absent means 0 |
 | `options` | none | The values the user gave options, by `<owner>#<name>`; absent means the option's default |
 
@@ -38,6 +38,11 @@ The Mo' Bends menu edits it, and every change is saved at once: its Settings win
 the ranks (Order, Extensions) and `options`; its More Settings window the trails and the lists, each
 list written as one line, its entries separated by commas (a changed list reloads the animation as
 the window is left).
+
+Settings lists one row per Mo' Bends type. Turning off `mobends:zombie` leaves `mobends:husk`
+and `mobends:drowned` enabled. If a pack adds another type for zombies, that type can still win.
+Use `keepEntityAsVanilla` with `minecraft:zombie` to keep zombies vanilla across all packs.
+Older `animated` entries apply to the type with the same id. The new types start enabled.
 
 A pattern is a `namespace:path` whose namespace and path may each start or end with `*`
 (`minecraft:*_sword`, `*:*`); without a namespace it's `minecraft`'s.

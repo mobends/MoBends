@@ -1,0 +1,6 @@
+{
+  "formatVersion": 2,
+  "id": "mobends:drowned",
+  "selector": {"core:entity_type": ["minecraft:drowned"]},
+  "model": "mobends:zombie"
+}

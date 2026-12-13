@@ -16,6 +16,8 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import goblinbob.mobends.MoBends;
 import goblinbob.mobends.core.client.definition.DefinedEntities.DefinedEntity;
 import goblinbob.mobends.core.data.LivingEntityData;
+import goblinbob.mobends.core.types.EntityType;
+import goblinbob.mobends.core.types.EntityTypeRegistry;
 import goblinbob.mobends.core.util.Draw;
 import goblinbob.mobends.core.util.Ids;
 import goblinbob.mobends.mixin.PlayerAccessor;
@@ -28,7 +30,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -39,6 +40,7 @@ import org.joml.Quaternionf;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * A mob of the Mo' Bends menu, animated in a frame of the Settings window: an entity of the mob's
@@ -61,7 +63,9 @@ public class EntityPreview {
 
     @Nullable
     private final PreviewWorld world;
-    private final DefinedEntity defined;
+    @Nullable
+    private final ResourceLocation entityId;
+    private final Function<LivingEntity, EntityTypeRegistry.Selection> selection;
     /** Called with the entity once it is made, before it is first drawn. */
     private final Consumer<LivingEntity> setUp;
 
@@ -76,15 +80,19 @@ public class EntityPreview {
     @Nullable
     private ItemStack fallbackIcon;
 
-    /** @param world Where the mob stands; null to always show the fallback. */
-    public EntityPreview(@Nullable PreviewWorld world, DefinedEntity defined) {
-        this(world, defined, entity -> {});
+    /** Show this type's own animator even if the preview player has a different name or skin. */
+    public EntityPreview(@Nullable PreviewWorld world, EntityType type) {
+        this.world = world;
+        this.entityId = type.previewEntityId();
+        this.selection = type::selectionFor;
+        this.setUp = entity -> {};
     }
 
-    /** @param setUp Called with the entity once it is made, before it is first drawn. */
-    public EntityPreview(@Nullable PreviewWorld world, DefinedEntity defined, Consumer<LivingEntity> setUp) {
+    /** A supporter accessory on a copy of the player. */
+    public EntityPreview(@Nullable PreviewWorld world, DefinedEntity playerModel, Consumer<LivingEntity> setUp) {
         this.world = world;
-        this.defined = defined;
+        this.entityId = Ids.minecraft("player");
+        this.selection = entity -> EntityTypeRegistry.INSTANCE.selectionAs(playerModel, entity);
         this.setUp = setUp;
     }
 
@@ -177,9 +185,9 @@ public class EntityPreview {
     public void draw(GuiGraphics graphics, int left, int top, int right, int bottom, int size, float partialTicks) {
         if (!made) {
             made = true;
-            entity = world != null ? make(world) : null;
+            entity = world != null && entityId != null ? make(world) : null;
             if (entity == null) {
-                fallbackIcon = spawnEggOf(defined);
+                fallbackIcon = spawnEgg();
             }
         }
 
@@ -187,12 +195,12 @@ public class EntityPreview {
             try {
                 drawEntity(graphics, entity, left, top, right, bottom, size, partialTicks);
             } catch (Throwable e) {
-                MoBends.LOGGER.warn("Unable to draw the preview of {}: {}", defined.key(), e.toString());
+                MoBends.LOGGER.warn("Unable to draw the preview of {}: {}", entityId, e.toString());
                 if (world != null) {
                     world.remove(entity);
                 }
                 entity = null;
-                fallbackIcon = spawnEggOf(defined);
+                fallbackIcon = spawnEgg();
                 //? if <26.1 {
                 Minecraft.getInstance().getEntityRenderDispatcher().setRenderShadow(true);
                 Lighting.setupFor3DItems();
@@ -292,7 +300,7 @@ public class EntityPreview {
         try {
             LivingEntity made = construct(level, player);
             if (made == null) {
-                MoBends.LOGGER.warn("Unable to preview {}: no entity of {} can be made.", defined.key(), defined.entityTypeId());
+                MoBends.LOGGER.warn("Unable to create a preview of {}.", entityId);
                 return null;
             }
             // Standing where the player stands, so what the animators find around it is ground.
@@ -309,11 +317,11 @@ public class EntityPreview {
             made.yo = made.yOld = made.getY();
             made.zo = made.zOld = made.getZ();
             made.setOnGround(true);
-            world.register(made, defined);
+            world.register(made, selection.apply(made));
             setUp.accept(made);
             return made;
         } catch (Throwable e) {
-            MoBends.LOGGER.warn("Unable to preview {}: {}", defined.key(), e.toString());
+            MoBends.LOGGER.warn("Unable to preview {}: {}", entityId, e.toString());
             return null;
         }
     }
@@ -321,12 +329,10 @@ public class EntityPreview {
     @Nullable
     private LivingEntity construct(ClientLevel level, LocalPlayer player) {
         // A player is never made from its entity type: it's a copy of the player.
-        Class<?> entityClass = defined.entityClass();
-        if (entityClass != null && entityClass.isAssignableFrom(RemotePlayer.class)
-                || Ids.minecraft("player").equals(defined.entityTypeId())) {
+        if (Ids.minecraft("player").equals(entityId)) {
             return new PreviewPlayer(level, player);
         }
-        EntityType<?> type = entityTypeOf(defined);
+        net.minecraft.world.entity.EntityType<?> type = entityType();
         if (type == null) {
             return null;
         }
@@ -335,18 +341,17 @@ public class EntityPreview {
         *///?} else {
         Entity made = type.create(level);
         //?}
-        return made instanceof LivingEntity living && defined.animates(living) ? living : null;
+        return made instanceof LivingEntity living ? living : null;
     }
 
     @Nullable
-    private static EntityType<?> entityTypeOf(DefinedEntity defined) {
-        ResourceLocation id = defined.entityTypeId();
-        return id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
+    private net.minecraft.world.entity.EntityType<?> entityType() {
+        return entityId == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(entityId).orElse(null);
     }
 
     @Nullable
-    private static ItemStack spawnEggOf(DefinedEntity defined) {
-        EntityType<?> type = entityTypeOf(defined);
+    private ItemStack spawnEgg() {
+        net.minecraft.world.entity.EntityType<?> type = entityType();
         if (type == null) {
             return null;
         }

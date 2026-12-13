@@ -1,11 +1,11 @@
 package goblinbob.mobends.core.client.gui.settingswindow;
 
 import goblinbob.mobends.MoBends;
-import goblinbob.mobends.core.client.definition.DefinedEntities.DefinedEntity;
 import goblinbob.mobends.core.client.gui.GuiBendsMenu;
 import goblinbob.mobends.core.client.gui.Screens;
 import goblinbob.mobends.core.client.preview.EntityPreview;
 import goblinbob.mobends.core.client.preview.PreviewWorld;
+import goblinbob.mobends.core.types.EntityType;
 import goblinbob.mobends.core.types.EntityTypeRegistry;
 import goblinbob.mobends.core.util.Draw;
 import goblinbob.mobends.core.util.Ids;
@@ -20,7 +20,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -28,10 +27,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The Settings window of the Mo' Bends menu: every animated mob, with its preview, whether it's
- * animated, and the buttons that open the order of its types and extensions and its options;
- * searchable by name. More Settings opens the rest of the client's settings ({@link GuiMoreSettings}).
- * Every change is saved at once ({@code ClientConfig}).
+ * The Settings window of the Mo' Bends menu: one row per type, searchable by name or type id.
+ * Each row previews its own animator and can be switched on or off independently.
+ * More Settings opens the rest of the client's settings ({@link GuiMoreSettings}).
  */
 public class GuiSettingsWindow extends Screen {
     public static final ResourceLocation BACKGROUND_TEXTURE = Ids.of(MoBends.MOD_ID, "textures/gui/settings_window.png");
@@ -53,7 +51,7 @@ public class GuiSettingsWindow extends Screen {
     /** Where the mobs of the rows stand, closed with the window. */
     private final PreviewWorld previewWorld = new PreviewWorld();
     /** Each mob's preview, kept while searching. */
-    private final Map<DefinedEntity, EntityPreview> previews = new HashMap<>();
+    private final Map<EntityType, EntityPreview> previews = new HashMap<>();
 
     private String query = "";
     /** Where leaving the Mo' Bends menus goes: the game (null), or the mod list it was opened from. */
@@ -202,28 +200,28 @@ public class GuiSettingsWindow extends Screen {
         return false;
     }
 
-    /** The mobs whose name holds the query, by key. */
-    private List<DefinedEntity> search() {
-        List<DefinedEntity> found = new ArrayList<>(EntityTypeRegistry.INSTANCE.getDefinedEntities());
+    private List<EntityType> search() {
+        List<EntityType> found = EntityTypeRegistry.INSTANCE.getTypes();
         String lowerCase = query.toLowerCase(Locale.ROOT);
         if (!lowerCase.isEmpty()) {
-            found.removeIf(defined -> !GuiBenderSettings.nameOf(defined).getString().toLowerCase(Locale.ROOT).contains(lowerCase));
+            found.removeIf(type -> !type.getId().toLowerCase(Locale.ROOT).contains(lowerCase)
+                    && !GuiBenderSettings.nameOf(type).getString().toLowerCase(Locale.ROOT).contains(lowerCase));
         }
-        found.sort(Comparator.comparing(DefinedEntity::key));
+        found.sort(Comparator.comparing(EntityType::getId));
         return found;
     }
 
     public void fetchBenders() {
         bendsSettingsListUI.clearElements();
-        for (DefinedEntity defined : search()) {
-            int typeCount = EntityTypeRegistry.INSTANCE.getTypesFor(defined).size();
-            int extensionCount = EntityTypeRegistry.INSTANCE.getExtensionsFor(defined).size();
-            int optionCount = GuiOptionsWindow.optionsOf(defined).size();
-            EntityPreview preview = previews.computeIfAbsent(defined, d -> new EntityPreview(previewWorld, d));
-            bendsSettingsListUI.addElement(new GuiBenderSettings(bendsSettingsListUI, defined, preview,
-                    typeCount, () -> Screens.open(GuiOrderWindow.forTypes(defined, exit)),
-                    extensionCount, () -> Screens.open(GuiOrderWindow.forExtensions(defined, exit)),
-                    optionCount, () -> Screens.open(new GuiOptionsWindow(defined, exit))));
+        for (EntityType type : search()) {
+            int typeCount = EntityTypeRegistry.INSTANCE.getTypesFor(type).size();
+            int extensionCount = EntityTypeRegistry.INSTANCE.getExtensionsFor(type).size();
+            int optionCount = GuiOptionsWindow.optionsOf(type).size();
+            EntityPreview preview = previews.computeIfAbsent(type, row -> new EntityPreview(previewWorld, row));
+            bendsSettingsListUI.addElement(new GuiBenderSettings(bendsSettingsListUI, type, preview,
+                    typeCount, () -> Screens.open(GuiOrderWindow.forTypes(type, exit)),
+                    extensionCount, () -> Screens.open(GuiOrderWindow.forExtensions(type, exit)),
+                    optionCount, () -> Screens.open(new GuiOptionsWindow(type, exit))));
         }
     }
 }
