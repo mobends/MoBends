@@ -55,6 +55,8 @@
 - A clip's `@smoothing`, `@snap` and `@vectorModes` on a part's position smooth its offset, so a
   one-key clip moving the head eases there instead of jumping. They also leave alone what the clip
   doesn't write: a clip of `"head.rotation"` with `@snap` lets an earlier translate of the head ease.
+- A bone in a model definition can hang from a segment of a split bone, e.g. a wrist with
+  `"parent": "rightForeArm"`. The model couldn't be built, as the segment had no point to turn from.
 
 ## 2.0.0-alpha.4
 
