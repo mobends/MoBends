@@ -142,15 +142,11 @@ final class DefinedModelBuilder {
             shifts.put(bone.name, shift);
 
             DefinedModelPart part = new DefinedModelPart(bone.name, parent, vanilla);
-            if (over == null) {
-                if (vanilla != null) {
-                    part.vanillaChain = chainTo(vanilla, bone.boxes != null);
-                    part.vanillaChainRest = new float[part.vanillaChain.length][];
-                    for (int i = 0; i < part.vanillaChain.length; i++) {
-                        part.vanillaChainRest[i] = restPose(part.vanillaChain[i].getInitialPose());
-                    }
-                } else {
-                    part.drawnWithVanillaPart = bone.boxes != null && bone.parent != null && vanillaPartOfOrAbove(bone) != null;
+            if (over == null && vanilla != null) {
+                part.vanillaChain = chainTo(vanilla, bone.boxes != null);
+                part.vanillaChainRest = new float[part.vanillaChain.length][];
+                for (int i = 0; i < part.vanillaChain.length; i++) {
+                    part.vanillaChainRest[i] = restPose(part.vanillaChain[i].getInitialPose());
                 }
             }
             float[] position = parent == null ? pivot : pivots.relativeTo(bone.parent, pivot);
@@ -195,7 +191,8 @@ final class DefinedModelBuilder {
                 // size off its nearest parent's (1.12 had it from the model, which this version's
                 // only keeps in its boxes). On a model worn over the entity's (the wolf's armour:
                 // the same model, grown a little), they are grown as much as its vanilla boxes are.
-                ModelPart grownAs = vanillaPartOfOrAbove(bone);
+                ModelPart grownAs = vanillaPartOfOrAbove(part);
+                part.drawnWithVanillaPart = over == null && vanilla == null && grownAs != null;
                 float[] grow = over == null ? null : inflationOf(grownAs);
                 if (over == null || grow != null) {
                     float[] textureSize = textureSizeOf(grownAs != null ? grownAs : root);
@@ -372,13 +369,12 @@ final class DefinedModelBuilder {
         return new float[] { 64, 64 };
     }
 
-    /** The vanilla part of {@code bone}, else of its nearest parent that has one; null if none has. */
+    /** Walk the built parts so a split segment, which has no bone definition of its own, keeps its vanilla part. */
     @Nullable
-    private ModelPart vanillaPartOfOrAbove(BoneDefinition bone) {
-        for (BoneDefinition at = bone; at != null; at = at.parent == null ? null : definition.bone(at.parent)) {
-            ModelPart part = vanillaParts.get(at.name);
-            if (part != null) {
-                return part;
+    private static ModelPart vanillaPartOfOrAbove(DefinedModelPart part) {
+        for (DefinedModelPart at = part; at != null; at = at.parent) {
+            if (at.visibleWith != null) {
+                return at.visibleWith;
             }
         }
         return null;
