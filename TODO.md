@@ -144,6 +144,27 @@ listed `head` with no keyframes snapped the head's rotation from the items befor
       file).
 - [ ] Run the animation lab. Its goldens shouldn't change (`main`'s didn't).
 
+### #520 Switches per Mo' Bends type
+
+1.12.2 gives the zombie and the husk one switch because they share a model. The same goes for
+spiders and cave spiders. Both models can stay as they are. This needs no new `core` release.
+
+- [ ] Take `zombie.json`, `husk.json`, `spider.json` and `cave_spider.json` from `main`'s
+      `bends/types/` together. The original selectors narrow to zombies and spiders. The new
+      types name the same models by key. Leave squid alone. 1.12.2 has no drowned or glow squid.
+- [ ] Give each type a Settings row with its own preview, switch and extensions. Keep model
+      options shared. Save `Animated` by type id in `CoreClientConfig`. Keep existing values for
+      matching ids and the pre-2.0 key lookup for the original types. New types start enabled.
+- [ ] Skip disabled types before choosing the winner, including for cached matches. Switching
+      a type off should immediately let the next match win, or leave the mob vanilla if none
+      matches. Keep `keepEntityAsVanilla` in effect across packs.
+- [ ] Note in the changelog that extensions for `mobends:zombie` and `mobends:spider` now cover
+      just those types. Authors who want the variants too add separate extensions for
+      `mobends:husk` and `mobends:cave_spider`. Don't retarget existing extensions.
+- [ ] Check the two new type ids and their model keys in the lab. In game, turn off zombies
+      and spiders. Husks and cave spiders should still bend after a restart. Turn off a
+      pack's higher-priority type and check that the built-in type takes over on the same mob.
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
