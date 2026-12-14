@@ -7,6 +7,7 @@ import goblinbob.mobends.core.client.model.BoxSide;
 import goblinbob.mobends.core.client.model.FaceRotation;
 import goblinbob.mobends.core.client.model.MutatedBox;
 import goblinbob.mobends.core.definition.BoneDefinition;
+import goblinbob.mobends.core.definition.BonePivots;
 import goblinbob.mobends.core.definition.BoxSplitter;
 import goblinbob.mobends.core.definition.EntityModelDefinition;
 import goblinbob.mobends.core.math.Quaternion;
@@ -109,9 +110,8 @@ final class DefinedModelBuilder {
     // --- building -------------------------------------------------------------------------------
 
     private void createParts() {
-        // Per bone, in model units: where it turns, and how far its boxes move into its frame (from
-        // where the vanilla part turned), and its segments.
-        Map<String, float[]> pivots = new HashMap<>();
+        // Per bone and segment, in model units: where it turns. Per bone: its segments.
+        BonePivots pivots = new BonePivots();
         Map<String, List<DefinedModelPart>> segmentsOf = new HashMap<>();
         for (BoneDefinition bone : definition.bones) {
             if (bone.overlay != null) {
@@ -128,7 +128,7 @@ final class DefinedModelBuilder {
             }
             float[] pivot;
             if (bone.position != null) {
-                pivot = parent == null ? bone.position.clone() : add(pivots.get(bone.parent), bone.position);
+                pivot = parent == null ? bone.position.clone() : pivots.from(bone.parent, bone.position);
             } else {
                 pivot = bone.pivot != null ? bone.pivot.clone() : turnsAt;
             }
@@ -142,18 +142,14 @@ final class DefinedModelBuilder {
             shifts.put(bone.name, shift);
 
             DefinedModelPart part = new DefinedModelPart(bone.name, parent, vanilla);
-            if (over == null) {
-                if (vanilla != null) {
-                    part.vanillaChain = chainTo(vanilla, bone.boxes != null);
-                    part.vanillaChainRest = new float[part.vanillaChain.length][];
-                    for (int i = 0; i < part.vanillaChain.length; i++) {
-                        part.vanillaChainRest[i] = restPose(part.vanillaChain[i].getInitialPose());
-                    }
-                } else {
-                    part.drawnWithVanillaPart = bone.boxes != null && bone.parent != null && vanillaPartOfOrAbove(bone) != null;
+            if (over == null && vanilla != null) {
+                part.vanillaChain = chainTo(vanilla, bone.boxes != null);
+                part.vanillaChainRest = new float[part.vanillaChain.length][];
+                for (int i = 0; i < part.vanillaChain.length; i++) {
+                    part.vanillaChainRest[i] = restPose(part.vanillaChain[i].getInitialPose());
                 }
             }
-            float[] position = parent == null ? pivot : subtract(pivot, pivots.get(bone.parent));
+            float[] position = parent == null ? pivot : pivots.relativeTo(bone.parent, pivot);
             part.position.set(position[0], position[1], position[2]);
             positions.put(bone.name, position);
             if (bone.restRotation != null) {
@@ -195,7 +191,8 @@ final class DefinedModelBuilder {
                 // size off its nearest parent's (1.12 had it from the model, which this version's
                 // only keeps in its boxes). On a model worn over the entity's (the wolf's armour:
                 // the same model, grown a little), they are grown as much as its vanilla boxes are.
-                ModelPart grownAs = vanillaPartOfOrAbove(bone);
+                ModelPart grownAs = vanillaPartOfOrAbove(part);
+                part.drawnWithVanillaPart = over == null && vanilla == null && grownAs != null;
                 float[] grow = over == null ? null : inflationOf(grownAs);
                 if (over == null || grow != null) {
                     float[] textureSize = textureSizeOf(grownAs != null ? grownAs : root);
@@ -265,6 +262,10 @@ final class DefinedModelBuilder {
                     positions.put(name, new float[] { 0, 0, 0 });
                 }
             }
+            if (bone.split != null) {
+                // A bone can hang from a segment (a hand from the forearm).
+                pivots.putSegments(bone.name, bone.split.names, positions);
+            }
         }
     }
 
@@ -272,7 +273,7 @@ final class DefinedModelBuilder {
      * A bone laid over another: its boxes, in the frame of the bone it lies over (as vanilla turns
      * them both about that bone's point), split as that bone is, each piece riding its segment.
      */
-    private void createOverlay(BoneDefinition bone, Map<String, float[]> pivots, Map<String, List<DefinedModelPart>> segmentsOf) {
+    private void createOverlay(BoneDefinition bone, BonePivots pivots, Map<String, List<DefinedModelPart>> segmentsOf) {
         BoneDefinition under = definition.bone(bone.overlay);
         List<DefinedModelPart> underSegments = segmentsOf.get(bone.overlay);
         if (under == null || underSegments == null) {
@@ -281,7 +282,7 @@ final class DefinedModelBuilder {
         }
         ModelPart vanilla = vanillaParts.get(bone.name);
         float[] shift = shifts.get(bone.overlay);
-        pivots.put(bone.name, pivots.get(bone.overlay));
+        pivots.put(bone.name, pivots.of(bone.overlay));
         shifts.put(bone.name, shift);
 
         // One piece per segment underneath, each its child; only the first is posed by the data.
@@ -368,13 +369,12 @@ final class DefinedModelBuilder {
         return new float[] { 64, 64 };
     }
 
-    /** The vanilla part of {@code bone}, else of its nearest parent that has one; null if none has. */
+    /** Walk the built parts so a split segment, which has no bone definition of its own, keeps its vanilla part. */
     @Nullable
-    private ModelPart vanillaPartOfOrAbove(BoneDefinition bone) {
-        for (BoneDefinition at = bone; at != null; at = at.parent == null ? null : definition.bone(at.parent)) {
-            ModelPart part = vanillaParts.get(at.name);
-            if (part != null) {
-                return part;
+    private static ModelPart vanillaPartOfOrAbove(DefinedModelPart part) {
+        for (DefinedModelPart at = part; at != null; at = at.parent) {
+            if (at.visibleWith != null) {
+                return at.visibleWith;
             }
         }
         return null;
