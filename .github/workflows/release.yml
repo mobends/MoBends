@@ -1,11 +1,12 @@
 name: Release
 
 # Releases Mo' Bends for the modern Minecraft versions for every release tag v<version> on main
-# (e.g. v2.0.0 or v2.0.0-alpha.2): builds every version node at once and the signed Legacy Mo' Bends
-# resource pack (misc/legacy-pack, for 1.12.2 and the modern versions alike), attaches them to the
-# tag's GitHub release, and uploads them to Modrinth and CurseForge. See CONTRIBUTING.md,
-# *Releasing the mod*. The 1.12.2 tags (v<version>-1.12.2) are released from forge-1.12, the 1.8.9
-# tags (v<version>-1.8.9) from forge-1.8.9, and the core's (core-<version>) by publish-core.yml.
+# (e.g. v2.0.0 or v2.0.0-alpha.2): builds every version node at once and Mo' Bends' signed resource
+# packs (Legacy Mo' Bends, misc/legacy-pack, and Mo' Bends Compat+, misc/compat-plus-pack, each in
+# one zip for 1.12.2 to 1.21.1 and one for 26.x), attaches them to the tag's GitHub release, and uploads the jars to Modrinth and CurseForge
+# (the packs not yet, see TODO.md). See CONTRIBUTING.md, *Releasing the mod*. The 1.12.2 tags
+# (v<version>-1.12.2) are released from forge-1.12, the 1.8.9 tags (v<version>-1.8.9) from
+# forge-1.8.9, and the core's (core-<version>) by publish-core.yml.
 #
 # Secrets are kept to the steps that need them: the pack signing key to the signing step, which
 # runs no Gradle, the Modrinth and CurseForge tokens to the publishing jobs, which run no Gradle
@@ -135,9 +136,20 @@ jobs:
           name: release-notes
           path: release-notes.md
 
-  legacy-pack:
+  # Mo' Bends' own resource packs, each signed so servers that refuse resource packs' animation
+  # still trust it (docs/content.md).
+  packs:
     needs: build
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # 26.x reads a pack's formats as a range and refuses one that also says it supports 1.12.2's,
+        # so each pack is built twice: as its folder has it, and with 26.x's range (--formats).
+        pack:
+          - { artifact: legacy-pack, folder: misc/legacy-pack, file: Legacy-Mo-Bends, formats: "" }
+          - { artifact: legacy-pack-26, folder: misc/legacy-pack, file: Legacy-Mo-Bends-26.x, formats: "--formats 84 97" }
+          - { artifact: compat-plus-pack, folder: misc/compat-plus-pack, file: Mo-Bends-Compat-Plus, formats: "" }
+          - { artifact: compat-plus-pack-26, folder: misc/compat-plus-pack, file: Mo-Bends-Compat-Plus-26.x, formats: "--formats 84 97" }
 
     steps:
       - name: Checkout repository
@@ -161,19 +173,19 @@ jobs:
       - name: Sign the pack
         run: |
           mkdir -p build/packs
-          java -cp "core/build/tools/*" goblinbob.mobends.tools.SignPack \
-            misc/legacy-pack "build/packs/Legacy-Mo-Bends-${{ needs.build.outputs.version }}.zip"
+          java -cp "core/build/tools/*" goblinbob.mobends.tools.SignPack ${{ matrix.pack.formats }} \
+            "${{ matrix.pack.folder }}" "build/packs/${{ matrix.pack.file }}-${{ needs.build.outputs.version }}.zip"
         env:
           MOBENDS_PACK_SIGNING_KEY: ${{ secrets.MOBENDS_PACK_SIGNING_KEY }}
 
       - name: Upload the pack
         uses: actions/upload-artifact@v4
         with:
-          name: legacy-pack
-          path: build/packs/Legacy-Mo-Bends-${{ needs.build.outputs.version }}.zip
+          name: ${{ matrix.pack.artifact }}
+          path: build/packs/${{ matrix.pack.file }}-${{ needs.build.outputs.version }}.zip
 
   github-release:
-    needs: [build, legacy-pack]
+    needs: [build, packs]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -184,7 +196,7 @@ jobs:
         with:
           path: release
 
-      - name: Attach the jars and the pack to the release
+      - name: Attach the jars and the packs to the release
         run: |
           if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             prerelease=()
@@ -193,7 +205,7 @@ jobs:
               --title "Mo' Bends ${{ needs.build.outputs.version }} for Minecraft ${{ needs.build.outputs.minecraft }}" \
               --notes-file release/release-notes/release-notes.md "${prerelease[@]}"
           fi
-          gh release upload "$GITHUB_REF_NAME" release/mod/*.jar release/legacy-pack/*.zip --clobber
+          gh release upload "$GITHUB_REF_NAME" release/mod/*.jar release/legacy-pack/*.zip release/legacy-pack-26/*.zip release/compat-plus-pack/*.zip release/compat-plus-pack-26/*.zip --clobber
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -273,12 +285,18 @@ jobs:
           java: ${{ matrix.node.java }}
 
   publish-legacy-pack:
-    needs: [build, legacy-pack]
+    needs: [build, packs]
     # TODO: Off until the pack has its Modrinth and CurseForge pages (see TODO.md, *Legacy Mo' Bends
     # pack*). To turn it on, delete this `if`.
     if: false
     runs-on: ubuntu-latest
     environment: release
+    # One Modrinth and CurseForge version per zip: 1.12.2 and the nodes before 26, and the 26.x nodes.
+    strategy:
+      matrix:
+        zip:
+          - { artifact: legacy-pack, suffix: "", nodes: 'select(startswith("26.") | not)', legacy: "1.12.2" }
+          - { artifact: legacy-pack-26, suffix: "+26.x", nodes: 'select(startswith("26."))', legacy: "" }
 
     steps:
       - name: Check the projects and tokens are set
@@ -301,18 +319,18 @@ jobs:
       - name: Download the pack
         uses: actions/download-artifact@v4
         with:
-          name: legacy-pack
+          name: ${{ matrix.zip.artifact }}
           path: release
 
-      # 1.12.2 and every node's Minecraft releases, one per line, as mc-publish takes them: one pack
-      # for all of them (pack.mcmeta's supported_formats).
+      # The zip's Minecraft releases, one per line, as mc-publish takes them: 1.12.2 and the nodes'
+      # before 26 for the one, the 26.x nodes' for the other.
       - name: List the pack's Minecraft releases
         id: pack
         run: |
           {
             echo "game-versions<<EOF"
-            echo "1.12.2"
-            jq -r '[.[].gameVersions[]] | unique | .[]' <<< "$NODES"
+            if [ -n "${{ matrix.zip.legacy }}" ]; then echo "${{ matrix.zip.legacy }}"; fi
+            jq -r '[.[].gameVersions[] | ${{ matrix.zip.nodes }}] | unique | .[]' <<< "$NODES"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
         env:
@@ -331,8 +349,8 @@ jobs:
           curseforge-id: ${{ vars.LEGACY_PACK_CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           files: release/*.zip
-          name: Legacy Mo' Bends ${{ needs.build.outputs.version }}
-          version: ${{ needs.build.outputs.version }}
+          name: Legacy Mo' Bends ${{ needs.build.outputs.version }}${{ matrix.zip.suffix }}
+          version: ${{ needs.build.outputs.version }}${{ matrix.zip.suffix }}
           version-type: ${{ needs.build.outputs.version-type }}
           changelog: |
             The Legacy Mo' Bends resource pack for Mo' Bends ${{ needs.build.outputs.version }}: players and zombies move as they did in Mo' Bends 1.X.
