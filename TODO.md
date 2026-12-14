@@ -60,6 +60,31 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
+### #520 Switches per Mo' Bends type
+
+The next shared asset copy splits cave spiders out of `mobends:spider`. 1.8.9 already maps
+`CaveSpider` to `minecraft:cave_spider` and can read a model by key. The Settings window still
+gives both spiders one switch. This needs no new `core` release.
+
+- [ ] Copy the shared assets from #520 or a later commit on `main`, e.g.
+      `misc/shared-assets.sh copy 0f41e1e7781438e2e27240226deddb94e4282b34`. Keep the files unchanged.
+      `mobends:cave_spider` uses the `mobends:spider` model. The husk, drowned and glow squid
+      selectors have no match on 1.8.9.
+- [ ] Give each type a Settings row with its own switch, preview and extensions. Keep
+      model options shared. Save `Animated` by type id in `CoreClientConfig`. Keep the pre-2.0
+      key lookup for the original types. A saved `mobends:spider` value stays with the spider,
+      and `mobends:cave_spider` starts enabled.
+- [ ] Skip disabled types before choosing the winner, including for cached matches. Switching
+      a type off should immediately let the next match win, or leave the mob vanilla if none
+      matches. Keep `keepEntityAsVanilla` in effect across packs.
+- [ ] Mention in the changelog that extensions for `mobends:spider` now cover regular spiders
+      only. Authors who want both add a separate extension for `mobends:cave_spider`. Don't
+      retarget existing extensions.
+- [ ] Run `misc/shared-assets.sh check`, the build and the lab. Check the cave spider's type id
+      and model key in the lab. In game, turn off spiders and check that cave spiders still
+      bend after a restart. Disable a pack's higher-priority type and check that the built-in
+      type takes over on the same mob.
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
