@@ -61,6 +61,19 @@ public class LayerLocalSmoothingTest
     }
 
     @Test
+    public void aRotationALayerOverridesGlidesOverASnapBeneath() throws MalformedKumoTemplateException
+    {
+        KumoAnimatorState animator = TestSubject.instance(("{'formatVersion': 2, 'layers': ["
+                + "{'defaultOnEntry': 'a', 'nodes': {'a': {'core:pose': {'pose': [{'core:rotate': {'bone': 'head', 'axis': 'x', 'angle': 90}, '@space': 'override', '@snap': true}]}}}}, "
+                + "{'defaultOnEntry': 'b', 'nodes': {'b': {'core:pose': {'pose': [{'core:rotate': {'bone': 'head', 'axis': 'y', 'angle': 45}, '@space': 'override', '@smoothing': {'head': 4}}]}}}}]}")
+                .replace('\'', '"'));
+        TestSubject subject = new TestSubject("head");
+        animator.update(subject, 1F);
+
+        assertEquals("the head eases towards the turn above, not snapped to it", 1F, subject.bones.get("head").getSmooth().w, 1e-6F);
+    }
+
+    @Test
     public void aRelativeRotationBuildsOnTheSmoothingBeneath() throws MalformedKumoTemplateException
     {
         TestSubject subject = new TestSubject("head");

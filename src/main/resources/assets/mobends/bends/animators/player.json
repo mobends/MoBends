@@ -68,7 +68,11 @@
         {"when": "entityIsSleeping", "then": "sleeping"},
         {
           "when": "entityIsRiding",
-          "then": [{"when": "entityIsRidingLiving", "then": "riding"}, {"then": "sitting"}]
+          "then": [
+            {"when": "entityIsRidingLiving", "then": "riding"},
+            {"when": {"mobends:rowing": ["any"]}, "then": "rowing", "transitionDuration": 4},
+            {"then": "sitting"}
+          ]
         },
         {"when": "animator.elytraFlying", "then": "elytra"},
         {"when": "entityIsClimbing", "then": "ladder"},
@@ -1439,6 +1443,114 @@
             ]
           }
         },
+        "rowing": {
+          "core:pose": {
+            "pose": [
+              {
+                "core:clip": {"animationKey": "mobends:bends/animations/player/sitting.json"},
+                "@smoothing": {
+                  "center": 3.33,
+                  "body": 2,
+                  "rightArm": 1.43,
+                  "leftArm": 1.43,
+                  "rightForeArm": 1.43,
+                  "leftForeArm": 1.43,
+                  "rightLeg": 1.43,
+                  "leftLeg": 1.43,
+                  "rightForeLeg": 1.43,
+                  "leftForeLeg": 1.43
+                }
+              },
+              {"core:rotate": {"bone": "head", "axis": "y", "angle": "entityHeadYaw"}, "@space": "pre"},
+              {"core:rotate": {"bone": "head", "axis": "x", "angle": "entityHeadPitch"}, "@space": "post"},
+              {
+                "core:rotate": {
+                  "bone": "body",
+                  "axis": "x",
+                  "angle": {
+                    "if": [
+                      {"mobends:rowing": ["raft"]},
+                      {"lerp": [-4, 8, {"mobends:oar_reach": []}]},
+                      {"lerp": [-12, -2, {"mobends:oar_reach": []}]}
+                    ]
+                  }
+                },
+                "@space": "override",
+                "@smoothing": {"body": 1}
+              },
+              {
+                "core:two_bone_ik": {
+                  "segments": [
+                    {"bone": "rightArm", "pivot": [-5, -10, 0]},
+                    {
+                      "bone": "rightForeArm",
+                      "pivot": [0, 4, 2],
+                      "bend": -1,
+                      "bendDirection": {
+                        "x": {
+                          "add": [
+                            {"sin": [{"mul": ["entityBodyYaw", 0.017453292519943295]}]},
+                            {"mul": [{"cos": [{"mul": ["entityBodyYaw", 0.017453292519943295]}]}, -1]}
+                          ]
+                        },
+                        "y": -0.3,
+                        "z": {
+                          "sub": [
+                            {"mul": [{"sin": [{"mul": ["entityBodyYaw", 0.017453292519943295]}]}, -1]},
+                            {"cos": [{"mul": ["entityBodyYaw", 0.017453292519943295]}]}
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "end": [-1, 5.5, -2],
+                  "target": {
+                    "x": {"mobends:oar_grip": ["right", "x"]},
+                    "y": {"mobends:oar_grip": ["right", "y"]},
+                    "z": {"mobends:oar_grip": ["right", "z"]}
+                  },
+                  "parents": [{"bone": "body", "pivot": [0, 12, 0]}],
+                  "modelScale": 0.9375
+                }
+              },
+              {
+                "core:two_bone_ik": {
+                  "segments": [
+                    {"bone": "leftArm", "pivot": [5, -10, 0]},
+                    {
+                      "bone": "leftForeArm",
+                      "pivot": [0, 4, 2],
+                      "bend": -1,
+                      "bendDirection": {
+                        "x": {
+                          "add": [
+                            {"sin": [{"mul": ["entityBodyYaw", 0.017453292519943295]}]},
+                            {"mul": [{"cos": [{"mul": ["entityBodyYaw", 0.017453292519943295]}]}, 1]}
+                          ]
+                        },
+                        "y": -0.3,
+                        "z": {
+                          "sub": [
+                            {"mul": [{"sin": [{"mul": ["entityBodyYaw", 0.017453292519943295]}]}, 1]},
+                            {"cos": [{"mul": ["entityBodyYaw", 0.017453292519943295]}]}
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "end": [1, 5.5, -2],
+                  "target": {
+                    "x": {"mobends:oar_grip": ["left", "x"]},
+                    "y": {"mobends:oar_grip": ["left", "y"]},
+                    "z": {"mobends:oar_grip": ["left", "z"]}
+                  },
+                  "parents": [{"bone": "body", "pivot": [0, 12, 0]}],
+                  "modelScale": 0.9375
+                }
+              }
+            ]
+          }
+        },
         "sleeping": {
           "core:pose": {
             "pose": [
@@ -1681,7 +1793,17 @@
           "then": [
             {"when": {"mobends:attack_action": ["sword"]}, "then": "sword"},
             {"when": {"mobends:attack_action": ["fists"]}, "then": "fists"},
-            {"when": {"mobends:attack_action": ["tool"]}, "then": "tool"}
+            {
+              "when": {"mobends:attack_action": ["tool"]},
+              "then": [
+                {
+                  "when": {"and": [{"mobends:rowing": ["any"]}, {"not": ["entityIsSwinging"]}]},
+                  "then": "idle",
+                  "transitionDuration": 5
+                },
+                {"then": "tool"}
+              ]
+            }
           ]
         }
       ],
@@ -1989,6 +2111,11 @@
           "@define": {"attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}}, "combo": {"state": 0}},
           "defaultOnEntry": "sword_idle",
           "select": [
+            {
+              "when": {"and": [{"mobends:rowing": ["any"]}, {"ge": ["entityTicksAfterAttack", 10]}]},
+              "then": "sword_idle",
+              "transitionDuration": 5
+            },
             {
               "when": {
                 "and": [
@@ -2598,6 +2725,11 @@
           "@define": {"attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}}, "fist": {"state": 0}},
           "defaultOnEntry": "punch_left",
           "select": [
+            {
+              "when": {"and": [{"mobends:rowing": ["any"]}, {"ge": ["entityTicksAfterAttack", 10]}]},
+              "then": "fists_idle",
+              "transitionDuration": 5
+            },
             {
               "when": {"and": [{"ge": ["entityTicksAfterAttack", 10]}, {"lt": ["entityTicksAfterAttack", 60]}]},
               "then": "fist_guard"
