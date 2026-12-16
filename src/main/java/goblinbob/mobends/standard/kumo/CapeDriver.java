@@ -86,6 +86,8 @@ public class CapeDriver implements IPoseItem {
         if (RemoteFlight.isFlying(player) && player.isSprinting()) {
             // Streams straight back.
             rotation.setIdentity();
+        } else if (player.isVisuallyCrawling()) {
+            PoseMath.axisAngleDegrees(1, 0, 0, 6.0F, rotation);
         } else {
             // Lifted about X, then swayed about Z and Y by the sideways motion. (Vanilla turns its
             // cloak a further 180 degrees about Y, as its cloak faces the other way.)

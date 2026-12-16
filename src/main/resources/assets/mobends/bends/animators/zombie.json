@@ -297,6 +297,70 @@
           "@define": {"onFeet": {"state": 0}, "rootHeld": {"state": 0}, "turnLag": {"state": 0}}
         }
       }
+    },
+    {
+      "@when": {"mobends:use_action": ["trident"]},
+      "@fade": 2,
+      "select": [
+        {"when": {"core:active_hand_side": ["right"]}, "then": "trident_right"},
+        {"when": {"core:active_hand_side": ["left"]}, "then": "trident_left"}
+      ],
+      "nodes": {
+        "trident_right": {
+          "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 4]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {"mul": [{"add": [{"mul": ["entityHeadPitch", 0.25]}, -160]}, "node.bringUp"]}
+                },
+                "@space": "override",
+                "@smoothing": {"rightArm": 2}
+              },
+              {
+                "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -20]}},
+                "@space": "override",
+                "@smoothing": {"rightForeArm": 2}
+              }
+            ]
+          }
+        },
+        "trident_left": {
+          "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 4]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "x",
+                  "angle": {"mul": [{"add": [{"mul": ["entityHeadPitch", 0.25]}, -160]}, "node.bringUp"]}
+                },
+                "@space": "override",
+                "@smoothing": {"leftArm": 2}
+              },
+              {
+                "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -20]}},
+                "@space": "override",
+                "@smoothing": {"leftForeArm": 2}
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "@when": {"mobends:use_action": ["spear"]},
+      "@fade": 2,
+      "select": [
+        {"when": {"core:active_hand_side": ["right"]}, "then": "spear_right"},
+        {"when": {"core:active_hand_side": ["left"]}, "then": "spear_left"}
+      ],
+      "nodes": {
+        "spear_right": {"core:vanilla_pose": {"bones": ["rightArm", "rightForeArm", "rightHeldItem"], "pose": []}},
+        "spear_left": {"core:vanilla_pose": {"bones": ["leftArm", "leftForeArm", "leftHeldItem"], "pose": []}}
+      }
     }
   ]
 }

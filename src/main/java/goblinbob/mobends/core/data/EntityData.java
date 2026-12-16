@@ -137,6 +137,7 @@ public abstract class EntityData<E extends Entity> implements IKumoSubject {
         // Crouching is what vanilla draws the model sneaking for (the pose, not the key held).
         registerState("entityIsSneaking", entity::isCrouching);
         registerState("entityIsInWater", entity::isInWater);
+        registerState("entityIsCrawling", entity::isVisuallyCrawling);
         registerState("entityIsUnderwater", this::isUnderwater);
         registerState("entityIsRiding", entity::isPassenger);
         registerState("entityIsAlive", entity::isAlive);

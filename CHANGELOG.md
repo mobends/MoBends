@@ -4,12 +4,18 @@
 
 ### Added
 
+- Added player crawling animations.
 - Type and extension files can say which Minecraft versions they're for, with `@when`
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
+- Poses for the trident, spyglass, goat horn, brush and crossbow. Drowned raise their tridents.
+- An axe combo and a stab for the trident and spear.
+- Players, zombies and zombified piglins hold their spear out while charging with it.
+- New use and attack actions and crossbow operations for packs.
 
 ### Changed
 
+- Weapons stay held out while sprint-jumping.
 - Settings has a switch for each Mo' Bends type. Turn off a pack's type and the next matching
   type takes over. If none matches, the mob stays vanilla. Search by mob name or type id.
 - Husks, drowned, cave spiders and glow squid have their own switches, on by default. An extension

@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -84,6 +85,26 @@ public final class MinecraftKumoOperations {
                         return active == side;
                     };
                 }));
+        KumoRegistry.registerOperation(KumoOperation.named("core:charged_crossbow_side")
+                .choice("side", "left", "right")
+                .returns(Expression.Type.BOOLEAN).withFallback()
+                .bind(args -> {
+                    if (!applies(LivingEntity.class, args)) return null;
+                    HumanoidArm side = "left".equals(args.string(0)) ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+                    return (BooleanEvaluator) (context, values) -> {
+                        LivingEntity entity = (LivingEntity) context.entity();
+                        if (entity == null) return false;
+                        InteractionHand hand = entity.getMainArm() == side ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+                        return CrossbowItem.isCharged(entity.getItemInHand(hand));
+                    };
+                }));
+        //? if >=1.21 {
+        KumoRegistry.registerEntityFloatReader("core:crossbow_charge_time", LivingEntity.class,
+                entity -> CrossbowItem.getChargeDuration(entity.getUseItem(), entity));
+        //?} else {
+        /*KumoRegistry.registerEntityFloatReader("core:crossbow_charge_time", LivingEntity.class,
+                entity -> CrossbowItem.getChargeDuration(entity.getUseItem()));
+        *///?}
 
         // {"core:equipment_name": ["head", "^Notch.*"]}: the display name of what the entity wears or
         // holds in the slot (mainhand, offhand, head, chest, legs, feet, body) matches the pattern as a whole.

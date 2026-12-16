@@ -791,11 +791,13 @@ another class, it takes its `@fallback`, or the animator fails to load. (Mods ad
 | `core:holds_item` | `[hand, item]`: `main_hand` or `off_hand`, an item id | the hand holds that item | living entities |
 | `core:holds_any_item` | `[hand]` | the hand holds anything | living entities |
 | `core:active_hand_side` | `[side]`: `left` or `right` | the hand on that side is using an item | living entities |
+| `core:charged_crossbow_side` | `[side]`: `left` or `right` | the hand on that side holds a loaded crossbow | living entities |
+| `core:crossbow_charge_time` | none | the ticks the crossbow in use takes to load (a number) | living entities |
 | `core:equipment_name` | `[slot, pattern]`: `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet` (`body`, an animal's armour, on 1.21+), and a regular expression | the display name of what the entity has in the slot matches the pattern as a whole | living entities |
 | `core:is_flying` | none | the player flies (creative or spectator flight, not an elytra) | players |
 | `core:ledge_ahead` | none | a block in front of the entity's feet, at most 1.5 blocks high, with room for the entity on top: what it climbs onto as it jumps (front is the way its body faces). Read as it lifts off, it tells a climb from a jump | living entities |
-| `mobends:use_action` | `[action]`: `food`, `bow` or `shield` | the item in use is used as that (Mo' Bends' classification, which the config can change) | living entities |
-| `mobends:attack_action` | `[action]`: `fists`, `sword` or `tool` | the held item attacks as that | living entities |
+| `mobends:use_action` | `[action]`: `food`, `bow`, `shield`, `trident`, `spyglass`, `horn`, `brush`, `crossbow` or `spear` | the item in use is used as that | living entities |
+| `mobends:attack_action` | `[action]`: `fists`, `sword`, `tool`, `axe` or `stab` | the held item attacks as that | living entities |
 | `mobends:is_sitting` | none | the wolf sits | wolves |
 | `mobends:wolf_interested_angle` | none | the head's tilt while begging, in degrees (a number) | wolves |
 | `mobends:wolf_shake_angle` | `[offset]`, a number written out: how far behind the head the part shakes (vanilla's: head 0, mane −0.08, tail −0.2) | the part's roll while shaking off water, in degrees (a number) | wolves |
@@ -828,7 +830,7 @@ operation, or a definition of the mob's model definition (see *Model definitions
 | built-ins | from |
 |---|---|
 | `entityLimbSwing`, `entityLimbSwingAmount`, `entitySwingProgress`, `entityHeadYaw`, `entityHeadPitch` | the arguments the vanilla renderer passes to every model (`entitySwingProgress` is vanilla's swing progress interpolated by `partialTicks`, as `getSwingProgress` does) |
-| `entityIsSprinting`, `entityIsSneaking`, `entityIsAlive`, `entityIsInWater`, `entityIsRiding` | `Entity` |
+| `entityIsSprinting`, `entityIsSneaking`, `entityIsAlive`, `entityIsInWater`, `entityIsCrawling`, `entityIsRiding` | `Entity` |
 | `entityIsChild`, `entityIsLeftHanded`, `entityHealth`, `entityIsSwinging`, `entityIsSleeping`, `entityIsElytraFlying` | `EntityLivingBase` (false or 0 unless a subclass says otherwise; `entityIsSleeping` holds only while alive) |
 | `entityId` | vanilla's entity id (a number to vary entities by) |
 | `entityTicksExisted`, `entityTicksElytraFlying` | vanilla's age and glide time, going on by `partialTicks` (the glide time while gliding) |

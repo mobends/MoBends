@@ -289,6 +289,10 @@ const skeleton: Obj = {
 
 // ---- pig zombie: hunched pose + slash attack -------------------------------------------------------
 const P = (n: string) => clipKey("pigzombie", n);
+const spearNode = (side: string): Obj => ({ "core:vanilla_pose": { bones: [`${side}Arm`, `${side}ForeArm`, `${side}HeldItem`], pose: [] } });
+const spearLayer: Obj = { "@when": prop("useActionType", "SPEAR"), "@fade": 2,
+                          select: ["right", "left"].map((side) => ({ when: prop("activeHandSide", side.toUpperCase()), then: `spear_${side}` })),
+                          nodes: { spear_right: spearNode("right"), spear_left: spearNode("left") } };
 // The constant pose is the rotate* / localRotate* calls of the pig zombie stand/walk bits.
 poseClip(join(CLIPS, "pigzombie", "pose_post.json"), { body: rotations(["X", 20]) });
 // The head turned back from the body's bend (X 20, in POST space); it doesn't turn with the body any
@@ -327,6 +331,7 @@ const pigZombie: Obj = {
           clip(P("slash_still"), { bones: ["root.rotation"] }, { mirror: true, when: AND(state("entityIsStandingStill"), NOT(state("entityIsRiding"))), smoothing: { root: 3.33 } }),
           item("core:rotate", { bone: "rightHeldItem", axis: "x", angle: 50 }, { space: "override", snap: true, mirror: true, smoothing: { rightHeldItem: 1.11 } }),
         ]) } },
+    spearLayer,
   ] };
 
 
@@ -397,6 +402,234 @@ poseClip(join(CLIPS, "player", "ladder_rest.json"), { center: rotations(), head:
 poseClip(join(CLIPS, "player", "ladder_ledge_forearms.json"), { leftForeArm: rotations(["X", -10]), rightForeArm: rotations(["X", -10]) });
 poseClip(join(CLIPS, "player", "swim_common.json"), { head: rotations(), root: rotations() }, { center: [0, 0, 0] });
 poseClip(join(CLIPS, "player", "riding_head.json"), { head: rotations() });
+type V3 = number[];
+const vnorm = (v: V3): V3 => { const l = Math.hypot(v[0], v[1], v[2]); return v.map((c) => c / l); };
+const vmix = (...terms: [number, V3][]): V3 => [0, 1, 2].map((i) => terms.reduce((sum, [k, v]) => sum + k * v[i], 0));
+const vdot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const vcross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+function aim(along: V3, front: V3): Quaternion {
+  const y = vnorm(along);
+  const z = vnorm(vmix([1, front], [-vdot(front, y), y])).map((c) => -c);
+  const x = vcross(y, z);
+  const [m00, m10, m20, m01, m11, m21, m02, m12, m22] = [...x, ...y, ...z];
+  const tr = m00 + m11 + m22;
+  let q: number[];
+  if (tr > 0) {
+    const r = Math.sqrt(tr + 1) * 2;
+    q = [(m21 - m12) / r, (m02 - m20) / r, (m10 - m01) / r, r / 4];
+  } else if (m00 > m11 && m00 > m22) {
+    const r = Math.sqrt(1 + m00 - m11 - m22) * 2;
+    q = [r / 4, (m01 + m10) / r, (m02 + m20) / r, (m21 - m12) / r];
+  } else if (m11 > m22) {
+    const r = Math.sqrt(1 + m11 - m00 - m22) * 2;
+    q = [(m01 + m10) / r, r / 4, (m12 + m21) / r, (m02 - m20) / r];
+  } else {
+    const r = Math.sqrt(1 + m22 - m00 - m11) * 2;
+    q = [(m02 + m20) / r, (m12 + m21) / r, r / 4, (m10 - m01) / r];
+  }
+  return q;
+}
+
+function sampledClip(path: string, boneFn: (t: number) => Record<string, Quaternion>, count: number, duration: number, loop: boolean): void {
+  const frames = range(count + 1).map((i) => boneFn(loop && i === count ? 0 : duration * i / count));
+  const data: Obj = { bones: {}, duration };
+  for (const bone of Object.keys(frames[0])) {
+    let previous: Quaternion | null = null;
+    const keys = frames.map((f) => {
+      let q = f[bone];
+      if (previous && vdot(q, previous) + q[3] * previous[3] < 0) q = q.map((c) => -c);
+      previous = q;
+      return { position: [0, 0, 0], rotation: q.map((v) => round7(v)) };
+    });
+    data.bones[bone] = { keyframes: keys };
+  }
+  writeClip(path, data);
+}
+
+const FWD: V3 = [0, -1, 0], BACK: V3 = [0, 1, 0], FLOOR: V3 = [0, 0, -1], CEILING: V3 = [0, 0, 1];
+const sideOut = (side: string): V3 => (side === "right" ? [-1, 0, 0] : [1, 0, 0]);
+const sideIn = (side: string): V3 => (side === "right" ? [1, 0, 0] : [-1, 0, 0]);
+const deg = (d: number) => radians(d);
+const conj = (q: number[]): Quaternion => [-q[0], -q[1], -q[2], q[3]];
+const qrot = (q: number[], v: V3): V3 => mul(mul(q, [...v, 0]), conj(q)).slice(0, 3);
+const upright = (q: Quaternion): Quaternion => mul(rotations(["X", -90]), q);
+const crawlGrip = (side: string): Quaternion => rotations(["X", 80], ["Z", side === "right" ? 12 : -12]);
+
+function holding(hand: Quaternion, blade: V3): Quaternion {
+  const from = qrot(hand, [0, 0, -1]), to = vnorm(blade);
+  const turn = [...vcross(from, to), 1 + vdot(from, to)];
+  const n = Math.hypot(...turn);
+  return mul(mul(conj(hand), turn.map((c) => c / n)), hand);
+}
+
+const ITEM_TILT = rotations(["X", 10]);
+function grip(hand: Quaternion, blade: V3, edge: V3): Quaternion {
+  const b = vnorm(blade);
+  return mul(mul(conj(hand), aim(vmix([1, edge], [-vdot(edge, b), b]), b)), conj(ITEM_TILT));
+}
+
+type ArmPose = { along: V3; front: V3; fore: number; blade?: V3; edge?: V3 };
+type ArmKey = ArmPose & { at: number; roll?: number; turn?: number; lift?: number };
+
+const ahead = (side: string, fwd: number, inward: number, up: number): V3 => vmix([fwd, FWD], [inward, sideIn(side)], [up, CEILING]);
+
+function reach(elbow: V3, hand: V3): ArmPose {
+  const along = vnorm(elbow), fore = vnorm(vmix([1, hand], [-1, elbow])), c = vdot(along, fore);
+  return { along, front: vmix([1, fore], [-c, along]), fore: -degrees(Math.acos(Math.min(1, c))) };
+}
+
+function crawlReach(side: string, pull: number, lift: number): ArmPose {
+  const sweep = deg(5 + 80 * pull), rise = deg(lift);
+  return {
+    along: vmix([Math.cos(rise) * Math.cos(sweep), FWD], [Math.cos(rise) * Math.sin(sweep), sideOut(side)], [Math.sin(rise), CEILING], [0.05, FLOOR]),
+    front: vmix([1, FWD], [0.8, sideIn(side)], [0.2, FLOOR]),
+    fore: -(15 + 85 * pull),
+  };
+}
+
+function armBones(side: string, p: ArmPose): Record<string, Quaternion> {
+  const arm = aim(p.along, p.front), fore = rotations(["X", p.fore]);
+  const out: Record<string, Quaternion> = { [side + "Arm"]: arm, [side + "ForeArm"]: fore };
+  if (p.blade) out[side + "HeldItem"] = p.edge ? grip(mul(arm, fore), p.blade, p.edge) : holding(mul(arm, fore), p.blade);
+  return out;
+}
+
+function heldAs(side: string, p: ArmPose, standing: Quaternion): Record<string, Quaternion> {
+  const bones = armBones(side, p);
+  return { ...bones, [side + "HeldItem"]: mul(conj(mul(bones[side + "Arm"], bones[side + "ForeArm"])), upright(standing)) };
+}
+
+const crawlArm = (side: string, pull: number, lift: number) => armBones(side, crawlReach(side, pull, lift));
+
+function crawlLeg(side: string, draw: number): Record<string, Quaternion> {
+  const sweep = deg(4 + 22 * draw), roll = deg(10 * draw);
+  const along = vmix([Math.cos(sweep), BACK], [Math.sin(sweep), sideOut(side)]);
+  const front = vmix([Math.cos(roll), FLOOR], [Math.sin(roll), sideOut(side)]);
+  return { [side + "Leg"]: aim(along, front), [side + "ForeLeg"]: rotations(["X", 4 + 16 * draw]) };
+}
+
+function crawlCycle(phase: number): Record<string, Quaternion> {
+  const c = Math.cos(2 * Math.PI * phase), s = Math.sin(2 * Math.PI * phase);
+  return {
+    ...crawlArm("right", (1 - c) / 2, 25 * Math.max(-s, 0)),
+    ...crawlArm("left", (1 + c) / 2, 25 * Math.max(s, 0)),
+    ...crawlLeg("right", (1 - c) / 2),
+    ...crawlLeg("left", (1 + c) / 2),
+    body: rotations(["Y", -8 * c], ["Z", 6 * c]),
+  };
+}
+
+poseClip(join(CLIPS, "player", "crawl.json"), {
+  ...crawlArm("right", 0.6, 0), ...crawlArm("left", 0.6, 0), ...crawlLeg("right", 0.1), ...crawlLeg("left", 0.1),
+  rightHeldItem: crawlGrip("right"), leftHeldItem: crawlGrip("left"),
+  body: rotations(), head: rotations(), center: rotations(), root: rotations() }, { root: [0, -2, 0], center: [0, 0, 0] });
+sampledClip(join(CLIPS, "player", "crawl_cycle.json"), crawlCycle, 64, 1, true);
+
+function armKeys(side: string, keys: ArmKey[]): (t: number) => Record<string, Quaternion> {
+  const h = side === "right" ? 1 : -1;
+  return (t) => {
+    const next = keys.findIndex((k) => k.at > t);
+    const b = next < 0 ? keys.length - 1 : Math.max(next, 1), k0 = keys[b - 1], k1 = keys[b];
+    const x = Math.min(Math.max((t - k0.at) / (k1.at - k0.at), 0), 1), e = x * x * (3 - 2 * x);
+    const v = (p: V3, q: V3) => vmix([1 - e, p], [e, q]), n = (p = 0, q = 0) => p + (q - p) * e;
+    return { ...armBones(side, { along: v(k0.along, k1.along), front: v(k0.front, k1.front), fore: n(k0.fore, k1.fore), blade: v(k0.blade!, k1.blade!),
+                                      edge: k0.edge && k1.edge ? v(k0.edge, k1.edge) : undefined }),
+             body: rotations(["X", n(k0.lift, k1.lift)], ["Y", h * n(k0.roll, k1.roll)], ["Z", h * n(k0.turn, k1.turn)]) };
+  };
+}
+
+function crawlRest(side: string): ArmKey {
+  const p = crawlReach(side, 0.6, 0), item = mul(mul(mul(aim(p.along, p.front), rotations(["X", p.fore])), crawlGrip(side)), ITEM_TILT);
+  return { at: 0, ...p, blade: qrot(item, [0, 0, -1]), edge: qrot(item, [0, 1, 0]) };
+}
+
+function carry(from: V3, front: V3, to: V3): V3 {
+  const a = vnorm(from), b = vnorm(to), turn = [...vcross(a, b), 1 + vdot(a, b)], n = Math.hypot(...turn);
+  return qrot(turn.map((c) => c / n), front);
+}
+
+type AttackKey = Omit<ArmKey, "at" | "front"> & { front?: V3 };
+function attackClip(name: string, side: string, ticks: number, spin: V3, keys: (O: V3, I: V3) => AttackKey[], at: number[], samples = 2 * ticks): void {
+  const rest = crawlRest(side), poses = keys(sideOut(side), sideIn(side));
+  const all: ArmKey[] = [rest, ...poses.map((p, i) => ({ ...p, front: p.front ?? carry(rest.along, rest.front, p.along),
+                                                         edge: p.edge ?? vcross(spin, p.blade!), at: at[i] })), { ...rest, at: 1 }];
+  sampledClip(join(CLIPS, "player", `${name}.json`), (t) => armKeys(side, all)(t / ticks), samples, ticks, false);
+}
+
+const CRAWL_SLASH_TICKS = 12, CRAWL_CHOP_TICKS = 14, CRAWL_STAB_TICKS = 14, CRAWL_PUNCH_TICKS = 10;
+const slashAt = [0.2, 0.42, 0.58, 0.72];
+attackClip("crawl_slash_in", "right", CRAWL_SLASH_TICKS, CEILING, (O, I) => {
+  const done = { along: vmix([1, FWD], [0.05, I], [0.15, CEILING]), fore: -10, blade: vmix([0.7, FWD], [0.7, I]), roll: -5, turn: 12 };
+  return [
+    { along: vmix([0.3, FWD], [0.9, O], [0.25, CEILING]), fore: -15, blade: vmix([0.3, FWD], [0.9, O], [0.25, BACK], [0.2, CEILING]), roll: 8, turn: -8 },
+    { along: vmix([1, FWD], [0.1, O], [0.2, CEILING]), fore: -10, blade: vmix([1, FWD], [0.3, O], [0.1, CEILING]), turn: 6 },
+    done, done];
+}, slashAt);
+attackClip("crawl_slash_out", "right", CRAWL_SLASH_TICKS, FLOOR, (O, I) => {
+  const done = { along: vmix([0.45, FWD], [0.9, O], [0.15, CEILING]), fore: -10, blade: vmix([0.3, FWD], [1, O], [0.05, CEILING]), roll: 8, turn: -10 };
+  return [
+    { along: vmix([1, FWD], [0.05, I], [0.2, CEILING]), fore: -15, blade: vmix([0.65, FWD], [0.75, I], [0.1, CEILING]), roll: -5, turn: 8 },
+    { along: vmix([1, FWD], [0.35, O], [0.15, CEILING]), fore: -10, blade: vmix([1, FWD], [0.2, I], [0.05, CEILING]) },
+    done, done];
+}, slashAt);
+const chopAt = [0.22, 0.42, 0.65];
+const crawlChop = (name: string, raised: ArmPose, struck: ArmPose, lift: number, turn: number) =>
+  attackClip(name, "right", CRAWL_CHOP_TICKS, vnorm(vcross(raised.blade!, struck.blade!)), () => [{ ...raised, roll: 4, turn: -turn, lift: -lift }, { ...struck, roll: -2, turn, lift: 2 }, { ...struck, roll: -2, turn, lift: 2 }], chopAt);
+const rightAt = (fwd: number, inward: number, up: number) => ahead("right", fwd, inward, up);
+const chopDown: ArmPose = { ...reach(rightAt(3.8, -1.2, 0.5), rightAt(9.65, -0.5, 0.8)), blade: vmix([1, FWD], [0.1, CEILING]) };
+crawlChop("crawl_chop",
+  { ...reach(rightAt(0.8, -3, 2.6), rightAt(6.7, -3.2, 3.6)), blade: vmix([0.75, BACK], [0.4, sideOut("right")], [0.45, CEILING]) },
+  chopDown, 6, 0);
+crawlChop("crawl_chop_diagonal",
+  { ...reach(rightAt(0.8, -3, 2.5), rightAt(5.6, -5.4, 5.2)), blade: vmix([0.2, BACK], [0.75, sideOut("right")], [0.35, CEILING]) },
+  { ...reach(rightAt(3.9, -0.8, 0.4), rightAt(9.7, 0.6, 0.7)), blade: vmix([0.8, FWD], [0.55, sideIn("right")], [0.1, CEILING]) }, 4, 8);
+attackClip("crawl_stab", "right", CRAWL_STAB_TICKS, sideIn("right"), (O, I) => {
+  const thrust = { along: vmix([1, FWD], [0.03, O], [0.12, CEILING]), fore: -5, blade: vmix([1, FWD], [0.15, CEILING]), turn: 4 };
+  return [
+    { along: vmix([0.6, FWD], [0.65, O], [0.15, CEILING]), fore: -95, blade: vmix([1, FWD], [0.15, CEILING]), turn: -4 },
+    thrust, thrust];
+}, [0.15, 0.32, 0.6]);
+for (const side of ["right", "left"]) {
+  attackClip(`crawl_punch_${side}`, side, CRAWL_PUNCH_TICKS, sideIn(side), (O, I) => {
+    const jab = { along: vmix([1, FWD], [0.03, O], [0.12, CEILING]), fore: -5, blade: vmix([1, FWD], [0.15, CEILING]), roll: -3, turn: 5 };
+    return [
+      { along: vmix([0.55, FWD], [0.7, O], [0.1, CEILING]), fore: -100, blade: vmix([1, FWD], [0.15, CEILING]), roll: 4, turn: -4 },
+      jab, jab];
+  }, [0.15, 0.35, 0.6]);
+}
+const toolRaised: ArmPose = { ...reach(rightAt(1.2, -2.6, 2.8), rightAt(7, -2.4, 4.2)), blade: vmix([0.6, BACK], [0.35, sideOut("right")], [0.5, CEILING]) };
+attackClip("crawl_tool", "right", 1, vnorm(vcross(toolRaised.blade!, chopDown.blade!)), () => [toolRaised, chopDown], [0.3, 0.6], 20);
+
+for (const side of ["right", "left"]) {
+  const h = side === "right" ? 1 : -1, other = side === "right" ? "left" : "right";
+  const at = (fwd: number, inward: number, up: number) => ahead(side, fwd, inward, up);
+  const otherAt = (fwd: number, inward: number, up: number) => ahead(other, fwd, inward, up);
+  const clipOf = (name: string, bones: Record<string, Quaternion>) => poseClip(join(CLIPS, "player", `crawl_${name}_${side}.json`), bones);
+  clipOf("eat", { ...armBones(side, { along: vmix([0.12, sideOut(side)], [0.93, FWD], [0.35, CEILING]), front: vmix([1, sideIn(side)], [0.12, FWD]), fore: -50 }),
+                  [side + "HeldItem"]: rotations() });
+  clipOf("bow", {
+    [side + "Arm"]: mul(rotations(["Y", 50 * h], ["X", -25]), upright(rotations(["X", -90], ["Y", 3 * h]))),
+    [side + "ForeArm"]: rotations(), [side + "HeldItem"]: rotations(),
+    ...armBones(other, reach(otherAt(2.1, -2.9, 1.7), otherAt(7.5, -1.2, 3))), [other + "HeldItem"]: rotations() });
+  const shield = upright(rotations(["X", -54], ["Y", -30 * h]));
+  const shieldArm = mul(rotations(["X", -35]), shield), shieldFore = rotations(["X", -10]);
+  clipOf("shield", { [side + "Arm"]: shieldArm, [side + "ForeArm"]: shieldFore, [side + "HeldItem"]: mul(conj(mul(shieldArm, shieldFore)), mul(rotations(["X", -50]), shield)) });
+  clipOf("trident", armBones(side, { ...reach(at(0.5, -3, 2.6), at(4, -1, 7.5)), blade: vmix([1, BACK], [0.05, CEILING]) }));
+  clipOf("spear", heldAs(side, { along: vmix([1, FWD], [0.05, sideOut(side)], [0.15, CEILING]), front: CEILING, fore: -8 }, rotations(["X", degrees(0.8 - Math.PI / 2)], ["Y", degrees(-0.1) * h])));
+  clipOf("spyglass", heldAs(side, reach(at(3.8, -1.3, 0.5), at(9.6, 0.3, 1.6)), rotations(["X", -110], ["Y", -15 * h])));
+  clipOf("horn", heldAs(side, reach(at(3.9, -1, 0.4), at(9.6, 1, 0.2)), mul(rotations(["X", -70], ["Y", -30 * h]), rotations(["X", -15]))));
+  clipOf("brush", heldAs(side, { along: vmix([1, FWD], [0.15, sideOut(side)]), front: FLOOR, fore: -10 }, mul(rotations(["X", -60], ["Y", -10 * h]), rotations(["X", -25]))));
+  clipOf("crossbow_aim", {
+    [side + "Arm"]: mul(rotations(["X", -15]), upright(rotations(["X", -90]))), [side + "ForeArm"]: rotations(), [side + "HeldItem"]: rotations(),
+    ...crawlArm(other, 0.25, 0), [other + "HeldItem"]: crawlGrip(other) });
+  const loading = { along: vmix([1, FWD], [0.02, sideOut(side)], [0.3, CEILING]), front: CEILING, fore: -10 };
+  const pullFrom = reach(otherAt(3.8, -0.8, 1.2), otherAt(9.5, -0.5, 1.5)), pullTo = reach(otherAt(1.5, -3.2, 2), otherAt(6.5, -1.5, 4));
+  sampledClip(join(CLIPS, "player", `crawl_crossbow_${side}.json`), (t) => ({
+    ...heldAs(side, loading, rotations(["X", -55.6], ["Y", -45.8 * h])),
+    ...armBones(other, { along: vmix([1 - t, pullFrom.along], [t, pullTo.along]), front: vmix([1 - t, pullFrom.front], [t, pullTo.front]), fore: pullFrom.fore + (pullTo.fore - pullFrom.fore) * t }),
+    [other + "HeldItem"]: rotations() }), 10, 1, false);
+}
 
 // --- locomotion nodes shared with bipeds, plus the player's head override while attacking -----------
 const attackHead = [
@@ -441,6 +674,7 @@ const playerSelect: Obj[] = [
   { when: elytraFlying, then: "elytra" },
   { when: state("entityIsClimbing"), then: "ladder" },
   { when: state("entityIsInWater"), then: "swimming" },
+  { when: state("entityIsCrawling"), then: "crawling" },
   { when: "animator.jumping", then: [
     { when: { "core:is_flying": [] }, then: "flying" },
     { when: cmp("entityTicksFalling", ">", 10), then: "falling" },
@@ -589,10 +823,17 @@ const pSwimming: Obj = poseNode([
   item("core:translate", { bone: "root", y: value("node.deep", { ...deepT, scale: 14 }), z: value("node.deep", { ...deepT, scale: -20 }) }, { space: "override", smoothing: { root: [null, 1.43, 1.43] }, vectorModes: { root: "slide" } }),
 ], { define: { deep: variable(0) } });
 
+const crawlLimbs = { rightArm: 1.5, leftArm: 1.5, rightForeArm: 1.5, leftForeArm: 1.5, rightLeg: 1.5, leftLeg: 1.5, rightForeLeg: 1.5, leftForeLeg: 1.5, body: 2 };
+const pCrawling: Obj = poseNode([
+  clip(PL("crawl"), {}, { smoothing: { ...crawlLimbs, head: 1.25, center: 3.33, root: 3.33, rightHeldItem: 2, leftHeldItem: 2 }, vectorModes: { root: "slide", center: "slide" } }),
+  clip(PL("crawl_cycle"), { frame: looped(scaled("entityLimbSwing", 0.21)), weight: value("entityLimbSwingAmount", { scale: 5, min: 0, max: 1 }) }, { smoothing: crawlLimbs }),
+  drv("head", "X", "entityHeadPitch", { min: -20, space: "override" }), drv("head", "Y", "entityHeadYaw"), drv("head", "X", null, { const: -70 }),
+]);
+
 const nodes: Record<string, Obj> = {
   stand: pStand, walk: pWalk, sprint: pSprint, jump: pJump, sprint_jump_right: sprintJumpNode("right"),
   sprint_jump_left: sprintJumpNode("left"), falling: pFalling, flying: pFlying, swimming: pSwimming,
-  ladder: pLadder, elytra: pElytra, riding: pRiding, sitting: pSitting, sleeping: pSleeping,
+  ladder: pLadder, elytra: pElytra, riding: pRiding, sitting: pSitting, sleeping: pSleeping, crawling: pCrawling,
 };
 
 // ---- player: the action layer (BipedActionController and its item actions) ---------------------------
@@ -613,15 +854,13 @@ function curveClip(path: string, boneFn: (t: number) => Record<string, Quaternio
 }
 
 /** What the old string properties asked, as the operations that ask it now. */
-function prop(name: string, value: string | null = null, unset = false): Obj {
+function prop(name: string, value: string | null = null): Obj {
   switch (name) {
     case "mainHandItem": return { "core:holds_item": ["main_hand", value] };
     case "offHandItem": return { "core:holds_item": ["off_hand", value] };
     case "activeHandSide": return { "core:active_hand_side": [value!.toLowerCase()] };
     case "attackActionType": return { "mobends:attack_action": [value!.toLowerCase()] };
-    case "useActionType":
-      if (unset) return NOT(OR(...["food", "bow", "shield"].map((a) => ({ "mobends:use_action": [a] }))));
-      return { "mobends:use_action": [value!.toLowerCase()] };
+    case "useActionType": return { "mobends:use_action": [value!.toLowerCase()] };
   }
   throw new Error(`unknown property ${name}`);
 }
@@ -632,7 +871,8 @@ const tAA = "entityTicksAfterAttack";
 const dec = { decreased: [tAA] };
 const stillNotRiding = AND(state("entityIsStandingStill"), NOT(state("entityIsRiding")));
 const stanceWindow = AND(cmp(tAA, ">=", 10), cmp(tAA, "<", 60), state("entityIsOnGround"));
-const stanceSprintCond = AND(stanceWindow, state("entityIsSprinting"));
+const onGroundOrJumping = OR(state("entityIsOnGround"), cmp("entityTicksInAir", "<=", 14));
+const stanceSprintCond = AND(cmp(tAA, ">=", 10), cmp(tAA, "<", 60), onGroundOrJumping, state("entityIsSprinting"));
 const stanceStillCond = AND(stanceWindow, NOT(state("entityIsSprinting")), state("entityIsStandingStill"));
 /** The combo starts over a while after the last attack. */
 const comboReset = set("machine.combo", 0, cmp(tAA, ">", 20));
@@ -854,25 +1094,201 @@ function useNodes(): Record<string, Obj> {
       drv(arm, "Y", "node.bringUp", { scale: -45 * h, space: "override" }),
       drv(fore, "X", "node.bringUp", { scale: -45, space: "override" }),
     ], { define: { bringUp: live({ linstep: ["nodeTicksElapsed", 0, 1 / 0.7] }) } });
+    const raise = (ticks: number): Obj => ({ bringUp: live({ linstep: ["nodeTicksElapsed", 0, ticks] }) });
+    const up = (angle: unknown): Obj => ({ mul: [angle, "node.bringUp"] });
+    nodes[`trident_${side}`] = poseNode([
+      withSmoothing(drv(arm, "X", up(value("entityHeadPitch", { scale: 0.25, offset: -160 })), { space: "override" }), { [arm]: 2 }),
+      withSmoothing(drv(fore, "X", "node.bringUp", { scale: -20, space: "override" }), { [fore]: 2 }),
+    ], { define: raise(4) });
+    nodes[`spyglass_${side}`] = poseNode([
+      withSmoothing(drv(arm, "X", up(value({ sub: ["entityHeadPitch", { if: ["entityIsSneaking", 15, 0] }] }, { offset: -110, min: -137.5 })),
+                        { space: "override" }), { [arm]: 1 }),
+      drv(arm, "Y", up(value("entityHeadYaw", { offset: -15 * h }))),
+      withSmoothing(drv(fore, "X", null, { const: 0, space: "override" }), { [fore]: 1 }),
+    ], { define: raise(1 / 0.35) });
+    nodes[`horn_${side}`] = poseNode([
+      withSmoothing(drv(arm, "X", up(value("entityHeadPitch", { min: -68.75, max: 68.75, clampFirst: true, offset: -70 })), { space: "override" }), { [arm]: 2 }),
+      drv(arm, "Y", up(value("entityHeadYaw", { offset: -30 * h }))),
+      withSmoothing(drv(fore, "X", "node.bringUp", { scale: -15, space: "override" }), { [fore]: 2 }),
+    ], { define: raise(1 / 0.3) });
+    nodes[`brush_${side}`] = poseNode([
+      withSmoothing(drv(arm, "X", up(value("entityHeadPitch", { min: -20, max: 90, clampFirst: true, scale: 0.4, offset: -60 })), { space: "override" }), { [arm]: 2 }),
+      drv(arm, "Y", up({ add: [value("entityHeadYaw", { offset: -10 * h }), value("entityItemUseTicks", { scale: 2 * Math.PI / 10, fn: "sin", mul: 15 })] })),
+      withSmoothing(drv(fore, "X", "node.bringUp", { scale: -25, space: "override" }), { [fore]: 2 }),
+    ], { define: raise(3) });
+    nodes[`crossbow_${side}`] = poseNode([
+      withSmoothing(drv(arm, "X", null, { const: degrees(-0.97079635), space: "override" }), { [arm]: 2 }),
+      drv(arm, "Y", null, { const: degrees(-0.8) * h }),
+      withSmoothing(drv(other, "X", { lerp: [degrees(-0.97079635), -90, "node.charge"] }, { space: "override" }), { [other]: 2 }),
+      drv(other, "Y", { lerp: [degrees(0.4) * h, degrees(0.85) * h, "node.charge"] }),
+      withSmoothing(drv(fore, "X", null, { const: 0, space: "override" }), { [fore]: 2 }),
+      withSmoothing(drv(otherFore, "X", null, { const: 0, space: "override" }), { [otherFore]: 2 }),
+    ], { define: { charge: live({ linstep: ["entityItemUseTicks", 0, { "core:crossbow_charge_time": [] }] }) } });
+    nodes[`crossbow_aim_${side}`] = poseNode([
+      withSmoothing(drv(arm, "X", "entityHeadPitch", { offset: degrees(0.1 - Math.PI / 2), space: "override" }), { [arm]: 2.5 }),
+      drv(arm, "Y", "entityHeadYaw", { offset: degrees(-0.3) * h }),
+      withSmoothing(drv(other, "X", "entityHeadPitch", { offset: degrees(-1.5), space: "override" }), { [other]: 2.5 }),
+      drv(other, "Y", "entityHeadYaw", { offset: degrees(0.6) * h }),
+      withSmoothing(drv(fore, "X", null, { const: -5, space: "override" }), { [fore]: 2.5 }),
+      withSmoothing(drv(otherFore, "X", null, { const: -20, space: "override" }), { [otherFore]: 2.5 }),
+    ]);
+    nodes[`spear_${side}`] = spearNode(side);
   }
   return nodes;
 }
 
+const axeMoves: Record<string, Record<string, [number, number]>> = {
+  axe_chop: { armX: [-170, -15], armY: [0, 0], armZ: [25, -10], foreArmX: [-50, -10], bodyX: [-10, 25], bodyY: [25, -20], itemY: [30, 0] },
+  axe_diagonal: { armX: [-150, -30], armY: [20, -30], armZ: [40, -35], foreArmX: [-45, -10], bodyX: [-5, 20], bodyY: [30, -40], itemY: [45, 20] },
+  axe_sweep: { armX: [0, 0], armY: [-100, 40], armZ: [70, 80], foreArmX: [-50, -10], bodyX: [5, 15], bodyY: [-40, 35], itemY: [0, 0] },
+};
+const axeSwing = (bone: string, ax: Axis, pose: [number, number], space = "pre"): Obj => drv(bone, ax, { "machine.swing": pose }, { space });
+const lungeCond = AND(stillNotRiding, NOT(state("entityIsSneaking")), NOT(state("entityIsInWater")));
+function axeNode(m: Record<string, [number, number]>): Obj {
+  return poseNode([
+    when(item("mobends:sword_trail", { add: false, resetEachFrame: true }), cmp(tAA, "<", 2.5)),
+    when(item("mobends:sword_trail", {}), AND(cmp(tAA, ">=", 2.5), cmp(tAA, "<", 5), prop("attackActionType", "AXE"))),
+    centerZero,
+    mirrored(withSmoothing(axeSwing("body", "X", m.bodyX, "override"), { body: 1.11 })),
+    mirrored(axeSwing("body", "Y", m.bodyY)),
+    mirrored(withSmoothing(axeSwing("rightArm", "X", m.armX, "override"), { rightArm: 1.11 })),
+    mirrored(axeSwing("rightArm", "Z", m.armZ)),
+    mirrored(axeSwing("rightArm", "Y", m.armY)),
+    mirrored(withSmoothing(axeSwing("rightForeArm", "X", m.foreArmX, "override"), { rightForeArm: 1.11 })),
+    mirrored(withSmoothing(axeSwing("leftArm", "X", [-35, 20], "override"), { leftArm: 3.33 })),
+    mirrored(drv("leftArm", "Z", "machine.strength", { scale: -10 })),
+    mirrored(withSmoothing(drv("leftForeArm", "X", "machine.strength", { scale: -30, space: "override" }), { leftForeArm: 3.33 })),
+    mirrored(withSmoothing(axeSwing("rightHeldItem", "Y", m.itemY, "override"), { rightHeldItem: 1.11 })),
+    ...([["leftLeg", -35], ["leftForeLeg", 35], ["rightLeg", 20], ["rightForeLeg", 15]] as const).map(([bone, angle]) =>
+      when(mirrored(withSmoothing(drv(bone, "X", "machine.lunge", { scale: angle, space: "override" }), { [bone]: 3.33 })), lungeCond)),
+    when(item("core:translate", { bone: "root", y: { mul: ["machine.lunge", -2] } }, { space: "override", smoothing: { root: [null, 1.67, null] }, vectorModes: { root: "slide" } }), lungeCond),
+  ]);
+}
+const axeStanceSprint: Obj = poseNode([
+  centerZero,
+  mirrored(drv("body", "Y", null, { const: 20 })),
+  mirrored(withSmoothing(drv("rightArm", "X", null, { const: 30, space: "override" }), { rightArm: 3.33 })),
+  mirrored(drv("rightArm", "Z", null, { const: 20 })),
+  mirrored(withSmoothing(drv("rightForeArm", "X", null, { const: 0, space: "override" }), { rightForeArm: 3.33 })),
+  mirrored(drv("leftArm", "Z", null, { const: -30 })),
+  mirrored(withSmoothing(drv("rightHeldItem", "Y", null, { const: 0, space: "override" }), { rightHeldItem: 3.33 })),
+], { on: { update: [comboReset] } });
+const axeOrder = Object.keys(axeMoves);
+const axeMachine: Obj = {
+  defaultOnEntry: "axe_idle",
+  "@define": {
+    attacked: live(dec), combo: variable(0),
+    windUp: live({ smoothstep: [tAA, 0, 2.5] }), strike: live({ smoothstep: [tAA, 2.5, 5] }),
+    strength: live({ sub: [1, { smoothstep: [tAA, 8, 14] }] }), lunge: live({ mul: ["machine.strike", "machine.strength"] }),
+  },
+  "@functions": {
+    swing: { params: { windUp: "constant", strike: "constant" },
+             body: { mul: [{ add: [{ mul: ["arg.windUp", "machine.windUp"] }, { mul: [{ sub: ["arg.strike", "arg.windUp"] }, "machine.strike"] }] }, "machine.strength"] } },
+  },
+  select: [
+    { when: AND(cmp(tAA, ">=", 14), cmp(tAA, "<", 60), onGroundOrJumping, state("entityIsSprinting"), NOT(state("entityIsInWater"))), then: "axe_stance_sprint" },
+    { when: cmp(tAA, ">=", 14), then: "axe_idle" },
+  ],
+  "@connections": axeOrder.map((n, k) => conn(n, AND("machine.attacked", cmp("machine.combo", "==", k)), [set("machine.combo", (k + 1) % axeOrder.length)])),
+  nodes: {
+    axe_idle: poseNode([], { on: { update: [comboReset] } }), axe_stance_sprint: axeStanceSprint,
+    ...Object.fromEntries(Object.entries(axeMoves).map(([name, m]) => [name, axeNode(m)])),
+  },
+};
+
+const STAB_TICKS = 18;
+const stabbing = cmp(tAA, "<", STAB_TICKS);
+const stab: Obj = poseNode([
+  centerZero,
+  mirrored(withSmoothing(drv("body", "Y", "node.bodyYaw", { space: "override" }), { body: 1.25 })),
+  when(drv("body", "X", null, { const: 20 }), state("entityIsSneaking")),
+  mirrored(withSnap(drv("rightArm", "X", { add: [value("entityHeadPitch", { offset: -44.16, min: -120, max: 30 }),
+                                                  { mul: ["node.prepare", 90] }, { mul: ["node.attack", -120] }, { mul: ["node.retract", 30] }, "node.bend"] }, { space: "override" }))),
+  swapped(drv("rightArm", "Y", "entityHeadYaw")),
+  mirrored(drv("rightArm", "Y", "node.bodyYaw", { scale: -1, offset: -5.73 })),
+  mirrored(withSnap(drv("rightForeArm", "X", "node.bend", { scale: -1, space: "override" }))),
+  mirrored(withSnap(drv("rightHeldItem", "X", { mul: [{ sub: ["node.attack", "node.retract"] }, 70] }, { space: "override" }))),
+].map((it) => alsoWhen(it, stabbing)), { define: {
+  prepare: live({ smoothstep: [tAA, 0, 0.05 * STAB_TICKS] }),
+  attack: live({ pow: [{ linstep: [tAA, 0.05 * STAB_TICKS, 0.2 * STAB_TICKS] }, 2] }),
+  retract: live({ easeInOut: [{ linstep: [tAA, 0.4 * STAB_TICKS, STAB_TICKS] }, 4] }),
+  bodyYaw: live({ add: [{ mul: ["node.prepare", 20] }, { mul: ["node.attack", -35] }, { mul: ["node.retract", 15] }] }),
+  bend: live({ mul: [{ sub: ["node.prepare", "node.attack"] }, 30] }),
+} });
+
 // --- the node graph ---------------------------------------------------------------------------------------
 // Using an item comes first (a node per active hand), then the attack family of the held item. A family
 // is a machine: its selector says where it rests, its connections play the moves on every attack.
-const useTypes: [string, string][] = [["eat", "FOOD"], ["bow", "BOW"], ["shield", "SHIELD"]];
+const useTypes: [string, string][] = [["eat", "FOOD"], ["bow", "BOW"], ["shield", "SHIELD"], ["trident", "TRIDENT"], ["spyglass", "SPYGLASS"],
+                                       ["horn", "HORN"], ["brush", "BRUSH"], ["crossbow", "CROSSBOW"], ["spear", "SPEAR"]];
 const useBranches: Obj[] = useTypes.map(([base, typ]) => ({
   when: prop("useActionType", typ),
   then: ["right", "left"].map((side) => ({ when: prop("activeHandSide", side.toUpperCase()), then: `${base}_${side}` })),
 }));
+const chargedCrossbow = (side: string): Obj => ({ "core:charged_crossbow_side": [side] });
+const crossbowAimBranch: Obj = {
+  when: AND(NOT(state("entityIsSwinging")), OR(chargedCrossbow("right"), chargedCrossbow("left"))),
+  then: ["right", "left"].map((side) => ({ when: chargedCrossbow(side), then: `crossbow_aim_${side}` })),
+};
+const crawlAttack = (side: string) => ({ [side + "Arm"]: 1, [side + "ForeArm"]: 1, [side + "HeldItem"]: 1, body: 1.5 });
+const crawlMove = (name: string, side = "right", wrap = mirrored) => poseNode([wrap(clip(PL(name), { frame: tAA }, { smoothing: crawlAttack(side) }))]);
+function crawlCombo(rest: string, ticks: number, moves: Record<string, Obj>): Obj {
+  const order = Object.keys(moves);
+  return {
+    defaultOnEntry: rest,
+    "@define": { attacked: live(dec), combo: variable(0) },
+    select: [{ when: cmp(tAA, ">=", ticks), then: rest }],
+    "@connections": order.map((n, k) => conn(n, AND("machine.attacked", cmp("machine.combo", "==", k)), [set("machine.combo", (k + 1) % order.length)])),
+    nodes: { [rest]: poseNode([], { on: { update: [comboReset] } }), ...moves },
+  };
+}
+const crawlMachines: Record<string, Obj> = {
+  crawl_sword: crawlCombo("crawl_sword_rest", CRAWL_SLASH_TICKS, { crawl_slash_in: crawlMove("crawl_slash_in"), crawl_slash_out: crawlMove("crawl_slash_out") }),
+  crawl_axe: crawlCombo("crawl_axe_rest", CRAWL_CHOP_TICKS, { crawl_chop: crawlMove("crawl_chop"), crawl_chop_diagonal: crawlMove("crawl_chop_diagonal") }),
+  crawl_fists: crawlCombo("crawl_fists_rest", CRAWL_PUNCH_TICKS, { crawl_punch_right: crawlMove("crawl_punch_right", "right", (it) => it),
+                                                crawl_punch_left: crawlMove("crawl_punch_left", "left", (it) => it) }),
+};
+const crawlNodes: Record<string, Obj> = {
+  crawl_stab: crawlMove("crawl_stab"),
+  crawl_tool: poseNode([swapped(alsoWhen(clip(PL("crawl_tool"), { frame: swingFrame }, { smoothing: crawlAttack("right") }), state("entityIsSwinging")))]),
+};
+for (const side of ["right", "left"]) {
+  const other = side === "right" ? "left" : "right";
+  const held = (b: string) => ({ [b + "Arm"]: 2, [b + "ForeArm"]: 2, [b + "HeldItem"]: 2 });
+  const aimUp = (b: string) => drv(b + "Arm", "X", "entityHeadPitch", { scale: 0.5, min: -30, max: 0 });
+  const pose = (name: string, both = false, frame?: Obj) => clip(PL(`crawl_${name}_${side}`), frame ?? {}, { smoothing: both ? { ...held(side), ...held(other) } : held(side) });
+  crawlNodes[`crawl_eat_${side}`] = poseNode([pose("eat"), drv("head", "X", { mul: [{ sin: [{ mul: ["ticks", 1.4] }] }, 4] }, { space: "post" })]);
+  crawlNodes[`crawl_bow_${side}`] = poseNode([pose("bow", true), aimUp(side), aimUp(other)]);
+  crawlNodes[`crawl_shield_${side}`] = poseNode([pose("shield")]);
+  crawlNodes[`crawl_trident_${side}`] = poseNode([pose("trident")]);
+  crawlNodes[`crawl_spear_${side}`] = poseNode([pose("spear"), aimUp(side)]);
+  crawlNodes[`crawl_spyglass_${side}`] = poseNode([pose("spyglass")]);
+  crawlNodes[`crawl_horn_${side}`] = poseNode([pose("horn")]);
+  crawlNodes[`crawl_brush_${side}`] = poseNode([pose("brush"),
+    drv(side + "Arm", "Z", value("entityItemUseTicks", { scale: 2 * Math.PI / 10, fn: "sin", mul: 12 }))]);
+  crawlNodes[`crawl_crossbow_${side}`] = poseNode([pose("crossbow", true, { frame: "node.charge" })],
+    { define: { charge: live({ linstep: ["entityItemUseTicks", 0, { "core:crossbow_charge_time": [] }] }) } });
+  crawlNodes[`crawl_crossbow_aim_${side}`] = poseNode([pose("crossbow_aim", true), aimUp(side)]);
+}
+const crawlUse = (base: string): Obj => ({ then: ["right", "left"].map((side) => ({ when: prop("activeHandSide", side.toUpperCase()), then: `crawl_${base}_${side}` })) });
+const crawlBranch: Obj = { when: state("entityIsCrawling"), then: [
+  ...useTypes.map(([base, typ]) => ({ when: prop("useActionType", typ), ...crawlUse(base) })),
+  { when: crossbowAimBranch.when, then: ["right", "left"].map((side) => ({ when: chargedCrossbow(side), then: `crawl_crossbow_aim_${side}` })) },
+  { when: prop("attackActionType", "SWORD"), then: "crawl_sword" },
+  { when: prop("attackActionType", "AXE"), then: "crawl_axe" },
+  { when: prop("attackActionType", "FISTS"), then: "crawl_fists" },
+  { when: prop("attackActionType", "TOOL"), then: "crawl_tool" },
+  { when: AND(prop("attackActionType", "STAB"), cmp(tAA, "<", CRAWL_STAB_TICKS)), then: "crawl_stab" },
+  { then: "idle" },
+] };
 const attackBranch: Obj = {
-  when: prop("useActionType", null, true),
   then: [
     // a fresh SwordAction or PunchingAction starts its count over: the machine's state does on entry
     { when: prop("attackActionType", "SWORD"), then: "sword" },
     { when: prop("attackActionType", "FISTS"), then: "fists" },
     { when: prop("attackActionType", "TOOL"), then: "tool" },
+    { when: prop("attackActionType", "AXE"), then: "axe" },
+    { when: prop("attackActionType", "STAB"), then: "stab" },
   ],
 };
 const slashOrder = ["slash_up", "slash_down", "slash_inward", "slash_outward", "slash_whirl"];
@@ -912,11 +1328,10 @@ const fistsMachine: Obj = {
   nodes: { fists_idle: fistsIdle, punch_right: punchNode("right"), punch_left: punchNode("left"), fist_guard: fistGuard },
 };
 
-// Idle only until the first item or attack: nothing leads back to it.
 const actionLayer: Obj = { "@when": NOT(state("entityIsSleeping")), "@fade": 2, defaultOnEntry: "idle",
-                           select: [...useBranches, attackBranch],
-                           nodes: { idle: poseNode([]), tool, ...useNodes() },
-                           machines: { sword: swordMachine, fists: fistsMachine },
+                           select: [crawlBranch, ...useBranches, crossbowAimBranch, attackBranch],
+                           nodes: { idle: poseNode([]), tool, stab, ...useNodes(), ...crawlNodes },
+                           machines: { sword: swordMachine, fists: fistsMachine, axe: axeMachine, ...crawlMachines },
                            // a left-handed player plays the hand-dependent items as their mirror image
                            mirror: { "@when": state("entityIsLeftHanded"),
                                      pairs: [["leftArm", "rightArm"], ["leftForeArm", "rightForeArm"], ["leftLeg", "rightLeg"], ["leftForeLeg", "rightForeLeg"],
@@ -1147,6 +1562,9 @@ const spider: Obj = { formatVersion: 2, layers: [{ "@define": { resetLimbs: vari
 // the skeleton's controller runs the biped action controller as well: bow, sword, tool, fists
 const skeletonActions = structuredClone(actionLayer);
 delete skeletonActions["@when"]; delete skeletonActions["@fade"]; // only players sleep
+skeletonActions.select = skeletonActions.select.filter((b: Obj) => JSON.stringify(b) !== JSON.stringify(crawlBranch));
+for (const name of Object.keys(crawlNodes)) delete skeletonActions.nodes[name];
+for (const name of Object.keys(crawlMachines)) delete skeletonActions.machines[name];
 // Only players whirl: the skeleton's combo is the first four slashes, starting over after the fourth.
 const skeletonSword = skeletonActions.machines.sword;
 delete skeletonSword.nodes.slash_whirl;

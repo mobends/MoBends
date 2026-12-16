@@ -26,8 +26,8 @@ options and the Mo' Bends menu's settings alike:
 | Key | Default | Effect |
 |-----|---------|--------|
 | `showSwordTrail`, `showArrowTrails` | `true` | Swords (and arrows) leave a trail |
-| `itemUseClassifications` | none | `<item pattern>=<FOOD, BOW or SHIELD>`: how using a matching item is animated, in place of how its kind is; the last matching entry wins |
-| `itemAttackClassifications` | none | `<item pattern>=<FISTS, SWORD or TOOL>`: the same for attacking |
+| `itemUseClassifications` | none | `<item pattern>=<FOOD, BOW, SHIELD, TRIDENT, SPYGLASS, HORN, BRUSH, CROSSBOW or SPEAR>`: how using a matching item is animated, in place of how its kind is; the last matching entry wins |
+| `itemAttackClassifications` | none | `<item pattern>=<FISTS, SWORD, TOOL, AXE or STAB>`: the same for attacking |
 | `keepArmorAsVanilla` | none | Item patterns: armour drawn as vanilla draws it, even on a bent entity |
 | `keepEntityAsVanilla` | none | Entity type patterns (today's ids, `minecraft:zombified_piglin`): never animated |
 | `animated` | every type on | By Mo' Bends type id (`mobends:player`). A `false` entry skips that type when picking an animation |

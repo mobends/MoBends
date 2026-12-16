@@ -32,7 +32,7 @@ public final class EntityBuiltIns {
 
     public static final List<String> BOOLEANS = Collections.unmodifiableList(Arrays.asList(
             "entityIsOnGround", "entityIsStandingStill", "entityIsSprinting", "entityIsSneaking", "entityIsStrafing",
-            "entityIsInWater", "entityIsUnderwater", "entityIsRiding", "entityIsRidingLiving", "entityIsAlive",
+            "entityIsInWater", "entityIsCrawling", "entityIsUnderwater", "entityIsRiding", "entityIsRidingLiving", "entityIsAlive",
             "entityIsChild", "entityIsLeftHanded", "entityIsSwinging", "entityIsSleeping", "entityIsElytraFlying",
             "entityIsClimbing", "entityIsDrawingBow"));
 

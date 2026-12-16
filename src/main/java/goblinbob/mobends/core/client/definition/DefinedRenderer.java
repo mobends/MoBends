@@ -46,7 +46,7 @@ public final class DefinedRenderer {
      * ({@code mixin.PlayerRendererMixin}), 0..1. A player in water gets none, where the animator turns
      * the root bone for its own swimming poses, except as far as its frame is left to vanilla
      * ({@link DefinedEntityData#getEntityFrameVanilla}). Out of water (crawling) vanilla's tilt stays,
-     * as the animator has no crawling pose; and so does a swimming drowned's, which the zombie's
+     * and so does a swimming drowned's, which the zombie's
      * animator has no swimming pose for.
      */
     public static float swimmingTiltShown(DefinedEntityData<?> data) {
