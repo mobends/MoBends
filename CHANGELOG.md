@@ -26,7 +26,8 @@
   vanilla parts' rotations, offsets and scales, and the entity's own turn (a swimming body's tilt)
   through `root`, so that fades and smooths as `root` does. On 1.20.1, 1.21.1 and 26.3.
 - Poses for the trident, spyglass, goat horn, brush and crossbow. Drowned raise their tridents.
-- An axe combo and a trident stab.
+- An axe combo and a stab for the trident and spear.
+- Players, zombies and zombified piglins hold their spear out while charging with it.
 - New use and attack actions and crossbow operations for packs.
 
 ### Changed

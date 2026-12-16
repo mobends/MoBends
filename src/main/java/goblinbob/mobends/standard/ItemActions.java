@@ -90,6 +90,11 @@ public final class ItemActions {
         if (animation == UseAnim.CROSSBOW) {
             return UseActionType.CROSSBOW;
         }
+        //? if >=26.1 {
+        /*if (animation == UseAnim.SPEAR) {
+            return UseActionType.SPEAR;
+        }
+        *///?}
         return null;
     }
 

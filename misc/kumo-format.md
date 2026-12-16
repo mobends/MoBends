@@ -828,7 +828,7 @@ another class, it takes its `@fallback`, or the animator fails to load. (Mods ad
 | `core:equipment_name` | `[slot, pattern]`: `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet` (`body`, an animal's armour, on 1.21+), and a regular expression | the display name of what the entity has in the slot matches the pattern as a whole | living entities |
 | `core:is_flying` | none | the player flies (creative or spectator flight, not an elytra) | players |
 | `core:ledge_ahead` | none | a block in front of the entity's feet, at most 1.5 blocks high, with room for the entity on top: what it climbs onto as it jumps (front is the way its body faces). Read as it lifts off, it tells a climb from a jump | living entities |
-| `mobends:use_action` | `[action]`: `food`, `bow`, `shield`, `trident`, `spyglass`, `horn`, `brush` or `crossbow` | the item in use is used as that | living entities |
+| `mobends:use_action` | `[action]`: `food`, `bow`, `shield`, `trident`, `spyglass`, `horn`, `brush`, `crossbow` or `spear` | the item in use is used as that | living entities |
 | `mobends:attack_action` | `[action]`: `fists`, `sword`, `tool`, `axe` or `stab` | the held item attacks as that | living entities |
 | `mobends:compat_pal_animation_playing` | none | Player Animation Library plays an animation on the player (any of its layers is active: Better Combat's attacks and weapon poses, emotes). Read on 26.x; without the library, or before 26.1, it holds for nothing | players |
 | `mobends:compat_pal_bone_active` | one PAL bone name (`head`, `torso`, `right_arm`, `left_arm`, `right_leg`, `left_leg`) | Whether active PAL layers control this part of the player. False without PAL or before 26.1. | players |

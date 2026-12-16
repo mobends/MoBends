@@ -10,4 +10,5 @@ public enum UseActionType {
     HORN,
     BRUSH,
     CROSSBOW,
+    SPEAR,
 }
