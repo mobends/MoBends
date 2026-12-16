@@ -36,8 +36,6 @@ switched off for now.
 ## Animations
 
 - [ ] IK for cows and sheep (feet planted on the ground), switched off while they run.
-- [ ] Poses for the items 1.12 didn't have (spyglass, goat horn, brush, crossbow, trident). Left for
-      a later alpha.
 - [ ] Babies with a model of their own on 26.x. 26.x draws most babies (wolf pups, baby zombies and
       villagers, the dev pack's animals) with their own model and texture, shaped unlike the adult
       the definitions were made for; they're drawn as vanilla for now (`LivingEntityRendererMixin`).

@@ -613,15 +613,13 @@ function curveClip(path: string, boneFn: (t: number) => Record<string, Quaternio
 }
 
 /** What the old string properties asked, as the operations that ask it now. */
-function prop(name: string, value: string | null = null, unset = false): Obj {
+function prop(name: string, value: string | null = null): Obj {
   switch (name) {
     case "mainHandItem": return { "core:holds_item": ["main_hand", value] };
     case "offHandItem": return { "core:holds_item": ["off_hand", value] };
     case "activeHandSide": return { "core:active_hand_side": [value!.toLowerCase()] };
     case "attackActionType": return { "mobends:attack_action": [value!.toLowerCase()] };
-    case "useActionType":
-      if (unset) return NOT(OR(...["food", "bow", "shield"].map((a) => ({ "mobends:use_action": [a] }))));
-      return { "mobends:use_action": [value!.toLowerCase()] };
+    case "useActionType": return { "mobends:use_action": [value!.toLowerCase()] };
   }
   throw new Error(`unknown property ${name}`);
 }
@@ -632,7 +630,8 @@ const tAA = "entityTicksAfterAttack";
 const dec = { decreased: [tAA] };
 const stillNotRiding = AND(state("entityIsStandingStill"), NOT(state("entityIsRiding")));
 const stanceWindow = AND(cmp(tAA, ">=", 10), cmp(tAA, "<", 60), state("entityIsOnGround"));
-const stanceSprintCond = AND(stanceWindow, state("entityIsSprinting"));
+const onGroundOrJumping = OR(state("entityIsOnGround"), cmp("entityTicksInAir", "<=", 14));
+const stanceSprintCond = AND(cmp(tAA, ">=", 10), cmp(tAA, "<", 60), onGroundOrJumping, state("entityIsSprinting"));
 const stanceStillCond = AND(stanceWindow, NOT(state("entityIsSprinting")), state("entityIsStandingStill"));
 /** The combo starts over a while after the last attack. */
 const comboReset = set("machine.combo", 0, cmp(tAA, ">", 20));
@@ -854,25 +853,149 @@ function useNodes(): Record<string, Obj> {
       drv(arm, "Y", "node.bringUp", { scale: -45 * h, space: "override" }),
       drv(fore, "X", "node.bringUp", { scale: -45, space: "override" }),
     ], { define: { bringUp: live({ linstep: ["nodeTicksElapsed", 0, 1 / 0.7] }) } });
+    const raise = (ticks: number): Obj => ({ bringUp: live({ linstep: ["nodeTicksElapsed", 0, ticks] }) });
+    const up = (angle: unknown): Obj => ({ mul: [angle, "node.bringUp"] });
+    nodes[`trident_${side}`] = poseNode([
+      withSmoothing(drv(arm, "X", up(value("entityHeadPitch", { scale: 0.25, offset: -160 })), { space: "override" }), { [arm]: 2 }),
+      withSmoothing(drv(fore, "X", "node.bringUp", { scale: -20, space: "override" }), { [fore]: 2 }),
+    ], { define: raise(4) });
+    nodes[`spyglass_${side}`] = poseNode([
+      withSmoothing(drv(arm, "X", up(value({ sub: ["entityHeadPitch", { if: ["entityIsSneaking", 15, 0] }] }, { offset: -110, min: -137.5 })),
+                        { space: "override" }), { [arm]: 1 }),
+      drv(arm, "Y", up(value("entityHeadYaw", { offset: -15 * h }))),
+      withSmoothing(drv(fore, "X", null, { const: 0, space: "override" }), { [fore]: 1 }),
+    ], { define: raise(1 / 0.35) });
+    nodes[`horn_${side}`] = poseNode([
+      withSmoothing(drv(arm, "X", up(value("entityHeadPitch", { min: -68.75, max: 68.75, clampFirst: true, offset: -70 })), { space: "override" }), { [arm]: 2 }),
+      drv(arm, "Y", up(value("entityHeadYaw", { offset: -30 * h }))),
+      withSmoothing(drv(fore, "X", "node.bringUp", { scale: -15, space: "override" }), { [fore]: 2 }),
+    ], { define: raise(1 / 0.3) });
+    nodes[`brush_${side}`] = poseNode([
+      withSmoothing(drv(arm, "X", up(value("entityHeadPitch", { min: -20, max: 90, clampFirst: true, scale: 0.4, offset: -60 })), { space: "override" }), { [arm]: 2 }),
+      drv(arm, "Y", up({ add: [value("entityHeadYaw", { offset: -10 * h }), value("entityItemUseTicks", { scale: 2 * Math.PI / 10, fn: "sin", mul: 15 })] })),
+      withSmoothing(drv(fore, "X", "node.bringUp", { scale: -25, space: "override" }), { [fore]: 2 }),
+    ], { define: raise(3) });
+    nodes[`crossbow_${side}`] = poseNode([
+      withSmoothing(drv(arm, "X", null, { const: degrees(-0.97079635), space: "override" }), { [arm]: 2 }),
+      drv(arm, "Y", null, { const: degrees(-0.8) * h }),
+      withSmoothing(drv(other, "X", { lerp: [degrees(-0.97079635), -90, "node.charge"] }, { space: "override" }), { [other]: 2 }),
+      drv(other, "Y", { lerp: [degrees(0.4) * h, degrees(0.85) * h, "node.charge"] }),
+      withSmoothing(drv(fore, "X", null, { const: 0, space: "override" }), { [fore]: 2 }),
+      withSmoothing(drv(otherFore, "X", null, { const: 0, space: "override" }), { [otherFore]: 2 }),
+    ], { define: { charge: live({ linstep: ["entityItemUseTicks", 0, { "core:crossbow_charge_time": [] }] }) } });
+    nodes[`crossbow_aim_${side}`] = poseNode([
+      withSmoothing(drv(arm, "X", "entityHeadPitch", { offset: degrees(0.1 - Math.PI / 2), space: "override" }), { [arm]: 2.5 }),
+      drv(arm, "Y", "entityHeadYaw", { offset: degrees(-0.3) * h }),
+      withSmoothing(drv(other, "X", "entityHeadPitch", { offset: degrees(-1.5), space: "override" }), { [other]: 2.5 }),
+      drv(other, "Y", "entityHeadYaw", { offset: degrees(0.6) * h }),
+      withSmoothing(drv(fore, "X", null, { const: -5, space: "override" }), { [fore]: 2.5 }),
+      withSmoothing(drv(otherFore, "X", null, { const: -20, space: "override" }), { [otherFore]: 2.5 }),
+    ]);
   }
   return nodes;
 }
 
+const axeMoves: Record<string, Record<string, [number, number]>> = {
+  axe_chop: { armX: [-170, -15], armY: [0, 0], armZ: [25, -10], foreArmX: [-50, -10], bodyX: [-10, 25], bodyY: [25, -20], itemY: [30, 0] },
+  axe_diagonal: { armX: [-150, -30], armY: [20, -30], armZ: [40, -35], foreArmX: [-45, -10], bodyX: [-5, 20], bodyY: [30, -40], itemY: [45, 20] },
+  axe_sweep: { armX: [0, 0], armY: [-100, 40], armZ: [70, 80], foreArmX: [-50, -10], bodyX: [5, 15], bodyY: [-40, 35], itemY: [0, 0] },
+};
+const axeSwing = (bone: string, ax: Axis, pose: [number, number], space = "pre"): Obj => drv(bone, ax, { "machine.swing": pose }, { space });
+const lungeCond = AND(stillNotRiding, NOT(state("entityIsSneaking")), NOT(state("entityIsInWater")));
+function axeNode(m: Record<string, [number, number]>): Obj {
+  return poseNode([
+    when(item("mobends:sword_trail", { add: false, resetEachFrame: true }), cmp(tAA, "<", 2.5)),
+    when(item("mobends:sword_trail", {}), AND(cmp(tAA, ">=", 2.5), cmp(tAA, "<", 5), prop("attackActionType", "AXE"))),
+    centerZero,
+    mirrored(withSmoothing(axeSwing("body", "X", m.bodyX, "override"), { body: 1.11 })),
+    mirrored(axeSwing("body", "Y", m.bodyY)),
+    mirrored(withSmoothing(axeSwing("rightArm", "X", m.armX, "override"), { rightArm: 1.11 })),
+    mirrored(axeSwing("rightArm", "Z", m.armZ)),
+    mirrored(axeSwing("rightArm", "Y", m.armY)),
+    mirrored(withSmoothing(axeSwing("rightForeArm", "X", m.foreArmX, "override"), { rightForeArm: 1.11 })),
+    mirrored(withSmoothing(axeSwing("leftArm", "X", [-35, 20], "override"), { leftArm: 3.33 })),
+    mirrored(drv("leftArm", "Z", "machine.strength", { scale: -10 })),
+    mirrored(withSmoothing(drv("leftForeArm", "X", "machine.strength", { scale: -30, space: "override" }), { leftForeArm: 3.33 })),
+    mirrored(withSmoothing(axeSwing("rightHeldItem", "Y", m.itemY, "override"), { rightHeldItem: 1.11 })),
+    ...([["leftLeg", -35], ["leftForeLeg", 35], ["rightLeg", 20], ["rightForeLeg", 15]] as const).map(([bone, angle]) =>
+      when(mirrored(withSmoothing(drv(bone, "X", "machine.lunge", { scale: angle, space: "override" }), { [bone]: 3.33 })), lungeCond)),
+    when(item("core:translate", { bone: "root", y: { mul: ["machine.lunge", -2] } }, { space: "override", smoothing: { root: [null, 1.67, null] }, vectorModes: { root: "slide" } }), lungeCond),
+  ]);
+}
+const axeStanceSprint: Obj = poseNode([
+  centerZero,
+  mirrored(drv("body", "Y", null, { const: 20 })),
+  mirrored(withSmoothing(drv("rightArm", "X", null, { const: 30, space: "override" }), { rightArm: 3.33 })),
+  mirrored(drv("rightArm", "Z", null, { const: 20 })),
+  mirrored(withSmoothing(drv("rightForeArm", "X", null, { const: 0, space: "override" }), { rightForeArm: 3.33 })),
+  mirrored(drv("leftArm", "Z", null, { const: -30 })),
+  mirrored(withSmoothing(drv("rightHeldItem", "Y", null, { const: 0, space: "override" }), { rightHeldItem: 3.33 })),
+], { on: { update: [comboReset] } });
+const axeOrder = Object.keys(axeMoves);
+const axeMachine: Obj = {
+  defaultOnEntry: "axe_idle",
+  "@define": {
+    attacked: live(dec), combo: variable(0),
+    windUp: live({ smoothstep: [tAA, 0, 2.5] }), strike: live({ smoothstep: [tAA, 2.5, 5] }),
+    strength: live({ sub: [1, { smoothstep: [tAA, 8, 14] }] }), lunge: live({ mul: ["machine.strike", "machine.strength"] }),
+  },
+  "@functions": {
+    swing: { params: { windUp: "constant", strike: "constant" },
+             body: { mul: [{ add: [{ mul: ["arg.windUp", "machine.windUp"] }, { mul: [{ sub: ["arg.strike", "arg.windUp"] }, "machine.strike"] }] }, "machine.strength"] } },
+  },
+  select: [
+    { when: AND(cmp(tAA, ">=", 14), cmp(tAA, "<", 60), onGroundOrJumping, state("entityIsSprinting"), NOT(state("entityIsInWater"))), then: "axe_stance_sprint" },
+    { when: cmp(tAA, ">=", 14), then: "axe_idle" },
+  ],
+  "@connections": axeOrder.map((n, k) => conn(n, AND("machine.attacked", cmp("machine.combo", "==", k)), [set("machine.combo", (k + 1) % axeOrder.length)])),
+  nodes: {
+    axe_idle: poseNode([], { on: { update: [comboReset] } }), axe_stance_sprint: axeStanceSprint,
+    ...Object.fromEntries(Object.entries(axeMoves).map(([name, m]) => [name, axeNode(m)])),
+  },
+};
+
+const STAB_TICKS = 18;
+const stabbing = cmp(tAA, "<", STAB_TICKS);
+const stab: Obj = poseNode([
+  centerZero,
+  mirrored(withSmoothing(drv("body", "Y", "node.bodyYaw", { space: "override" }), { body: 1.25 })),
+  when(drv("body", "X", null, { const: 20 }), state("entityIsSneaking")),
+  mirrored(withSnap(drv("rightArm", "X", { add: [value("entityHeadPitch", { offset: -44.16, min: -120, max: 30 }),
+                                                  { mul: ["node.prepare", 90] }, { mul: ["node.attack", -120] }, { mul: ["node.retract", 30] }, "node.bend"] }, { space: "override" }))),
+  swapped(drv("rightArm", "Y", "entityHeadYaw")),
+  mirrored(drv("rightArm", "Y", "node.bodyYaw", { scale: -1, offset: -5.73 })),
+  mirrored(withSnap(drv("rightForeArm", "X", "node.bend", { scale: -1, space: "override" }))),
+  mirrored(withSnap(drv("rightHeldItem", "X", { mul: [{ sub: ["node.attack", "node.retract"] }, 70] }, { space: "override" }))),
+].map((it) => alsoWhen(it, stabbing)), { define: {
+  prepare: live({ smoothstep: [tAA, 0, 0.05 * STAB_TICKS] }),
+  attack: live({ pow: [{ linstep: [tAA, 0.05 * STAB_TICKS, 0.2 * STAB_TICKS] }, 2] }),
+  retract: live({ easeInOut: [{ linstep: [tAA, 0.4 * STAB_TICKS, STAB_TICKS] }, 4] }),
+  bodyYaw: live({ add: [{ mul: ["node.prepare", 20] }, { mul: ["node.attack", -35] }, { mul: ["node.retract", 15] }] }),
+  bend: live({ mul: [{ sub: ["node.prepare", "node.attack"] }, 30] }),
+} });
+
 // --- the node graph ---------------------------------------------------------------------------------------
 // Using an item comes first (a node per active hand), then the attack family of the held item. A family
 // is a machine: its selector says where it rests, its connections play the moves on every attack.
-const useTypes: [string, string][] = [["eat", "FOOD"], ["bow", "BOW"], ["shield", "SHIELD"]];
+const useTypes: [string, string][] = [["eat", "FOOD"], ["bow", "BOW"], ["shield", "SHIELD"], ["trident", "TRIDENT"], ["spyglass", "SPYGLASS"],
+                                       ["horn", "HORN"], ["brush", "BRUSH"], ["crossbow", "CROSSBOW"]];
 const useBranches: Obj[] = useTypes.map(([base, typ]) => ({
   when: prop("useActionType", typ),
   then: ["right", "left"].map((side) => ({ when: prop("activeHandSide", side.toUpperCase()), then: `${base}_${side}` })),
 }));
+const chargedCrossbow = (side: string): Obj => ({ "core:charged_crossbow_side": [side] });
+const crossbowAimBranch: Obj = {
+  when: AND(NOT(state("entityIsSwinging")), OR(chargedCrossbow("right"), chargedCrossbow("left"))),
+  then: ["right", "left"].map((side) => ({ when: chargedCrossbow(side), then: `crossbow_aim_${side}` })),
+};
 const attackBranch: Obj = {
-  when: prop("useActionType", null, true),
   then: [
     // a fresh SwordAction or PunchingAction starts its count over: the machine's state does on entry
     { when: prop("attackActionType", "SWORD"), then: "sword" },
     { when: prop("attackActionType", "FISTS"), then: "fists" },
     { when: prop("attackActionType", "TOOL"), then: "tool" },
+    { when: prop("attackActionType", "AXE"), then: "axe" },
+    { when: prop("attackActionType", "STAB"), then: "stab" },
   ],
 };
 const slashOrder = ["slash_up", "slash_down", "slash_inward", "slash_outward", "slash_whirl"];
@@ -914,9 +1037,9 @@ const fistsMachine: Obj = {
 
 // Idle only until the first item or attack: nothing leads back to it.
 const actionLayer: Obj = { "@when": NOT(state("entityIsSleeping")), "@fade": 2, defaultOnEntry: "idle",
-                           select: [...useBranches, attackBranch],
-                           nodes: { idle: poseNode([]), tool, ...useNodes() },
-                           machines: { sword: swordMachine, fists: fistsMachine },
+                           select: [...useBranches, crossbowAimBranch, attackBranch],
+                           nodes: { idle: poseNode([]), tool, stab, ...useNodes() },
+                           machines: { sword: swordMachine, fists: fistsMachine, axe: axeMachine },
                            // a left-handed player plays the hand-dependent items as their mirror image
                            mirror: { "@when": state("entityIsLeftHanded"),
                                      pairs: [["leftArm", "rightArm"], ["leftForeArm", "rightForeArm"], ["leftLeg", "rightLeg"], ["leftForeLeg", "rightForeLeg"],

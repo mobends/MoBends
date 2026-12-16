@@ -1667,21 +1667,59 @@
           ]
         },
         {
+          "when": {"mobends:use_action": ["trident"]},
+          "then": [
+            {"when": {"core:active_hand_side": ["right"]}, "then": "trident_right"},
+            {"when": {"core:active_hand_side": ["left"]}, "then": "trident_left"}
+          ]
+        },
+        {
+          "when": {"mobends:use_action": ["spyglass"]},
+          "then": [
+            {"when": {"core:active_hand_side": ["right"]}, "then": "spyglass_right"},
+            {"when": {"core:active_hand_side": ["left"]}, "then": "spyglass_left"}
+          ]
+        },
+        {
+          "when": {"mobends:use_action": ["horn"]},
+          "then": [
+            {"when": {"core:active_hand_side": ["right"]}, "then": "horn_right"},
+            {"when": {"core:active_hand_side": ["left"]}, "then": "horn_left"}
+          ]
+        },
+        {
+          "when": {"mobends:use_action": ["brush"]},
+          "then": [
+            {"when": {"core:active_hand_side": ["right"]}, "then": "brush_right"},
+            {"when": {"core:active_hand_side": ["left"]}, "then": "brush_left"}
+          ]
+        },
+        {
+          "when": {"mobends:use_action": ["crossbow"]},
+          "then": [
+            {"when": {"core:active_hand_side": ["right"]}, "then": "crossbow_right"},
+            {"when": {"core:active_hand_side": ["left"]}, "then": "crossbow_left"}
+          ]
+        },
+        {
           "when": {
-            "not": [
-              {
-                "or": [
-                  {"mobends:use_action": ["food"]},
-                  {"mobends:use_action": ["bow"]},
-                  {"mobends:use_action": ["shield"]}
-                ]
-              }
+            "and": [
+              {"not": ["entityIsSwinging"]},
+              {"or": [{"core:charged_crossbow_side": ["right"]}, {"core:charged_crossbow_side": ["left"]}]}
             ]
           },
           "then": [
+            {"when": {"core:charged_crossbow_side": ["right"]}, "then": "crossbow_aim_right"},
+            {"when": {"core:charged_crossbow_side": ["left"]}, "then": "crossbow_aim_left"}
+          ]
+        },
+        {
+          "then": [
             {"when": {"mobends:attack_action": ["sword"]}, "then": "sword"},
             {"when": {"mobends:attack_action": ["fists"]}, "then": "fists"},
-            {"when": {"mobends:attack_action": ["tool"]}, "then": "tool"}
+            {"when": {"mobends:attack_action": ["tool"]}, "then": "tool"},
+            {"when": {"mobends:attack_action": ["axe"]}, "then": "axe"},
+            {"when": {"mobends:attack_action": ["stab"]}, "then": "stab"}
           ]
         }
       ],
@@ -1742,6 +1780,90 @@
                 },
                 "@space": "post",
                 "@swapSides": true
+              }
+            ]
+          }
+        },
+        "stab": {
+          "@define": {
+            "prepare": {"live": {"smoothstep": ["entityTicksAfterAttack", 0, 0.9]}},
+            "attack": {"live": {"pow": [{"linstep": ["entityTicksAfterAttack", 0.9, 3.6]}, 2]}},
+            "retract": {"live": {"easeInOut": [{"linstep": ["entityTicksAfterAttack", 7.2, 18]}, 4]}},
+            "bodyYaw": {
+              "live": {
+                "add": [{"mul": ["node.prepare", 20]}, {"mul": ["node.attack", -35]}, {"mul": ["node.retract", 15]}]
+              }
+            },
+            "bend": {"live": {"mul": [{"sub": ["node.prepare", "node.attack"]}, 30]}}
+          },
+          "core:pose": {
+            "pose": [
+              {
+                "@when": {"lt": ["entityTicksAfterAttack", 18]},
+                "core:clip": {"animationKey": "mobends:bends/animations/player/center_zero.json"},
+                "@smoothing": {"center": 3.33},
+                "@vectorModes": {"center": "slide"}
+              },
+              {
+                "@when": {"lt": ["entityTicksAfterAttack", 18]},
+                "core:rotate": {"bone": "body", "axis": "y", "angle": "node.bodyYaw"},
+                "@space": "override",
+                "@smoothing": {"body": 1.25},
+                "@mirror": true
+              },
+              {
+                "@when": {"and": ["entityIsSneaking", {"lt": ["entityTicksAfterAttack", 18]}]},
+                "core:rotate": {"bone": "body", "axis": "x", "angle": 20},
+                "@space": "pre"
+              },
+              {
+                "@when": {"lt": ["entityTicksAfterAttack", 18]},
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {
+                    "add": [
+                      {"clamp": [{"add": ["entityHeadPitch", -44.16]}, -120, 30]},
+                      {"mul": ["node.prepare", 90]},
+                      {"mul": ["node.attack", -120]},
+                      {"mul": ["node.retract", 30]},
+                      "node.bend"
+                    ]
+                  }
+                },
+                "@space": "override",
+                "@snap": true,
+                "@mirror": true
+              },
+              {
+                "@when": {"lt": ["entityTicksAfterAttack", 18]},
+                "core:rotate": {"bone": "rightArm", "axis": "y", "angle": "entityHeadYaw"},
+                "@space": "pre",
+                "@swapSides": true
+              },
+              {
+                "@when": {"lt": ["entityTicksAfterAttack", 18]},
+                "core:rotate": {"bone": "rightArm", "axis": "y", "angle": {"add": [{"mul": ["node.bodyYaw", -1]}, -5.73]}},
+                "@space": "pre",
+                "@mirror": true
+              },
+              {
+                "@when": {"lt": ["entityTicksAfterAttack", 18]},
+                "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"mul": ["node.bend", -1]}},
+                "@space": "override",
+                "@snap": true,
+                "@mirror": true
+              },
+              {
+                "@when": {"lt": ["entityTicksAfterAttack", 18]},
+                "core:rotate": {
+                  "bone": "rightHeldItem",
+                  "axis": "x",
+                  "angle": {"mul": [{"sub": ["node.attack", "node.retract"]}, 70]}
+                },
+                "@space": "override",
+                "@snap": true,
+                "@mirror": true
               }
             ]
           }
@@ -1866,6 +1988,209 @@
             ]
           }
         },
+        "trident_right": {
+          "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 4]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {"mul": [{"add": [{"mul": ["entityHeadPitch", 0.25]}, -160]}, "node.bringUp"]}
+                },
+                "@space": "override",
+                "@smoothing": {"rightArm": 2}
+              },
+              {
+                "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -20]}},
+                "@space": "override",
+                "@smoothing": {"rightForeArm": 2}
+              }
+            ]
+          }
+        },
+        "spyglass_right": {
+          "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 2.857142857142857]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {
+                    "mul": [
+                      {
+                        "max": [
+                          {"add": [{"sub": ["entityHeadPitch", {"if": ["entityIsSneaking", 15, 0]}]}, -110]},
+                          -137.5
+                        ]
+                      },
+                      "node.bringUp"
+                    ]
+                  }
+                },
+                "@space": "override",
+                "@smoothing": {"rightArm": 1}
+              },
+              {
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "y",
+                  "angle": {"mul": [{"add": ["entityHeadYaw", -15]}, "node.bringUp"]}
+                },
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": 0},
+                "@space": "override",
+                "@smoothing": {"rightForeArm": 1}
+              }
+            ]
+          }
+        },
+        "horn_right": {
+          "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 3.3333333333333335]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {"mul": [{"add": [{"clamp": ["entityHeadPitch", -68.75, 68.75]}, -70]}, "node.bringUp"]}
+                },
+                "@space": "override",
+                "@smoothing": {"rightArm": 2}
+              },
+              {
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "y",
+                  "angle": {"mul": [{"add": ["entityHeadYaw", -30]}, "node.bringUp"]}
+                },
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -15]}},
+                "@space": "override",
+                "@smoothing": {"rightForeArm": 2}
+              }
+            ]
+          }
+        },
+        "brush_right": {
+          "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 3]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {
+                    "mul": [{"add": [{"mul": [{"clamp": ["entityHeadPitch", -20, 90]}, 0.4]}, -60]}, "node.bringUp"]
+                  }
+                },
+                "@space": "override",
+                "@smoothing": {"rightArm": 2}
+              },
+              {
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "y",
+                  "angle": {
+                    "mul": [
+                      {
+                        "add": [
+                          {"add": ["entityHeadYaw", -10]},
+                          {"mul": [{"sin": [{"mul": ["entityItemUseTicks", 0.6283185307179586]}]}, 15]}
+                        ]
+                      },
+                      "node.bringUp"
+                    ]
+                  }
+                },
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -25]}},
+                "@space": "override",
+                "@smoothing": {"rightForeArm": 2}
+              }
+            ]
+          }
+        },
+        "crossbow_right": {
+          "@define": {"charge": {"live": {"linstep": ["entityItemUseTicks", 0, {"core:crossbow_charge_time": []}]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {"bone": "rightArm", "axis": "x", "angle": -55.622533621705095},
+                "@space": "override",
+                "@smoothing": {"rightArm": 2}
+              },
+              {
+                "core:rotate": {"bone": "rightArm", "axis": "y", "angle": -45.836623610465864},
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "leftArm", "axis": "x", "angle": {"lerp": [-55.622533621705095, -90, "node.charge"]}},
+                "@space": "override",
+                "@smoothing": {"leftArm": 2}
+              },
+              {
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "y",
+                  "angle": {"lerp": [22.918311805232932, 48.70141258611997, "node.charge"]}
+                },
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": 0},
+                "@space": "override",
+                "@smoothing": {"rightForeArm": 2}
+              },
+              {
+                "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": 0},
+                "@space": "override",
+                "@smoothing": {"leftForeArm": 2}
+              }
+            ]
+          }
+        },
+        "crossbow_aim_right": {
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {"bone": "rightArm", "axis": "x", "angle": {"add": ["entityHeadPitch", -84.27042204869176]}},
+                "@space": "override",
+                "@smoothing": {"rightArm": 2.5}
+              },
+              {
+                "core:rotate": {"bone": "rightArm", "axis": "y", "angle": {"add": ["entityHeadYaw", -17.188733853924695]}},
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "leftArm", "axis": "x", "angle": {"add": ["entityHeadPitch", -85.94366926962348]}},
+                "@space": "override",
+                "@smoothing": {"leftArm": 2.5}
+              },
+              {
+                "core:rotate": {"bone": "leftArm", "axis": "y", "angle": {"add": ["entityHeadYaw", 34.37746770784939]}},
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": -5},
+                "@space": "override",
+                "@smoothing": {"rightForeArm": 2.5}
+              },
+              {
+                "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": -20},
+                "@space": "override",
+                "@smoothing": {"leftForeArm": 2.5}
+              }
+            ]
+          }
+        },
         "eat_left": {
           "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 6.666666666666667]}}},
           "core:pose": {
@@ -1982,6 +2307,210 @@
               }
             ]
           }
+        },
+        "trident_left": {
+          "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 4]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "x",
+                  "angle": {"mul": [{"add": [{"mul": ["entityHeadPitch", 0.25]}, -160]}, "node.bringUp"]}
+                },
+                "@space": "override",
+                "@smoothing": {"leftArm": 2}
+              },
+              {
+                "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -20]}},
+                "@space": "override",
+                "@smoothing": {"leftForeArm": 2}
+              }
+            ]
+          }
+        },
+        "spyglass_left": {
+          "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 2.857142857142857]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "x",
+                  "angle": {
+                    "mul": [
+                      {
+                        "max": [
+                          {"add": [{"sub": ["entityHeadPitch", {"if": ["entityIsSneaking", 15, 0]}]}, -110]},
+                          -137.5
+                        ]
+                      },
+                      "node.bringUp"
+                    ]
+                  }
+                },
+                "@space": "override",
+                "@smoothing": {"leftArm": 1}
+              },
+              {
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "y",
+                  "angle": {"mul": [{"add": ["entityHeadYaw", 15]}, "node.bringUp"]}
+                },
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": 0},
+                "@space": "override",
+                "@smoothing": {"leftForeArm": 1}
+              }
+            ]
+          }
+        },
+        "horn_left": {
+          "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 3.3333333333333335]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "x",
+                  "angle": {"mul": [{"add": [{"clamp": ["entityHeadPitch", -68.75, 68.75]}, -70]}, "node.bringUp"]}
+                },
+                "@space": "override",
+                "@smoothing": {"leftArm": 2}
+              },
+              {
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "y",
+                  "angle": {"mul": [{"add": ["entityHeadYaw", 30]}, "node.bringUp"]}
+                },
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -15]}},
+                "@space": "override",
+                "@smoothing": {"leftForeArm": 2}
+              }
+            ]
+          }
+        },
+        "brush_left": {
+          "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 3]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "x",
+                  "angle": {
+                    "mul": [{"add": [{"mul": [{"clamp": ["entityHeadPitch", -20, 90]}, 0.4]}, -60]}, "node.bringUp"]
+                  }
+                },
+                "@space": "override",
+                "@smoothing": {"leftArm": 2}
+              },
+              {
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "y",
+                  "angle": {
+                    "mul": [
+                      {
+                        "add": [
+                          {"add": ["entityHeadYaw", 10]},
+                          {"mul": [{"sin": [{"mul": ["entityItemUseTicks", 0.6283185307179586]}]}, 15]}
+                        ]
+                      },
+                      "node.bringUp"
+                    ]
+                  }
+                },
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -25]}},
+                "@space": "override",
+                "@smoothing": {"leftForeArm": 2}
+              }
+            ]
+          }
+        },
+        "crossbow_left": {
+          "@define": {"charge": {"live": {"linstep": ["entityItemUseTicks", 0, {"core:crossbow_charge_time": []}]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {"bone": "leftArm", "axis": "x", "angle": -55.622533621705095},
+                "@space": "override",
+                "@smoothing": {"leftArm": 2}
+              },
+              {"core:rotate": {"bone": "leftArm", "axis": "y", "angle": 45.836623610465864}, "@space": "pre"},
+              {
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {"lerp": [-55.622533621705095, -90, "node.charge"]}
+                },
+                "@space": "override",
+                "@smoothing": {"rightArm": 2}
+              },
+              {
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "y",
+                  "angle": {"lerp": [-22.918311805232932, -48.70141258611997, "node.charge"]}
+                },
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": 0},
+                "@space": "override",
+                "@smoothing": {"leftForeArm": 2}
+              },
+              {
+                "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": 0},
+                "@space": "override",
+                "@smoothing": {"rightForeArm": 2}
+              }
+            ]
+          }
+        },
+        "crossbow_aim_left": {
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {"bone": "leftArm", "axis": "x", "angle": {"add": ["entityHeadPitch", -84.27042204869176]}},
+                "@space": "override",
+                "@smoothing": {"leftArm": 2.5}
+              },
+              {
+                "core:rotate": {"bone": "leftArm", "axis": "y", "angle": {"add": ["entityHeadYaw", 17.188733853924695]}},
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "rightArm", "axis": "x", "angle": {"add": ["entityHeadPitch", -85.94366926962348]}},
+                "@space": "override",
+                "@smoothing": {"rightArm": 2.5}
+              },
+              {
+                "core:rotate": {"bone": "rightArm", "axis": "y", "angle": {"add": ["entityHeadYaw", -34.37746770784939]}},
+                "@space": "pre"
+              },
+              {
+                "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": -5},
+                "@space": "override",
+                "@smoothing": {"leftForeArm": 2.5}
+              },
+              {
+                "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": -20},
+                "@space": "override",
+                "@smoothing": {"rightForeArm": 2.5}
+              }
+            ]
+          }
         }
       },
       "machines": {
@@ -1992,13 +2521,9 @@
             {
               "when": {
                 "and": [
-                  {
-                    "and": [
-                      {"ge": ["entityTicksAfterAttack", 10]},
-                      {"lt": ["entityTicksAfterAttack", 60]},
-                      "entityIsOnGround"
-                    ]
-                  },
+                  {"ge": ["entityTicksAfterAttack", 10]},
+                  {"lt": ["entityTicksAfterAttack", 60]},
+                  {"or": ["entityIsOnGround", {"le": ["entityTicksInAir", 14]}]},
                   "entityIsSprinting"
                 ]
               },
@@ -2763,6 +3288,554 @@
                     "core:clip": {"animationKey": "mobends:bends/animations/player/fist_guard_pre.json", "bones": ["head"]},
                     "@space": "pre",
                     "@mirror": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "axe": {
+          "@define": {
+            "attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}},
+            "combo": {"state": 0},
+            "windUp": {"live": {"smoothstep": ["entityTicksAfterAttack", 0, 2.5]}},
+            "strike": {"live": {"smoothstep": ["entityTicksAfterAttack", 2.5, 5]}},
+            "strength": {"live": {"sub": [1, {"smoothstep": ["entityTicksAfterAttack", 8, 14]}]}},
+            "lunge": {"live": {"mul": ["machine.strike", "machine.strength"]}}
+          },
+          "defaultOnEntry": "axe_idle",
+          "@functions": {
+            "swing": {
+              "params": {"windUp": "constant", "strike": "constant"},
+              "body": {
+                "mul": [
+                  {
+                    "add": [
+                      {"mul": ["arg.windUp", "machine.windUp"]},
+                      {"mul": [{"sub": ["arg.strike", "arg.windUp"]}, "machine.strike"]}
+                    ]
+                  },
+                  "machine.strength"
+                ]
+              }
+            }
+          },
+          "select": [
+            {
+              "when": {
+                "and": [
+                  {"ge": ["entityTicksAfterAttack", 14]},
+                  {"lt": ["entityTicksAfterAttack", 60]},
+                  {"or": ["entityIsOnGround", {"le": ["entityTicksInAir", 14]}]},
+                  "entityIsSprinting",
+                  {"not": ["entityIsInWater"]}
+                ]
+              },
+              "then": "axe_stance_sprint"
+            },
+            {"when": {"ge": ["entityTicksAfterAttack", 14]}, "then": "axe_idle"}
+          ],
+          "@connections": [
+            {
+              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 0]}]},
+              "then": "axe_chop",
+              "do": [{"set": ["machine.combo", 1]}]
+            },
+            {
+              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 1]}]},
+              "then": "axe_diagonal",
+              "do": [{"set": ["machine.combo", 2]}]
+            },
+            {
+              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 2]}]},
+              "then": "axe_sweep",
+              "do": [{"set": ["machine.combo", 0]}]
+            }
+          ],
+          "nodes": {
+            "axe_idle": {
+              "core:pose": {"pose": []},
+              "@on": {"update": [{"@when": {"gt": ["entityTicksAfterAttack", 20]}, "set": ["machine.combo", 0]}]}
+            },
+            "axe_stance_sprint": {
+              "core:pose": {
+                "pose": [
+                  {
+                    "core:clip": {"animationKey": "mobends:bends/animations/player/center_zero.json"},
+                    "@smoothing": {"center": 3.33},
+                    "@vectorModes": {"center": "slide"}
+                  },
+                  {
+                    "core:rotate": {"bone": "body", "axis": "y", "angle": 20},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightArm", "axis": "x", "angle": 30},
+                    "@space": "override",
+                    "@smoothing": {"rightArm": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightArm", "axis": "z", "angle": 20},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": 0},
+                    "@space": "override",
+                    "@smoothing": {"rightForeArm": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "leftArm", "axis": "z", "angle": -30},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightHeldItem", "axis": "y", "angle": 0},
+                    "@space": "override",
+                    "@smoothing": {"rightHeldItem": 3.33},
+                    "@mirror": true
+                  }
+                ]
+              },
+              "@on": {"update": [{"@when": {"gt": ["entityTicksAfterAttack", 20]}, "set": ["machine.combo", 0]}]}
+            },
+            "axe_chop": {
+              "core:pose": {
+                "pose": [
+                  {
+                    "@when": {"lt": ["entityTicksAfterAttack", 2.5]},
+                    "mobends:sword_trail": {"add": false, "resetEachFrame": true}
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"ge": ["entityTicksAfterAttack", 2.5]},
+                        {"lt": ["entityTicksAfterAttack", 5]},
+                        {"mobends:attack_action": ["axe"]}
+                      ]
+                    },
+                    "mobends:sword_trail": {}
+                  },
+                  {
+                    "core:clip": {"animationKey": "mobends:bends/animations/player/center_zero.json"},
+                    "@smoothing": {"center": 3.33},
+                    "@vectorModes": {"center": "slide"}
+                  },
+                  {
+                    "core:rotate": {"bone": "body", "axis": "x", "angle": {"machine.swing": [-10, 25]}},
+                    "@space": "override",
+                    "@smoothing": {"body": 1.11},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "body", "axis": "y", "angle": {"machine.swing": [25, -20]}},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightArm", "axis": "x", "angle": {"machine.swing": [-170, -15]}},
+                    "@space": "override",
+                    "@smoothing": {"rightArm": 1.11},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightArm", "axis": "z", "angle": {"machine.swing": [25, -10]}},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightArm", "axis": "y", "angle": {"machine.swing": [0, 0]}},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"machine.swing": [-50, -10]}},
+                    "@space": "override",
+                    "@smoothing": {"rightForeArm": 1.11},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "leftArm", "axis": "x", "angle": {"machine.swing": [-35, 20]}},
+                    "@space": "override",
+                    "@smoothing": {"leftArm": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "leftArm", "axis": "z", "angle": {"mul": ["machine.strength", -10]}},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["machine.strength", -30]}},
+                    "@space": "override",
+                    "@smoothing": {"leftForeArm": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightHeldItem", "axis": "y", "angle": {"machine.swing": [30, 0]}},
+                    "@space": "override",
+                    "@smoothing": {"rightHeldItem": 1.11},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:rotate": {"bone": "leftLeg", "axis": "x", "angle": {"mul": ["machine.lunge", -35]}},
+                    "@space": "override",
+                    "@smoothing": {"leftLeg": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:rotate": {"bone": "leftForeLeg", "axis": "x", "angle": {"mul": ["machine.lunge", 35]}},
+                    "@space": "override",
+                    "@smoothing": {"leftForeLeg": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:rotate": {"bone": "rightLeg", "axis": "x", "angle": {"mul": ["machine.lunge", 20]}},
+                    "@space": "override",
+                    "@smoothing": {"rightLeg": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:rotate": {"bone": "rightForeLeg", "axis": "x", "angle": {"mul": ["machine.lunge", 15]}},
+                    "@space": "override",
+                    "@smoothing": {"rightForeLeg": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:translate": {"bone": "root", "y": {"mul": ["machine.lunge", -2]}},
+                    "@space": "override",
+                    "@smoothing": {"root": [null, 0.835, null]},
+                    "@vectorModes": {"root": "slide"}
+                  }
+                ]
+              }
+            },
+            "axe_diagonal": {
+              "core:pose": {
+                "pose": [
+                  {
+                    "@when": {"lt": ["entityTicksAfterAttack", 2.5]},
+                    "mobends:sword_trail": {"add": false, "resetEachFrame": true}
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"ge": ["entityTicksAfterAttack", 2.5]},
+                        {"lt": ["entityTicksAfterAttack", 5]},
+                        {"mobends:attack_action": ["axe"]}
+                      ]
+                    },
+                    "mobends:sword_trail": {}
+                  },
+                  {
+                    "core:clip": {"animationKey": "mobends:bends/animations/player/center_zero.json"},
+                    "@smoothing": {"center": 3.33},
+                    "@vectorModes": {"center": "slide"}
+                  },
+                  {
+                    "core:rotate": {"bone": "body", "axis": "x", "angle": {"machine.swing": [-5, 20]}},
+                    "@space": "override",
+                    "@smoothing": {"body": 1.11},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "body", "axis": "y", "angle": {"machine.swing": [30, -40]}},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightArm", "axis": "x", "angle": {"machine.swing": [-150, -30]}},
+                    "@space": "override",
+                    "@smoothing": {"rightArm": 1.11},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightArm", "axis": "z", "angle": {"machine.swing": [40, -35]}},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightArm", "axis": "y", "angle": {"machine.swing": [20, -30]}},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"machine.swing": [-45, -10]}},
+                    "@space": "override",
+                    "@smoothing": {"rightForeArm": 1.11},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "leftArm", "axis": "x", "angle": {"machine.swing": [-35, 20]}},
+                    "@space": "override",
+                    "@smoothing": {"leftArm": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "leftArm", "axis": "z", "angle": {"mul": ["machine.strength", -10]}},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["machine.strength", -30]}},
+                    "@space": "override",
+                    "@smoothing": {"leftForeArm": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightHeldItem", "axis": "y", "angle": {"machine.swing": [45, 20]}},
+                    "@space": "override",
+                    "@smoothing": {"rightHeldItem": 1.11},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:rotate": {"bone": "leftLeg", "axis": "x", "angle": {"mul": ["machine.lunge", -35]}},
+                    "@space": "override",
+                    "@smoothing": {"leftLeg": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:rotate": {"bone": "leftForeLeg", "axis": "x", "angle": {"mul": ["machine.lunge", 35]}},
+                    "@space": "override",
+                    "@smoothing": {"leftForeLeg": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:rotate": {"bone": "rightLeg", "axis": "x", "angle": {"mul": ["machine.lunge", 20]}},
+                    "@space": "override",
+                    "@smoothing": {"rightLeg": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:rotate": {"bone": "rightForeLeg", "axis": "x", "angle": {"mul": ["machine.lunge", 15]}},
+                    "@space": "override",
+                    "@smoothing": {"rightForeLeg": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:translate": {"bone": "root", "y": {"mul": ["machine.lunge", -2]}},
+                    "@space": "override",
+                    "@smoothing": {"root": [null, 0.835, null]},
+                    "@vectorModes": {"root": "slide"}
+                  }
+                ]
+              }
+            },
+            "axe_sweep": {
+              "core:pose": {
+                "pose": [
+                  {
+                    "@when": {"lt": ["entityTicksAfterAttack", 2.5]},
+                    "mobends:sword_trail": {"add": false, "resetEachFrame": true}
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"ge": ["entityTicksAfterAttack", 2.5]},
+                        {"lt": ["entityTicksAfterAttack", 5]},
+                        {"mobends:attack_action": ["axe"]}
+                      ]
+                    },
+                    "mobends:sword_trail": {}
+                  },
+                  {
+                    "core:clip": {"animationKey": "mobends:bends/animations/player/center_zero.json"},
+                    "@smoothing": {"center": 3.33},
+                    "@vectorModes": {"center": "slide"}
+                  },
+                  {
+                    "core:rotate": {"bone": "body", "axis": "x", "angle": {"machine.swing": [5, 15]}},
+                    "@space": "override",
+                    "@smoothing": {"body": 1.11},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "body", "axis": "y", "angle": {"machine.swing": [-40, 35]}},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightArm", "axis": "x", "angle": {"machine.swing": [0, 0]}},
+                    "@space": "override",
+                    "@smoothing": {"rightArm": 1.11},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightArm", "axis": "z", "angle": {"machine.swing": [70, 80]}},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightArm", "axis": "y", "angle": {"machine.swing": [-100, 40]}},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"machine.swing": [-50, -10]}},
+                    "@space": "override",
+                    "@smoothing": {"rightForeArm": 1.11},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "leftArm", "axis": "x", "angle": {"machine.swing": [-35, 20]}},
+                    "@space": "override",
+                    "@smoothing": {"leftArm": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "leftArm", "axis": "z", "angle": {"mul": ["machine.strength", -10]}},
+                    "@space": "pre",
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["machine.strength", -30]}},
+                    "@space": "override",
+                    "@smoothing": {"leftForeArm": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "core:rotate": {"bone": "rightHeldItem", "axis": "y", "angle": {"machine.swing": [0, 0]}},
+                    "@space": "override",
+                    "@smoothing": {"rightHeldItem": 1.11},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:rotate": {"bone": "leftLeg", "axis": "x", "angle": {"mul": ["machine.lunge", -35]}},
+                    "@space": "override",
+                    "@smoothing": {"leftLeg": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:rotate": {"bone": "leftForeLeg", "axis": "x", "angle": {"mul": ["machine.lunge", 35]}},
+                    "@space": "override",
+                    "@smoothing": {"leftForeLeg": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:rotate": {"bone": "rightLeg", "axis": "x", "angle": {"mul": ["machine.lunge", 20]}},
+                    "@space": "override",
+                    "@smoothing": {"rightLeg": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:rotate": {"bone": "rightForeLeg", "axis": "x", "angle": {"mul": ["machine.lunge", 15]}},
+                    "@space": "override",
+                    "@smoothing": {"rightForeLeg": 3.33},
+                    "@mirror": true
+                  },
+                  {
+                    "@when": {
+                      "and": [
+                        {"and": ["entityIsStandingStill", {"not": ["entityIsRiding"]}]},
+                        {"not": ["entityIsSneaking"]},
+                        {"not": ["entityIsInWater"]}
+                      ]
+                    },
+                    "core:translate": {"bone": "root", "y": {"mul": ["machine.lunge", -2]}},
+                    "@space": "override",
+                    "@smoothing": {"root": [null, 0.835, null]},
+                    "@vectorModes": {"root": "slide"}
                   }
                 ]
               }

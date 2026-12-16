@@ -7,11 +7,15 @@ import net.minecraft.core.component.DataComponents;
 //?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
+//? if <26.1 {
+import net.minecraft.world.item.AxeItem;
+//?}
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 //? if <26.1 {
 import net.minecraft.world.item.SwordItem;
 //?}
+import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.UseAnim;
 
 /**
@@ -67,9 +71,25 @@ public final class ItemActions {
         if (armPoseMain == HumanoidModel.ArmPose.BLOCK || armPoseOff == HumanoidModel.ArmPose.BLOCK) {
             return UseActionType.SHIELD;
         }
-        // 1.12 took anything else in use as food, as only food and drinks were left. The items added
-        // since (spyglass, goat horn, brush, crossbow, trident) aren't eaten: none of the three fits
-        // them, so they keep the pose the entity is otherwise in.
+        //? if >=26.1 {
+        /*if (animation == UseAnim.TRIDENT) {
+        *///?} else {
+        if (animation == UseAnim.SPEAR) {
+        //?}
+            return UseActionType.TRIDENT;
+        }
+        if (animation == UseAnim.SPYGLASS) {
+            return UseActionType.SPYGLASS;
+        }
+        if (animation == UseAnim.TOOT_HORN) {
+            return UseActionType.HORN;
+        }
+        if (animation == UseAnim.BRUSH) {
+            return UseActionType.BRUSH;
+        }
+        if (animation == UseAnim.CROSSBOW) {
+            return UseActionType.CROSSBOW;
+        }
         return null;
     }
 
@@ -87,6 +107,20 @@ public final class ItemActions {
         if (stack.getItem() instanceof SwordItem) {
         //?}
             return AttackActionType.SWORD;
+        }
+        //? if >=26.1 {
+        /*if (stack.is(net.minecraft.tags.ItemTags.AXES)) {
+        *///?} else {
+        if (stack.getItem() instanceof AxeItem) {
+        //?}
+            return AttackActionType.AXE;
+        }
+        //? if >=26.1 {
+        /*if (stack.getItem() instanceof TridentItem || stack.is(net.minecraft.tags.ItemTags.SPEARS)) {
+        *///?} else {
+        if (stack.getItem() instanceof TridentItem) {
+        //?}
+            return AttackActionType.STAB;
         }
         if (stack.isEmpty()) {
             return AttackActionType.FISTS;
