@@ -70,7 +70,17 @@
           "then": [
             {"when": {"mobends:attack_action": ["sword"]}, "then": "sword"},
             {"when": {"mobends:attack_action": ["fists"]}, "then": "fists"},
-            {"when": {"mobends:attack_action": ["tool"]}, "then": "tool"}
+            {
+              "when": {"mobends:attack_action": ["tool"]},
+              "then": [
+                {
+                  "when": {"and": [{"mobends:rowing": ["any"]}, {"not": ["entityIsSwinging"]}]},
+                  "then": "idle",
+                  "transitionDuration": 5
+                },
+                {"then": "tool"}
+              ]
+            }
           ]
         }
       ],
@@ -378,6 +388,11 @@
           "@define": {"attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}}, "combo": {"state": 0}},
           "defaultOnEntry": "sword_idle",
           "select": [
+            {
+              "when": {"and": [{"mobends:rowing": ["any"]}, {"ge": ["entityTicksAfterAttack", 10]}]},
+              "then": "sword_idle",
+              "transitionDuration": 5
+            },
             {
               "when": {
                 "and": [
@@ -890,6 +905,11 @@
           "@define": {"attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}}, "fist": {"state": 0}},
           "defaultOnEntry": "punch_left",
           "select": [
+            {
+              "when": {"and": [{"mobends:rowing": ["any"]}, {"ge": ["entityTicksAfterAttack", 10]}]},
+              "then": "fists_idle",
+              "transitionDuration": 5
+            },
             {
               "when": {"and": [{"ge": ["entityTicksAfterAttack", 10]}, {"lt": ["entityTicksAfterAttack", 60]}]},
               "then": "fist_guard"
