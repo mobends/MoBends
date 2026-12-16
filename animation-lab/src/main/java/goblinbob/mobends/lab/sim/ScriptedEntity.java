@@ -26,7 +26,6 @@ public class ScriptedEntity
     private static final double GRAVITY = 0.08D;
     private static final double DRAG = 0.98D;
     private static final double JUMP_IMPULSE = 0.42D;
-    private static final int SWING_DURATION = 6;
 
     public final LivingEntity entity;
     public final ClientLevel level;
@@ -135,8 +134,8 @@ public class ScriptedEntity
             swingTicks++;
             e.swinging = true;
             e.swingTime = swingTicks;
-            e.attackAnim = (float) swingTicks / (float) SWING_DURATION;
-            if (swingTicks >= SWING_DURATION)
+            e.attackAnim = (float) swingTicks / (float) in.swingDuration;
+            if (swingTicks >= in.swingDuration)
             {
                 swingTicks = -1;
                 e.swinging = false;
