@@ -861,6 +861,7 @@ public class LayerState
                     m.hasRotation = true;
                     // As it is beneath the layer, smoothing included (see composite).
                     if (Float.isNaN(m.smoothing)) m.smoothing = beneath.smoothing;
+                    if (beneath.snap) m.snap = true;
                 }
             }
             if (p.hasPre && !m.hasPre && !m.hasRotation)
@@ -1121,7 +1122,7 @@ public class LayerState
             if (src.hasRotation || !Float.isNaN(src.smoothing)) dst.smoothing = src.smoothing;
             takeSmoothing(src.hasVector && !src.vectorAdditive, src.vectorKept, src.vector, src.vectorSmoothing, dst.vectorSmoothing);
             takeSmoothing(src.hasOffset && !src.offsetAdditive, src.offsetKept, src.offset, src.offsetSmoothing, dst.offsetSmoothing);
-            if (src.snap) dst.snap = true;
+            if (src.snap || src.hasRotation) dst.snap = src.snap;
             if (src.restartX) dst.restartX = true;
             if (src.restartY) dst.restartY = true;
             if (src.restartZ) dst.restartZ = true;

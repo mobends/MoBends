@@ -39,6 +39,9 @@ public class EntityInputs
     public boolean riding = false;
     /** Whether the mount is a living entity (horse) or not (boat / minecart). */
     public boolean ridingLiving = true;
+    public boolean rowing = false;
+    public boolean paddling = false;
+    public boolean raft = false;
     public int elytraTicks = 0;
 
     /** True on the tick an arm swing (attack) starts. */
@@ -86,6 +89,9 @@ public class EntityInputs
         this.sleeping = fresh.sleeping;
         this.riding = fresh.riding;
         this.ridingLiving = fresh.ridingLiving;
+        this.rowing = fresh.rowing;
+        this.paddling = fresh.paddling;
+        this.raft = fresh.raft;
         this.elytraTicks = fresh.elytraTicks;
         this.attack = fresh.attack;
         this.useItemRemaining = fresh.useItemRemaining;

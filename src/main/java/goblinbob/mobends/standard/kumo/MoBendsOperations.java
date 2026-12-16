@@ -3,6 +3,7 @@ package goblinbob.mobends.standard.kumo;
 import goblinbob.mobends.core.client.event.DataUpdateHandler;
 import goblinbob.mobends.core.kumo.MinecraftKumoOperations;
 import goblinbob.mobends.core.kumo.api.BooleanEvaluator;
+import goblinbob.mobends.core.kumo.api.DoubleEvaluator;
 import goblinbob.mobends.core.kumo.api.KumoOperation;
 import goblinbob.mobends.core.kumo.api.KumoRegistry;
 import goblinbob.mobends.core.kumo.api.NumberEvaluator;
@@ -113,6 +114,26 @@ public final class MoBendsOperations {
         KumoRegistry.registerEntityBooleanReader("mobends:is_beside_climbable", Spider.class, Spider::isClimbing);
         // The horizontal angle of the wall the spider climbs, 0 when it climbs none.
         KumoRegistry.registerEntityFloatReader("mobends:spider_wall_rotation", Spider.class, MoBendsOperations::wallRotation);
+
+        KumoRegistry.registerOperation(KumoOperation.named("mobends:rowing")
+                .choice("vessel", "any", "boat", "raft")
+                .returns(Expression.Type.BOOLEAN).withFallback()
+                .bind(args -> {
+                    if (!MinecraftKumoOperations.applies(LivingEntity.class, args)) return null;
+                    Boolean raft = "any".equals(args.string(0)) ? null : "raft".equals(args.string(0));
+                    return (BooleanEvaluator) (context, values) -> Rowing.isRowing((LivingEntity) context.entity(), raft);
+                }));
+        KumoRegistry.registerEntityFloatReader("mobends:oar_reach", LivingEntity.class, Rowing::reach);
+        KumoRegistry.registerOperation(KumoOperation.named("mobends:oar_grip")
+                .choice("side", "left", "right")
+                .choice("axis", "x", "y", "z")
+                .returns(Expression.Type.DOUBLE).withFallback()
+                .bind(args -> {
+                    if (!MinecraftKumoOperations.applies(LivingEntity.class, args)) return null;
+                    int side = "left".equals(args.string(0)) ? 0 : 1;
+                    int axis = "xyz".indexOf(args.string(1));
+                    return (DoubleEvaluator) (context, values) -> Rowing.grip((LivingEntity) context.entity(), side, axis);
+                }));
     }
 
     /** The walls 1.12 looked for, in its order: the first one found is the one climbed. */
