@@ -36,7 +36,7 @@ public final class MoBendsOperations {
         // {"mobends:use_action": ["bow"]}: the item in use is used as a bow, as Mo' Bends classifies
         // it (ItemActions).
         KumoRegistry.registerOperation(KumoOperation.named("mobends:use_action")
-                .choice("action", "food", "bow", "shield", "trident", "spyglass", "horn", "brush", "crossbow")
+                .choice("action", "food", "bow", "shield", "trident", "spyglass", "horn", "brush", "crossbow", "spear")
                 .returns(Expression.Type.BOOLEAN).withFallback()
                 .bind(args -> {
                     if (!MinecraftKumoOperations.applies(LivingEntity.class, args)) return null;

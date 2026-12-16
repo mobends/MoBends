@@ -91,6 +91,13 @@
           ]
         },
         {
+          "when": {"mobends:use_action": ["spear"]},
+          "then": [
+            {"when": {"core:active_hand_side": ["right"]}, "then": "spear_right"},
+            {"when": {"core:active_hand_side": ["left"]}, "then": "spear_left"}
+          ]
+        },
+        {
           "when": {
             "and": [
               {"not": ["entityIsSwinging"]},
@@ -580,6 +587,7 @@
             ]
           }
         },
+        "spear_right": {"core:vanilla_pose": {"bones": ["rightArm", "rightForeArm", "rightHeldItem"], "pose": []}},
         "eat_left": {
           "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 6.666666666666667]}}},
           "core:pose": {
@@ -900,7 +908,8 @@
               }
             ]
           }
-        }
+        },
+        "spear_left": {"core:vanilla_pose": {"bones": ["leftArm", "leftForeArm", "leftHeldItem"], "pose": []}}
       },
       "machines": {
         "sword": {

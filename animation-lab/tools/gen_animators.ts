@@ -289,6 +289,10 @@ const skeleton: Obj = {
 
 // ---- pig zombie: hunched pose + slash attack -------------------------------------------------------
 const P = (n: string) => clipKey("pigzombie", n);
+const spearNode = (side: string): Obj => ({ "core:vanilla_pose": { bones: [`${side}Arm`, `${side}ForeArm`, `${side}HeldItem`], pose: [] } });
+const spearLayer: Obj = { "@when": prop("useActionType", "SPEAR"), "@fade": 2,
+                          select: ["right", "left"].map((side) => ({ when: prop("activeHandSide", side.toUpperCase()), then: `spear_${side}` })),
+                          nodes: { spear_right: spearNode("right"), spear_left: spearNode("left") } };
 // The constant pose is the rotate* / localRotate* calls of the pig zombie stand/walk bits.
 poseClip(join(CLIPS, "pigzombie", "pose_post.json"), { body: rotations(["X", 20]) });
 // The head turned back from the body's bend (X 20, in POST space); it doesn't turn with the body any
@@ -327,6 +331,7 @@ const pigZombie: Obj = {
           clip(P("slash_still"), { bones: ["root.rotation"] }, { mirror: true, when: AND(state("entityIsStandingStill"), NOT(state("entityIsRiding"))), smoothing: { root: 3.33 } }),
           item("core:rotate", { bone: "rightHeldItem", axis: "x", angle: 50 }, { space: "override", snap: true, mirror: true, smoothing: { rightHeldItem: 1.11 } }),
         ]) } },
+    spearLayer,
   ] };
 
 
@@ -891,6 +896,7 @@ function useNodes(): Record<string, Obj> {
       withSmoothing(drv(fore, "X", null, { const: -5, space: "override" }), { [fore]: 2.5 }),
       withSmoothing(drv(otherFore, "X", null, { const: -20, space: "override" }), { [otherFore]: 2.5 }),
     ]);
+    nodes[`spear_${side}`] = spearNode(side);
   }
   return nodes;
 }
@@ -978,7 +984,7 @@ const stab: Obj = poseNode([
 // Using an item comes first (a node per active hand), then the attack family of the held item. A family
 // is a machine: its selector says where it rests, its connections play the moves on every attack.
 const useTypes: [string, string][] = [["eat", "FOOD"], ["bow", "BOW"], ["shield", "SHIELD"], ["trident", "TRIDENT"], ["spyglass", "SPYGLASS"],
-                                       ["horn", "HORN"], ["brush", "BRUSH"], ["crossbow", "CROSSBOW"]];
+                                       ["horn", "HORN"], ["brush", "BRUSH"], ["crossbow", "CROSSBOW"], ["spear", "SPEAR"]];
 const useBranches: Obj[] = useTypes.map(([base, typ]) => ({
   when: prop("useActionType", typ),
   then: ["right", "left"].map((side) => ({ when: prop("activeHandSide", side.toUpperCase()), then: `${base}_${side}` })),

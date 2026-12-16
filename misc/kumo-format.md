@@ -796,7 +796,7 @@ another class, it takes its `@fallback`, or the animator fails to load. (Mods ad
 | `core:equipment_name` | `[slot, pattern]`: `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet` (`body`, an animal's armour, on 1.21+), and a regular expression | the display name of what the entity has in the slot matches the pattern as a whole | living entities |
 | `core:is_flying` | none | the player flies (creative or spectator flight, not an elytra) | players |
 | `core:ledge_ahead` | none | a block in front of the entity's feet, at most 1.5 blocks high, with room for the entity on top: what it climbs onto as it jumps (front is the way its body faces). Read as it lifts off, it tells a climb from a jump | living entities |
-| `mobends:use_action` | `[action]`: `food`, `bow`, `shield`, `trident`, `spyglass`, `horn`, `brush` or `crossbow` | the item in use is used as that | living entities |
+| `mobends:use_action` | `[action]`: `food`, `bow`, `shield`, `trident`, `spyglass`, `horn`, `brush`, `crossbow` or `spear` | the item in use is used as that | living entities |
 | `mobends:attack_action` | `[action]`: `fists`, `sword`, `tool`, `axe` or `stab` | the held item attacks as that | living entities |
 | `mobends:is_sitting` | none | the wolf sits | wolves |
 | `mobends:wolf_interested_angle` | none | the head's tilt while begging, in degrees (a number) | wolves |

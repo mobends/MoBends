@@ -349,6 +349,18 @@
           }
         }
       }
+    },
+    {
+      "@when": {"mobends:use_action": ["spear"]},
+      "@fade": 2,
+      "select": [
+        {"when": {"core:active_hand_side": ["right"]}, "then": "spear_right"},
+        {"when": {"core:active_hand_side": ["left"]}, "then": "spear_left"}
+      ],
+      "nodes": {
+        "spear_right": {"core:vanilla_pose": {"bones": ["rightArm", "rightForeArm", "rightHeldItem"], "pose": []}},
+        "spear_left": {"core:vanilla_pose": {"bones": ["leftArm", "leftForeArm", "leftHeldItem"], "pose": []}}
+      }
     }
   ]
 }

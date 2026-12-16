@@ -8,7 +8,8 @@
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
 - Poses for the trident, spyglass, goat horn, brush and crossbow. Drowned raise their tridents.
-- An axe combo and a trident stab.
+- An axe combo and a stab for the trident and spear.
+- Players, zombies and zombified piglins hold their spear out while charging with it.
 - New use and attack actions and crossbow operations for packs.
 
 ### Changed
