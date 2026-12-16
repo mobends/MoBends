@@ -4,6 +4,7 @@
   "layers": [
     {
       "select": [
+        {"when": "entityIsRiding", "then": "sitting"},
         {"when": "animator.jumping", "then": "jump"},
         {"when": "entityIsStandingStill", "then": "stand"},
         {"then": "walk"}
@@ -103,6 +104,34 @@
               }
             ]
           }
+        },
+        "sitting": {
+          "core:pose": {
+            "pose": [
+              {
+                "core:clip": {"animationKey": "mobends:bends/animations/villager/rest.json", "bones": ["body", "arms"]},
+                "@smoothing": {"body": 2, "arms": 2}
+              },
+              {
+                "core:clip": {"animationKey": "mobends:bends/animations/villager/sitting.json"},
+                "@smoothing": {"rightLeg": 1.43, "foreRightLeg": 1.43, "leftLeg": 1.43, "foreLeftLeg": 1.43}
+              },
+              {
+                "core:translate": {"bone": "root", "x": 0, "y": -11, "z": 0},
+                "@space": "override",
+                "@smoothing": {"root": [null, 1.67, null]}
+              },
+              {
+                "core:rotate": {"bone": "head", "axis": "y", "angle": "entityHeadYaw"},
+                "@space": "override",
+                "@smoothing": {"head": 2}
+              },
+              {
+                "core:rotate": {"bone": "head", "axis": "x", "angle": "entityHeadPitch"},
+                "@space": "post"
+              }
+            ]
+          }
         }
       }
     },
@@ -114,7 +143,7 @@
           "core:pose": {
             "pose": [
               {
-                "core:accumulate": {"inout": "node.onFeet", "rate": {"if": [{"or": ["animator.jumping", {"not": ["entityIsStandingStill"]}]}, -0.5, 4]}, "min": 0, "max": 1}
+                "core:accumulate": {"inout": "node.onFeet", "rate": {"if": [{"or": ["animator.jumping", "entityIsRiding", {"not": ["entityIsStandingStill"]}]}, -0.5, 4]}, "min": 0, "max": 1}
               },
               {"core:accumulate": {"inout": "node.landing", "rate": -0.35, "min": 0, "max": 1}},
               {
@@ -279,6 +308,7 @@
                 "@space": "post"
               },
               {
+                "@when": {"not": ["entityIsRiding"]},
                 "core:translate": {"bone": "root", "x": 0, "y": {"mul": ["node.landKick", -1]}, "z": 0},
                 "@space": "override",
                 "@smoothing": {"root": [3.33, null, 3.33]}
