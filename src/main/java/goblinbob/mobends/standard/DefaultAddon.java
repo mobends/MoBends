@@ -34,8 +34,11 @@ import net.minecraft.client.renderer.entity.layers.SaddleLayer;
 import net.minecraft.client.renderer.entity.layers.SheepFurLayer;
 //?}
 //? if >=1.21 {
+import net.minecraft.client.renderer.entity.layers.SkeletonClothingLayer;
 import net.minecraft.client.renderer.entity.layers.WolfArmorLayer;
-//?}
+//?} else {
+/*import net.minecraft.client.renderer.entity.layers.StrayClothingLayer;
+*///?}
 
 /** Mo' Bends' own content, registered as an addon like any other mod's (1.12's {@code DefaultAddon}). */
 public class DefaultAddon implements IAddon {
@@ -88,7 +91,10 @@ public class DefaultAddon implements IAddon {
         registry.registerImplicitLayer("drowned_outer_layer", DrownedOuterLayer.class, DefinedLayers.Role.COPY);
         //? if >=1.21 {
         registry.registerImplicitLayer("wolf_armor_layer", WolfArmorLayer.class, DefinedLayers.Role.COPY);
-        //?}
+        registry.registerImplicitLayer("skeleton_clothing_layer", SkeletonClothingLayer.class, DefinedLayers.Role.COPY);
+        //?} else {
+        /*registry.registerImplicitLayer("skeleton_clothing_layer", StrayClothingLayer.class, DefinedLayers.Role.COPY);
+        *///?}
         //? if >=26.1 {
         /*// 26.x draws the saddle (and the other worn equipment of a mob, a horse's, a strider's) with
         // a layer for any equipment, and the coloured sheep's undercoat with a layer of its own: a
