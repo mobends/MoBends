@@ -153,6 +153,10 @@ public class Entity {
         return wasTouchingWater;
     }
 
+    public boolean isVisuallyCrawling() {
+        return hasPose(Pose.SWIMMING) && !isInWater();
+    }
+
     public boolean isInLava() {
         return false;
     }
