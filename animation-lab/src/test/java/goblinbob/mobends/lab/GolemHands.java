@@ -31,7 +31,12 @@ final class GolemHands
     /** A point in the model (model units, +Y down, -Z forward) into the world. */
     static double[] toWorld(DefinedEntityData<?> data, double[] model)
     {
-        double[] v = {model[0] / 16, 1.501 - model[1] / 16, -model[2] / 16};
+        return toWorld(data, model, 1);
+    }
+
+    static double[] toWorld(DefinedEntityData<?> data, double[] model, double scale)
+    {
+        double[] v = {scale * model[0] / 16, scale * (1.501 - model[1] / 16), -scale * model[2] / 16};
         // The center turns about its pivot, then moves; then the root turns, then moves.
         Vec3f pivot = data.getCenterPivot(new Vec3f());
         v = rotate(data.center.rotation.getSmooth(), v[0] - pivot.x, v[1] - pivot.y, v[2] - pivot.z);

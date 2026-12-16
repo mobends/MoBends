@@ -802,6 +802,9 @@ another class, it takes its `@fallback`, or the animator fails to load. (Mods ad
 | `mobends:wolf_tail_rotation` | none | the tail's raise, as vanilla's model has it, in degrees (a number) | wolves |
 | `mobends:is_beside_climbable` | none | the spider is against a wall it climbs | spiders |
 | `mobends:spider_wall_rotation` | none | the horizontal angle, in degrees, of the wall the spider climbs; 0 when it climbs none | spiders |
+| `mobends:rowing` | `[vessel]`: `any`, `boat` or `raft` | the entity steers a boat of that kind (a raft is the bamboo one) | living entities |
+| `mobends:oar_reach` | none | how far forward the oar handles are, from 0 (pulled back) to 1 (reached forward) | living entities |
+| `mobends:oar_grip` | `[side, axis]`: `left` or `right`, then `x`, `y` or `z` | where that oar's handle is in the world (a double). Reading it moves the boat's oars forward, out of a passenger's way | living entities |
 
 Mistakes (an unknown operation, a wrong number or kind of arguments, an object with more than one
 key, a number where a boolean goes) are reported when the animator loads, in the operation's own
@@ -1095,14 +1098,15 @@ its animator reads it as `"canSpinAttack": {"live": {"and": ["option.spinAttack"
   A state that should ease the bones it takes over says so itself (or fades in, `transitionDuration`).
 * A layer's smoothing stays in that layer. A rotation, offset or position a layer writes outright
   (not relative to what is beneath) gets the smoothing that layer gives it (an item's, the node's or
-  the layer's), or else the bone's base smoothing, not what the layers below smoothed it by. A
-  relative write (`pre`, `post`, an additive offset or position), and an axis an `override` leaves
-  out, builds on what is beneath, its smoothing too, unless the layer gives its own. A node's or a
-  layer's `smoothing`, a bone's entry, a number or `@default` alike, only reaches what the node
-  writes: the turn of a `root` it only moves keeps the smoothing of the layer that turns it, and
-  the other way round. While a layer fades out (`@fade`), what it writes smooths as the
-  layers below do; while it fades in, it smooths as it does itself from the first frame, so a bone
-  its layer doesn't smooth follows the fade at once rather than easing after it.
+  the layer's), or else the bone's base smoothing, not what the layers below smoothed it by. A snap
+  below doesn't reach a rotation written outright either. A relative write (`pre`, `post`, an
+  additive offset or position), and an axis an `override` leaves out, builds on what is beneath, its
+  smoothing too, unless the layer gives its own. A node's or a layer's `smoothing`, a bone's entry,
+  a number or `@default` alike, only reaches what the node writes: the turn of a `root` it only
+  moves keeps the smoothing of the layer that turns it, and the other way round. While a layer fades
+  out (`@fade`), what it writes smooths as the layers below do; while it fades in, it smooths as it
+  does itself from the first frame, so a bone its layer doesn't smooth follows the fade at once
+  rather than easing after it.
 * An offset vector written by two layers in one frame keeps only the last write; a vector
   re-aimed every frame on top of another writer is `retarget`. Where the write below snaps
   (`@snap`, a `snap` mode, `snapOnEnter`, `enterPose`), the smoothing above starts from the

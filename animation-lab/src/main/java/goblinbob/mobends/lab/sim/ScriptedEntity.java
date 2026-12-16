@@ -13,6 +13,7 @@ import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -33,6 +34,7 @@ public class ScriptedEntity
     /** What the entity rides when it rides something living (a pig), or not (a boat). */
     private final LivingEntity mount;
     private final Entity vehicle;
+    private final Boat boat;
 
     private int swingTicks = -1;
     private double velocityY = 0;
@@ -44,9 +46,11 @@ public class ScriptedEntity
         this.entity = entity;
         this.level = level;
         this.mount = new Pig(level);
-        this.vehicle = new Boat(level);
+        this.vehicle = new Minecart(level);
+        this.boat = new Boat(level);
         level.addEntity(mount);
         level.addEntity(vehicle);
+        level.addEntity(boat);
         entity.moveTo(0.5D, level.floorY, 0.5D, 0.0F, 0.0F);
     }
 
@@ -177,9 +181,13 @@ public class ScriptedEntity
         e.setHealth(in.health);
         if (in.riding)
         {
-            e.startRiding(in.ridingLiving ? mount : vehicle);
+            e.startRiding(in.ridingLiving ? mount : in.rowing ? boat : vehicle);
             mount.yBodyRotO = mount.yBodyRot;
             mount.yBodyRot = in.bodyYaw;
+            if (!in.ridingLiving && in.rowing)
+            {
+                boat.row(in.raft, in.paddling, e.getX(), e.getY(), e.getZ(), in.bodyYaw);
+            }
         }
         else
         {

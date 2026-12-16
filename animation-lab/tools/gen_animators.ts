@@ -424,6 +424,7 @@ const pSprint: Obj = poseNode([
  */
 const elytraFlyingDefinition = { elytraFlying: live(cmp("entityTicksElytraFlying", ">", 4)) };
 const elytraFlying = "animator.elytraFlying";
+const rowing = { "mobends:rowing": ["any"] };
 /**
  * The locomotion leaves the head to the action layer: in every node but the elytra one, which keeps
  * it looking ahead along the flight. An action that turns the head to the look direction (a slash,
@@ -437,7 +438,7 @@ const locomotionLeavesHead = NOT(elytraFlying);
  */
 const playerSelect: Obj[] = [
   { when: state("entityIsSleeping"), then: "sleeping" },
-  { when: state("entityIsRiding"), then: [{ when: state("entityIsRidingLiving"), then: "riding" }, { then: "sitting" }] },
+  { when: state("entityIsRiding"), then: [{ when: state("entityIsRidingLiving"), then: "riding" }, { when: rowing, then: "rowing", transitionDuration: 4 }, { then: "sitting" }] },
   { when: elytraFlying, then: "elytra" },
   { when: state("entityIsClimbing"), then: "ladder" },
   { when: state("entityIsInWater"), then: "swimming" },
@@ -461,6 +462,31 @@ const pSleeping: Obj = poseNode([
 const pSitting: Obj = poseNode([
   clip(PL("sitting"), {}, { smoothing: { center: 3.33, body: 2, rightArm: 1.43, leftArm: 1.43, rightForeArm: 1.43, leftForeArm: 1.43,
                                          rightLeg: 1.43, leftLeg: 1.43, rightForeLeg: 1.43, leftForeLeg: 1.43 } }), ...headLook]);
+const yawRadians = { mul: ["entityBodyYaw", Math.PI / 180] };
+function oarHand(side: "left" | "right"): Obj {
+  const s = side === "left" ? 1 : -1;
+  const sinYaw = { sin: [yawRadians] }, cosYaw = { cos: [yawRadians] };
+  const grip = (a: string) => ({ "mobends:oar_grip": [side, a] });
+  return item("core:two_bone_ik", {
+    segments: [
+      { bone: side + "Arm", pivot: [5 * s, -10, 0] },
+      { bone: side + "ForeArm", pivot: [0, 4, 2], bend: -1,
+        bendDirection: { x: { add: [sinYaw, { mul: [cosYaw, s] }] }, y: -0.3, z: { sub: [{ mul: [sinYaw, s] }, cosYaw] } } },
+    ],
+    end: [s, 5.5, -2],
+    target: { x: grip("x"), y: grip("y"), z: grip("z") },
+    parents: [{ bone: "body", pivot: [0, 12, 0] }],
+    modelScale: 0.9375,
+  });
+}
+const oarReach = { "mobends:oar_reach": [] };
+const pRowing: Obj = poseNode([
+  ...structuredClone(poseOf(pSitting)),
+  item("core:rotate", { bone: "body", axis: "x", angle: { if: [{ "mobends:rowing": ["raft"] }, { lerp: [-4, 8, oarReach] }, { lerp: [-12, -2, oarReach] }] } },
+       { space: "override", smoothing: { body: 1 } }),
+  oarHand("right"),
+  oarHand("left"),
+]);
 // The rider's measured speed (the mount carries it) above which it rides fast, in blocks per tick:
 // a little under a player's walking pace, so a galloping horse, a boat or a minecart at speed.
 const RIDING_FAST = 0.2;
@@ -592,7 +618,7 @@ const pSwimming: Obj = poseNode([
 const nodes: Record<string, Obj> = {
   stand: pStand, walk: pWalk, sprint: pSprint, jump: pJump, sprint_jump_right: sprintJumpNode("right"),
   sprint_jump_left: sprintJumpNode("left"), falling: pFalling, flying: pFlying, swimming: pSwimming,
-  ladder: pLadder, elytra: pElytra, riding: pRiding, sitting: pSitting, sleeping: pSleeping,
+  ladder: pLadder, elytra: pElytra, riding: pRiding, sitting: pSitting, rowing: pRowing, sleeping: pSleeping,
 };
 
 // ---- player: the action layer (BipedActionController and its item actions) ---------------------------
@@ -872,7 +898,7 @@ const attackBranch: Obj = {
     // a fresh SwordAction or PunchingAction starts its count over: the machine's state does on entry
     { when: prop("attackActionType", "SWORD"), then: "sword" },
     { when: prop("attackActionType", "FISTS"), then: "fists" },
-    { when: prop("attackActionType", "TOOL"), then: "tool" },
+    { when: prop("attackActionType", "TOOL"), then: [{ when: AND(rowing, NOT(state("entityIsSwinging"))), then: "idle", transitionDuration: 5 }, { then: "tool" }] },
   ],
 };
 const slashOrder = ["slash_up", "slash_down", "slash_inward", "slash_outward", "slash_whirl"];
@@ -893,6 +919,7 @@ const swordMachine: Obj = {
   defaultOnEntry: "sword_idle",
   "@define": { attacked: live(dec), combo: variable(0) },
   select: [
+    { when: AND(rowing, cmp(tAA, ">=", 10)), then: "sword_idle", transitionDuration: 5 },
     { when: stanceSprintCond, then: "stance_sprint" },
     { when: stanceStillCond, then: "stance" },
     { when: cmp(tAA, ">=", 10), then: "sword_idle" },
@@ -905,6 +932,7 @@ const fistsMachine: Obj = {
   defaultOnEntry: "punch_left",
   "@define": { attacked: live(dec), fist: variable(0) },
   select: [
+    { when: AND(rowing, cmp(tAA, ">=", 10)), then: "fists_idle", transitionDuration: 5 },
     { when: AND(cmp(tAA, ">=", 10), cmp(tAA, "<", 60)), then: "fist_guard" },
     { when: cmp(tAA, ">=", 60), then: "fists_idle" },
   ],
@@ -912,7 +940,6 @@ const fistsMachine: Obj = {
   nodes: { fists_idle: fistsIdle, punch_right: punchNode("right"), punch_left: punchNode("left"), fist_guard: fistGuard },
 };
 
-// Idle only until the first item or attack: nothing leads back to it.
 const actionLayer: Obj = { "@when": NOT(state("entityIsSleeping")), "@fade": 2, defaultOnEntry: "idle",
                            select: [...useBranches, attackBranch],
                            nodes: { idle: poseNode([]), tool, ...useNodes() },

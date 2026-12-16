@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added boat and raft rowing animations.
 - Type and extension files can say which Minecraft versions they're for, with `@when`
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
@@ -41,6 +42,8 @@
 
 ### Fixed
 
+- A rotation a layer writes outright eases in even where a layer below snaps the bone. The iron
+  golem no longer snaps upright when it stops climbing.
 - A left-handed player spins the right way in the sword combo's last hit. It spun the way a
   right-handed one does, with its head and sword turned against the spin.
 - A clip's bone with no keyframes (an empty list, or none given) doesn't count as written, so the
