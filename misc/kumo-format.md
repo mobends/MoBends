@@ -851,8 +851,8 @@ operation, or a definition of the mob's model definition (see *Model definitions
 Values left out are added when something needs them; adding a built-in never breaks a file.
 
 **`entityTicksAfterAttack`** counts swings for every entity: once per game tick it checks
-vanilla's `isSwingInProgress`, counts a swing when one starts, and again whenever more than 5
-ticks have passed while it keeps going (holding attack, mining). The counter goes back to 0 on a
+vanilla's `isSwingInProgress`, counts a swing when one starts, and again whenever vanilla starts it
+over while it keeps going (holding attack, mining). The counter goes back to 0 on a
 counted swing and grows by `ticksPerFrame` every frame. `{"decreased": ["entityTicksAfterAttack"]}`
 is the edge of a counted swing (`{"rose": ["entityIsSwinging"]}` would miss the re-counts of a
 swing that keeps going). A model definition's `attackComboTicks` leaves a swing uncounted within
