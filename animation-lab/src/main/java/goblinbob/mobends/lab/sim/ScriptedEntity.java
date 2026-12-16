@@ -165,7 +165,7 @@ public class ScriptedEntity
 
         // Flags and items.
         e.setSprinting(in.sprinting);
-        e.setPose(in.sleeping ? Pose.SLEEPING : in.sneaking ? Pose.CROUCHING : Pose.STANDING);
+        e.setPose(in.sleeping ? Pose.SLEEPING : in.crawling ? Pose.SWIMMING : in.sneaking ? Pose.CROUCHING : Pose.STANDING);
         e.setMainArm(in.leftHanded ? HumanoidArm.LEFT : HumanoidArm.RIGHT);
         e.wasTouchingWater = in.inWater;
         e.onLadder = in.onLadder;

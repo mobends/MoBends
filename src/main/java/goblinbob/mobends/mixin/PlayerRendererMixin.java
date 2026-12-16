@@ -91,8 +91,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * model face down in {@code setupRotations}; the player animator turns the root bone for its own
  * swimming poses (1.12 had no swimming pose), and the bent model is drawn inside vanilla's turn, so
  * both would apply and a player sprint-swimming underwater would end up nearly upside down.
- * Out of water (crawling through a one-block gap) vanilla's tilt stays: the animator has no
- * crawling pose, and the tilt keeps the player inside the gap.
+ * Out of water (crawling through a one-block gap) vanilla's tilt stays: the tilt keeps the
+ * player inside the gap.
  */
 @Mixin(PlayerRenderer.class)
 public abstract class PlayerRendererMixin extends LivingEntityRenderer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {

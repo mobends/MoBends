@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added player crawling animations.
 - Type and extension files can say which Minecraft versions they're for, with `@when`
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.

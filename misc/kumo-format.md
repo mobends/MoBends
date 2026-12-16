@@ -830,7 +830,7 @@ operation, or a definition of the mob's model definition (see *Model definitions
 | built-ins | from |
 |---|---|
 | `entityLimbSwing`, `entityLimbSwingAmount`, `entitySwingProgress`, `entityHeadYaw`, `entityHeadPitch` | the arguments the vanilla renderer passes to every model (`entitySwingProgress` is vanilla's swing progress interpolated by `partialTicks`, as `getSwingProgress` does) |
-| `entityIsSprinting`, `entityIsSneaking`, `entityIsAlive`, `entityIsInWater`, `entityIsRiding` | `Entity` |
+| `entityIsSprinting`, `entityIsSneaking`, `entityIsAlive`, `entityIsInWater`, `entityIsCrawling`, `entityIsRiding` | `Entity` |
 | `entityIsChild`, `entityIsLeftHanded`, `entityHealth`, `entityIsSwinging`, `entityIsSleeping`, `entityIsElytraFlying` | `EntityLivingBase` (false or 0 unless a subclass says otherwise; `entityIsSleeping` holds only while alive) |
 | `entityId` | vanilla's entity id (a number to vary entities by) |
 | `entityTicksExisted`, `entityTicksElytraFlying` | vanilla's age and glide time, going on by `partialTicks` (the glide time while gliding) |
