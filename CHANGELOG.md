@@ -7,6 +7,12 @@
 - Type and extension files can say which Minecraft versions they're for, with `@when`
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
+- On Minecraft 26.x, Mo' Bends automatically follows the player bones animated by Player
+  Animation Library. Wave with one arm and the other arm and both legs keep their usual walk.
+- Resource packs can ask which mods are installed, to turn on what they have for them only where
+  they are: `core:mod_loaded` and `core:mod_version` (see `misc/kumo-format.md`).
+- Packs can check whether Player Animation Library controls a specific player bone with
+  `mobends:compat_pal_bone_active`.
 
 ### Changed
 
@@ -41,6 +47,9 @@
 
 ### Fixed
 
+- The Legacy Mo' Bends pack comes in a zip of its own for Minecraft 26.x,
+  `Legacy-Mo-Bends-26.x-<version>.zip`. 26.x asked to confirm the other one, whose `pack.mcmeta`
+  also says it's for 1.12.2's pack formats.
 - A left-handed player spins the right way in the sword combo's last hit. It spun the way a
   right-handed one does, with its head and sword turned against the spin.
 - A clip's bone with no keyframes (an empty list, or none given) doesn't count as written, so the

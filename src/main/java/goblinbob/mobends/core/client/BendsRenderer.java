@@ -14,6 +14,7 @@ import goblinbob.mobends.core.definition.DefinedEntityData;
 import goblinbob.mobends.core.definition.EntityModelDefinition;
 import goblinbob.mobends.core.types.EntityTypeRegistry;
 import goblinbob.mobends.standard.client.renderer.entity.SwordTrail;
+import goblinbob.mobends.standard.compat.pal.PalOperations;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -180,6 +181,9 @@ public final class BendsRenderer {
         captureRenderArguments(entity, partialTicks, definedData);
         VanillaPoseReader vanillaPose = poseVanilla == null ? null : openVanillaPose(definedData, model, poseVanilla);
         try {
+            if (vanillaPose != null) {
+                PalOperations.beforeVanillaPose(entity);
+            }
             definedData.animate();
         } finally {
             if (vanillaPose != null) {

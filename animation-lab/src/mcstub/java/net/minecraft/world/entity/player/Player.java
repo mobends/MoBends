@@ -5,8 +5,12 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /** Stand-in for the game's Player (see {@link net.minecraft.world.entity.Entity}). */
 public class Player extends LivingEntity {
+    public final Set<String> activePalBones = new HashSet<>();
     private final Abilities abilities = new Abilities();
     private final GameProfile gameProfile;
     /** Where the cape hangs from, trailing the player. */

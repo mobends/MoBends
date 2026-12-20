@@ -24,14 +24,21 @@ on the Mo' Bends menu (`GuiBendsMenu`) and by *Open Dashboard* on the linking sc
 
 ## Legacy Mo' Bends pack
 
-CI builds and signs the pack on release tags of `main` and attaches it to the GitHub release; its
-Modrinth and CurseForge upload (the `publish-legacy-pack` job of `.github/workflows/release.yml`) is
+CI builds and signs the pack on release tags of `main`, one zip for 1.12.2 to 1.21.1 and one for
+26.x, and attaches both to the GitHub release; their Modrinth and CurseForge upload (the `publish-legacy-pack` job of `.github/workflows/release.yml`) is
 switched off for now.
 
 - [ ] Once the pack has its Modrinth and CurseForge pages (around the alpha's release), set the
       `LEGACY_PACK_MODRINTH_PROJECT_ID` and `LEGACY_PACK_CURSEFORGE_PROJECT_ID` repository variables
       and switch the job back on: delete its `if: false`. Check the first upload on CurseForge,
       where a resource pack takes no loader.
+
+## Mo' Bends Compat+ pack
+
+- [ ] Add a custom animation for a mod that needs more than the built-in PAL support.
+      When there's something to ship, enable the pack task in `core/build.gradle.kts` and
+      both the matrix entry and GitHub upload in `.github/workflows/release.yml`.
+- [ ] Investigate per-bone support for PAL or playerAnimator on 1.21.1 and 1.20.1.
 
 ## Animations
 

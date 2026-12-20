@@ -44,6 +44,15 @@ scenarios where a layer switches on or off (the player's sneak, torch and action
 skeleton's strafe, the zombie pigman's stance and slash) were re-recorded when those layers got a
 `@fade`. Every other golden is the original code's output.
 
+`PalAnimationTest` compares a normal walk with one where Player Animation Library (PAL)
+controls different bones at overlapping times. It checks both halves of each limb, the two-tick
+fades and the walk on unaffected bones. A cape-only layer should leave the player pose alone.
+
+Run `./gradlew :26.3-fabric:runClient -PbetterCombat` to check the real layers. With the default
+resources, walk while holding a weapon, attack and keep walking. Both idle poses and attacks
+should affect only the parts PAL animates. Try a one-arm emote and check that the other arm and
+legs keep swinging.
+
 The Legacy Mo' Bends pack (`misc/legacy-pack`) is a snapshot of the player's, the zombie's and the
 zombie villager's animators without the layer that stands them on their feet, with their model
 definitions as they were (heads that turn with the body) and its own copies of every clip they play
