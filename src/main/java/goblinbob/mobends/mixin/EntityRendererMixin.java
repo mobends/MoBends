@@ -3,7 +3,6 @@ package goblinbob.mobends.mixin;
 //? if >=26.1 {
 /*import goblinbob.mobends.core.client.BendsRenderer;
 import goblinbob.mobends.core.client.BentRenderState;
-import goblinbob.mobends.standard.compat.pal.PalOperations;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -49,7 +48,7 @@ public abstract class EntityRendererMixin {
         }
         EntityModel<?> posed = model;
         ((BentRenderState) state).mobends$setBent(
-                BendsRenderer.beforeRender(living, model, partialTicks, () -> mobends$poseVanilla(living, posed, state)), model);
+                BendsRenderer.beforeRender(living, model, partialTicks, () -> mobends$poseVanilla(posed, state)), model);
     }
 
     /^*
@@ -59,8 +58,7 @@ public abstract class EntityRendererMixin {
      ^/
     @Unique
     @SuppressWarnings("unchecked")
-    private static void mobends$poseVanilla(LivingEntity entity, EntityModel<?> model, LivingEntityRenderState state) {
-        PalOperations.beforeVanillaPose(entity);
+    private static void mobends$poseVanilla(EntityModel<?> model, LivingEntityRenderState state) {
         ((EntityModel<LivingEntityRenderState>) model).setupAnim(state);
     }
 }

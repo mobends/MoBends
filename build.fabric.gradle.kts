@@ -78,14 +78,13 @@ dependencies {
             localRuntime("com.eliotlash.mclib:mclib:20")
         }
     }
-    // Player Animation Library, whose pose core:vanilla_pose can build on (standard.compat.pal); not
-    // needed. 26.x only.
+    // Player Animation Library, whose pose core:vanilla_pose can build on, and which
+    // mobends:compat_pal_animation_playing reads (standard.compat.pal); not needed. 26.x only.
     val pal = { "maven.modrinth:player-animation-library:${sc.properties["deps.player_animation_library"]}" }
     if (sc.current.parsed >= "26.1") {
         modCompileOnly(pal()) { isTransitive = false }
     }
-    // Better Combat, which plays its attacks with PAL: run the client with -PbetterCombat to see how
-    // they get along with Mo' Bends' (26.x only).
+    // Run with -PbetterCombat to test the built-in PAL player extension on 26.x.
     val betterCombat = providers.gradleProperty("betterCombat").isPresent && sc.current.parsed >= "26.1"
     if (betterCombat) {
         modLocalRuntime("maven.modrinth:better-combat:${sc.properties["deps.better_combat"]}") { isTransitive = false }

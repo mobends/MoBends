@@ -84,7 +84,7 @@ val syncModJava by tasks.registering(Sync::class) {
 
 val syncModResources by tasks.registering(Sync::class) {
     from(modResources) {
-        include("assets/mobends/bends/**")
+        include("assets/mobends/bends/**", "assets/mobends_pal/bends/**")
     }
     // The legacy resource pack's animators replace the mod's at the same keys in the game; here they
     // sit under their own namespace (mobends_legacy:) beside them, so LegacyPackTest can load both.
