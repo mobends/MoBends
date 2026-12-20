@@ -23,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.joml.Matrix4fc;
 
 import javax.annotation.Nullable;
+import java.util.function.Consumer;
 
 /**
  * Where a living entity's render meets Mo' Bends ({@code LivingEntityRendererMixin}): picks the
@@ -156,6 +157,13 @@ public final class BendsRenderer {
      */
     @Nullable
     public static DefinedEntityData<?> beforeRender(LivingEntity entity, EntityModel<?> model, float partialTicks, @Nullable Runnable poseVanilla) {
+        return beforeRotations(entity, model, partialTicks, poseVanilla == null ? null : args -> poseVanilla.run());
+    }
+
+    /** The older renderers need the same head angles and limb swing for the vanilla model and the animator. */
+    @Nullable
+    public static DefinedEntityData<?> beforeRotations(LivingEntity entity, EntityModel<?> model, float partialTicks,
+                                                       @Nullable Consumer<RenderArguments> poseVanilla) {
         // A preview of the Mo' Bends menu shows its mob, whatever type would win for it in the game.
         boolean preview = PreviewWorld.isPreview(entity);
         EntityTypeRegistry.Selection selection = preview ? PreviewWorld.getSelection(entity) : EntityTypeRegistry.INSTANCE.select(entity);
@@ -177,8 +185,9 @@ public final class BendsRenderer {
         if (!(data instanceof DefinedEntityData<?> definedData)) {
             return null;
         }
-        captureRenderArguments(entity, partialTicks, definedData);
-        VanillaPoseReader vanillaPose = poseVanilla == null ? null : openVanillaPose(definedData, model, poseVanilla);
+        RenderArguments arguments = RenderArguments.of(entity, model, partialTicks);
+        captureRenderArguments(entity, partialTicks, definedData, arguments);
+        VanillaPoseReader vanillaPose = poseVanilla == null ? null : openVanillaPose(definedData, model, () -> poseVanilla.accept(arguments));
         try {
             definedData.animate();
         } finally {
@@ -259,26 +268,20 @@ public final class BendsRenderer {
     }
 
     /**
-     * Whether {@code LivingEntityRenderer.render} draws the entity sitting: riding something, which
-     * on Forge and NeoForge also has to want its rider to sit (a mod's vehicle whose rider stands
-     * says not to).
-     */
-    public static boolean sits(LivingEntity entity) {
-        //? if forge || neoforge {
-        /*return entity.isPassenger() && entity.getVehicle() != null && entity.getVehicle().shouldRiderSit();
-        *///?} else {
-        return entity.isPassenger();
-        //?}
-    }
-
-    /**
      * What {@code LivingEntityRenderer.render} passes the model's {@code prepareMobModel} and
      * {@code setupAnim}, as it computes them for this render: the limb swing and its amount, and the
      * head's yaw and pitch against the body (as vanilla passes them, unwrapped where it doesn't wrap).
      */
     public record RenderArguments(float limbSwing, float limbSwingAmount, float netHeadYaw, float headPitch) {
-        public static RenderArguments of(LivingEntity entity, float partialTicks) {
-            boolean shouldSit = sits(entity);
+        private static RenderArguments of(LivingEntity entity, EntityModel<?> model, float partialTicks) {
+            //? if <26.1 {
+            // The renderer has already checked shouldRiderSit on Forge and NeoForge.
+            boolean shouldSit = model.riding;
+            //?} else if neoforge {
+            /*boolean shouldSit = entity.isPassenger() && entity.getVehicle() != null && entity.getVehicle().shouldRiderSit();
+            *///?} else {
+            /*boolean shouldSit = entity.isPassenger();
+            *///?}
             float bodyYaw = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
             float headYaw = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
             float netHeadYaw = headYaw - bodyYaw;
@@ -325,8 +328,7 @@ public final class BendsRenderer {
      * yaw and pitch, the limb swing and its amount, {@link RenderArguments}) and the swing progress,
      * as it computes them, into the data the animator reads.
      */
-    private static void captureRenderArguments(LivingEntity entity, float partialTicks, LivingEntityData<?> data) {
-        RenderArguments arguments = RenderArguments.of(entity, partialTicks);
+    private static void captureRenderArguments(LivingEntity entity, float partialTicks, LivingEntityData<?> data, RenderArguments arguments) {
         data.headYaw = Mth.wrapDegrees(arguments.netHeadYaw());
         data.headPitch = Mth.wrapDegrees(arguments.headPitch());
         data.limbSwing = arguments.limbSwing();
