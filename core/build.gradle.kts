@@ -110,8 +110,7 @@ fun registerPack(task: String, title: String, folder: String, fileName: String, 
     }
 
 // Minecraft 26.x reads a pack's formats as a range (26.1's 84 to 26.3's 97) and refuses a pack.mcmeta
-// that also says it supports the formats 1.12.2 and 1.8.9 read, so each pack is built twice: one zip
-// up to 1.21.1, as its folder has it, and one for 26.x.
+// that also supports the formats 1.12.2 and 1.8.9 read, so the Legacy pack is built twice.
 val formats26 = 84 to 97
 
 // The Legacy Mo' Bends resource pack (misc/legacy-pack), for 1.12.2 and the modern versions alike:
@@ -119,10 +118,8 @@ val formats26 = 84 to 97
 registerPack("legacyPack", "Legacy Mo' Bends", "legacy-pack", "Legacy-Mo-Bends")
 registerPack("legacyPack26", "Legacy Mo' Bends (26.x)", "legacy-pack", "Legacy-Mo-Bends-26.x", formats26)
 
-// The Mo' Bends Compat+ resource pack (misc/compat-plus-pack): Mo' Bends gets along with other mods
-// that animate the player, each only where it's installed (core:mod_loaded). Built twice too.
-registerPack("compatPlusPack", "Mo' Bends Compat+", "compat-plus-pack", "Mo-Bends-Compat-Plus")
-registerPack("compatPlusPack26", "Mo' Bends Compat+ (26.x)", "compat-plus-pack", "Mo-Bends-Compat-Plus-26.x", formats26)
+// Enable once Compat+ has a custom animation to ship.
+// registerPack("compatPlusPack26", "Mo' Bends Compat+ (26.x)", "compat-plus-pack", "Mo-Bends-Compat-Plus-26.x")
 
 // Makes a new pack signing key pair: the private key goes to the -Ppack_signing_key file, the
 // public key (printed) into core/pack/PackSigningKeys.

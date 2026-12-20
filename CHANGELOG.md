@@ -7,14 +7,12 @@
 - Type and extension files can say which Minecraft versions they're for, with `@when`
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
-- Mo' Bends Compat+, a resource pack that makes Mo' Bends get along with other mods that animate the
-  player, on the GitHub release (a zip for 26.x and one for the earlier versions). So far, Better
-  Combat: while it plays an attack on Minecraft 26.3, the player is drawn with the vanilla model,
-  which its animations pose.
+- On Minecraft 26.x, Mo' Bends automatically follows the player bones animated by Player
+  Animation Library. Wave with one arm and the other arm and both legs keep their usual walk.
 - Resource packs can ask which mods are installed, to turn on what they have for them only where
   they are: `core:mod_loaded` and `core:mod_version` (see `misc/kumo-format.md`).
-- `mobends:compat_pal_animation_playing`: Player Animation Library plays something on the player
-  (26.x).
+- Packs can check whether Player Animation Library controls a specific player bone with
+  `mobends:compat_pal_bone_active`.
 
 ### Changed
 

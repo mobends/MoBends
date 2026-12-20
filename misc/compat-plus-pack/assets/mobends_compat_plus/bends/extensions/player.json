@@ -1,6 +1,0 @@
-{
-  "formatVersion": 2,
-  "id": "mobends_compat_plus:player",
-  "type": "mobends:player",
-  "animator": "mobends_compat_plus:bends/animators/player.json"
-}

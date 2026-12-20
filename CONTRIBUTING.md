@@ -117,7 +117,7 @@ theirs too (JDK 8 on `forge-1.12`), so switching branches or worktrees switches 
 | `./gradlew buildAndCollect` | The same, then copies every jar into `build/libs/<version>/`. |
 | `./gradlew :1.21.1-fabric:runClient` | Runs a node's client (`runServer` for its server). Every node shares the `run/` directory. |
 | `./gradlew :1.21.1-fabric:runClient -Pgeckolib` | The same, with GeckoLib (optional for Mo' Bends) installed; on 26.3, with Fantasy Armor too, GeckoLib armour to try on. |
-| `./gradlew :26.3-fabric:runClient -PbetterCombat` | The same, with Better Combat (and the Fabric API, Cloth Config and Player Animation Library it needs): `core:vanilla_pose` reads its poses, and Mo' Bends Compat+ hands its attacks to vanilla. |
+| `./gradlew :26.3-fabric:runClient -PbetterCombat` | The same, with Better Combat, Fabric API, Cloth Config and Player Animation Library. Walk and attack to test the built-in PAL player extension. |
 | `./gradlew :core:test` | Tests the core. |
 | `cd animation-lab && ./gradlew test` | Runs the animation lab (see its README). |
 
@@ -201,9 +201,7 @@ prerelease), give `CHANGELOG.md` a `## <version>` section, merge that into `main
 2. builds every node (`./gradlew buildAndCollect`), and Mo' Bends' signed resource packs: Legacy
    Mo' Bends (`misc/legacy-pack`) twice, `Legacy-Mo-Bends-<version>.zip` for 1.12.2 to 1.21.1 and
    `Legacy-Mo-Bends-26.x-<version>.zip` for 26.x (26.x refuses a `pack.mcmeta` that also says it
-   supports 1.12.2's formats, so the build gives that one 26.x's range instead), and Mo' Bends
-   Compat+ (`misc/compat-plus-pack`) the same way, `Mo-Bends-Compat-Plus-<version>.zip` and
-   `Mo-Bends-Compat-Plus-26.x-<version>.zip`;
+   supports 1.12.2's formats, so the build gives that one 26.x's range instead).
 3. attaches every jar, `mobends-<version>+<minecraft>-<loader>.jar`, and the packs to the tag's GitHub
    release, creating it (from the changelog section) if there isn't one. A version with a `-` suffix
    is a prerelease;
@@ -213,8 +211,8 @@ prerelease), give `CHANGELOG.md` a `## <version>` section, merge that into `main
    a beta, otherwise as a release;
 5. uploads the Legacy pack to its own Modrinth and CurseForge projects: the one zip as `<version>`,
    for 1.12.2 and the nodes' Minecraft releases before 26, the other as `<version>+26.x`, for the
-   26.x nodes'. **Also switched off for now** (TODO.md, *Legacy Mo' Bends pack*). Compat+ isn't
-   uploaded yet either.
+   26.x nodes'. **Also switched off for now** (TODO.md, *Legacy Mo' Bends pack*). Compat+ is empty and its
+   build and release steps are commented out.
 
 A new node needs no change to the workflow: give its Minecraft version a `mod.mc_releases` in
 `stonecutter.properties.toml`.
@@ -236,7 +234,7 @@ A version can't be uploaded to Modrinth or CurseForge twice. If a release fails 
 failed jobs rather than pushing the tag again.
 
 The packs are signed with `MOBENDS_PACK_SIGNING_KEY`. Locally, `./gradlew :core:legacyPack
-:core:legacyPack26 :core:compatPlusPack :core:compatPlusPack26 -Ppack_signing_key=<file>` does the same into `build/packs/`. The private key is never committed. Keep
+:core:legacyPack26 -Ppack_signing_key=<file>` does the same into `build/packs/`. The private key is never committed. Keep
 a copy in a password manager. A lost key means new packs need a mod release that ships a new public
 key.
 

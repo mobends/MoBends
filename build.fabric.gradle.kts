@@ -84,9 +84,7 @@ dependencies {
     if (sc.current.parsed >= "26.1") {
         modCompileOnly(pal()) { isTransitive = false }
     }
-    // Better Combat, which plays its attacks with PAL: run the client with -PbetterCombat to see how
-    // they get along with Mo' Bends' (26.x only). Add Mo' Bends Compat+ (misc/compat-plus-pack) to
-    // the resource packs to see them played.
+    // Run with -PbetterCombat to test the built-in PAL player extension on 26.x.
     val betterCombat = providers.gradleProperty("betterCombat").isPresent && sc.current.parsed >= "26.1"
     if (betterCombat) {
         modLocalRuntime("maven.modrinth:better-combat:${sc.properties["deps.better_combat"]}") { isTransitive = false }

@@ -38,7 +38,8 @@ public class LabBootstrap
         InstalledMods.set(modId -> null);
         MinecraftKumoOperations.register();
         MoBendsOperations.register();
-        PalOperations.register();
+        PalOperations.register(player -> !player.activePalBones.isEmpty(),
+                bone -> player -> player.activePalBones.contains(bone));
         DriverRegistry.INSTANCE.register("mobends:cape", CapeDriver::create, CapeDriver.Template.class);
         DriverRegistry.INSTANCE.register("mobends:sword_trail", SwordTrailDriver::create, SwordTrailDriver.Template.class);
         DriverRegistry.INSTANCE.register("mobends:spider_idle_legs", SpiderIdleLegsDriver::create, SpiderIdleLegsTemplate.class);

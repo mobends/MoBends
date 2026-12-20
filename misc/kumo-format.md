@@ -148,6 +148,10 @@ node is in *Choosing the node*.
   own items and the layers above build on that pose (elbows, knees, the body's twist), and
   transitions and a layer's `@fade` blend into and out of it like any pose.
 
+  On 26.x the built-in `mobends_pal:player` extension uses one layer per PAL part. For example,
+  `{"mobends:compat_pal_bone_active": ["right_arm"]}` enables a `core:vanilla_pose` node with
+  `"bones": ["rightArm", "rightForeArm"]`. The legs keep walking during a wave.
+
   ```json
   "theirs": {"core:vanilla_pose": {"pose": [
     {"core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": -25}}
@@ -814,6 +818,7 @@ another class, it takes its `@fallback`, or the animator fails to load. (Mods ad
 | `mobends:use_action` | `[action]`: `food`, `bow` or `shield` | the item in use is used as that (Mo' Bends' classification, which the config can change) | living entities |
 | `mobends:attack_action` | `[action]`: `fists`, `sword` or `tool` | the held item attacks as that | living entities |
 | `mobends:compat_pal_animation_playing` | none | Player Animation Library plays an animation on the player (any of its layers is active: Better Combat's attacks and weapon poses, emotes). Read on 26.x; without the library, or before 26.1, it holds for nothing | players |
+| `mobends:compat_pal_bone_active` | one PAL bone name (`head`, `torso`, `right_arm`, `left_arm`, `right_leg`, `left_leg`) | Whether active PAL layers control this part of the player. False without PAL or before 26.1. | players |
 | `mobends:is_sitting` | none | the wolf sits | wolves |
 | `mobends:wolf_interested_angle` | none | the head's tilt while begging, in degrees (a number) | wolves |
 | `mobends:wolf_shake_angle` | `[offset]`, a number written out: how far behind the head the part shakes (vanilla's: head 0, mane −0.08, tail −0.2) | the part's roll while shaking off water, in degrees (a number) | wolves |

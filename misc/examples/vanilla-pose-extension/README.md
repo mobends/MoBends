@@ -1,5 +1,9 @@
 # Example: Player Animation Library's poses, bent
 
+Mo' Bends already follows individual bones controlled by PAL on 26.x. This example overrides
+the whole pose and adds bends. Put it above `mobends_pal:player` in the player's extension
+order to see the added bends.
+
 A resource pack with one extension (`mobends_vanilla_pose:vanilla_pose`) on the built-in player
 type (`mobends:player`): while Player Animation Library (PAL) plays something on a player (Better
 Combat's attacks and its weapons' idle poses, an emote), Mo' Bends draws the player in the pose PAL
