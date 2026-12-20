@@ -15,7 +15,10 @@ animates them as usual.
 Compare `misc/examples/vanilla-swim-extension`, whose `core:vanilla` node hands the player to the
 vanilla model altogether: no bends, and no blending.
 
-PAL is read on Minecraft 26.x; elsewhere the layer never holds (the vanilla pose itself is read on
-every version).
-To try it, copy this folder into the game's `resourcepacks` folder and enable it. With
-`./gradlew :26.3-fabric:runClient -PbetterCombat`, Better Combat and PAL are in the game.
+To try it on 26.x, copy this folder into the game's `resourcepacks` folder and enable it.
+`./gradlew :26.3-fabric:runClient -PbetterCombat` includes Better Combat and PAL.
+
+On 1.20.1 and 1.21.1, `core:vanilla_pose` works but the PAL condition always returns false.
+To try the same pose without PAL, change the layer's condition in your copy of
+`animators/vanilla_pose.json` to `"@when": "entityIsSneaking"`. In third person, hold Sneak
+to see the vanilla crouch with bent elbows and knees. Release it to blend back into the walk.

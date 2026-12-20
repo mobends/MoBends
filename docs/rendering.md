@@ -24,12 +24,13 @@
   by as much, and what it does in their place for the animator by the rest: the player's swimming
   tilt, shift and drop (`DefinedRenderer.swimmingTiltShown`, `PlayerRendererMixin`), the sneak
   offsets (`DefinedRenderer.transformModel`) and the iron golem's rock (`IronGolemRendererMixin`).
-  Before 26.1 the entity is animated at `render`'s start (`LivingEntityRendererMixin`), and the
-  reader poses the vanilla model there as vanilla will further into `render`: the model's
-  `attackTime`, `riding` and `young`, then `prepareMobModel` and `setupAnim` with the renderer's
-  `getBob` and the arguments vanilla computes (`BendsRenderer.RenderArguments`, which the data's
-  head angles and limb swing are read from too). A subclass's renderer has set what it sets on the
-  model by then (the player's arm poses and crouching).
+  On 1.20.1 and 1.21.1, `LivingEntityRendererMixin` runs the animator just before
+  `setupRotations`. Vanilla has set `attackTime`, `riding` and `young` and computed `getBob`
+  by then. The first pose read runs `prepareMobModel` and `setupAnim` with that bob and the
+  same head angles and limb swing the animator uses (`BendsRenderer.RenderArguments`).
+  The renderer skips both calls later in that render only if both succeeded on the same
+  model. This keeps animation hooks from running twice and gives the swimming tilt and
+  golem rock the current frame's blend weight.
 
 The rest of this doc describes 1.12.2 (the `forge-1.12` branch).
 

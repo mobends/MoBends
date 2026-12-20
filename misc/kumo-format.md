@@ -168,11 +168,11 @@ node is in *Choosing the node*.
     component (`rightHeldItem`, `leftHeldItem`: how a held item turns in the hand) is written at
     rest, as vanilla holds the item. Any other bone that stands for no vanilla part (the cape, the
     wolf's tongue) isn't written: the layers below decide it.
-  * A bone's scale is its part's against the part's scale as modelled (Player Animation Library
-    scales parts), less what the bones above it scale it by already. It's taken along the bone's
-    own axes, each from the part's axis it lies nearest, so it carries exactly where a bone's boxes
-    are modelled a quarter turn from the part's (or not turned at all); a part scaled unevenly
-    under a parent turned at another angle comes out roughly.
+  * A part's scale relative to its rest scale applies to both the boxes and the pivot. The node
+    accounts for scale inherited from the parent, so stretching the arm stretches the forearm
+    only once. Quarter turns map the axes exactly. At other angles, an unevenly scaled parent
+    can shear the bone. The node approximates this by matching the lengths of the turned axes
+    and taking each axis's mirror sign from the nearest parent axis.
   * The entity's own bones, `root` and `center`, are written at rest: vanilla draws its parts in
     the entity's frame, so what the layers below move it by (the wolf's sitting lowers `root`)
     would move the pose twice. The whole entity is then drawn as vanilla draws it: what Mo' Bends
@@ -187,10 +187,10 @@ node is in *Choosing the node*.
   * `bones` lists the bones it takes, `root` and `center` included; by default, every bone the
     animator names anywhere (any layer, its extensions' included), which for the shipped animators
     is every bone that moves.
-  * Where there is no vanilla pose to read, it writes nothing, and the layers below show through:
-    in the animation lab.
-  * Not carried over: what a mod draws outside the model's parts (Player Animation Library's
-    whole-body `body` bone, which turns the entity's frame, is lost).
+  * If there is no vanilla pose to read (e.g. in the animation lab), the node writes nothing
+    and the layers below show through.
+  * The node reads model parts only. A transform a mod applies to the whole entity outside
+    the model (e.g. Player Animation Library's `body` transform) isn't part of the pose.
 
   The example pack `misc/examples/vanilla-pose-extension` bends Player Animation Library's poses
   while it plays something on the player.
@@ -200,9 +200,10 @@ node is in *Choosing the node*.
   with its own `setupAnim` ahead of its draw, the first time the node reads it in a frame; the
   model is posed again before every draw, so this leaves nothing behind. Player Animation Library
   works out its animation only as the player is submitted, after that, so it's asked to do so
-  first. Before 26.1 the entity is animated as its render starts, and the vanilla model is posed
-  there, the same way: vanilla's `prepareMobModel` and `setupAnim`, with the arguments vanilla is
-  about to pass them.
+  first.
+
+  On 1.20.1 and 1.21.1 the first pose read runs the model's `prepareMobModel` and `setupAnim`
+  just before the renderer turns the entity. The renderer reuses that pose for the draw.
 
 ## Choosing the node
 

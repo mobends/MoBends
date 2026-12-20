@@ -39,8 +39,8 @@ import java.util.Map;
  * <p>
  * A bone is scaled as its vanilla part is against the part's rest scale (Player Animation Library
  * scales parts), less what the bones above it scale it by already; its scale is taken along the
- * axes its boxes are modelled by against the part's, and its parent's along the nearest axes to
- * its own, so a scale is carried exactly where the two frames are a quarter turn apart.
+ * axes its boxes are modelled by against the part's. A non-uniform scale under an oblique
+ * rotation can only be approximated (see VanillaPoseScale).
  * <p>
  * Not carried: the root part's own pose (the model's space is its frame, as for the bent model),
  * and a baby's offset scale.
@@ -72,6 +72,9 @@ public final class VanillaPoseReader implements IVanillaPose {
     private final Vector3f restOrigin = new Vector3f();
     private final Vector3f parentScale = new Vector3f();
     private final Vector3f vanillaScale = new Vector3f();
+    private final VanillaPoseScale scales = new VanillaPoseScale();
+    private final Vector3f inheritedScale = new Vector3f();
+    private final Quaternionf relativeTurn = new Quaternionf();
 
     private static final class Solved {
         /** Whether a read gets it: a bone posed from its vanilla part, or one drawn with an ancestor's (at rest). */
@@ -216,7 +219,7 @@ public final class VanillaPoseReader implements IVanillaPose {
             solved.scale.set(1, 1, 1);
             vector.set(position.x, position.y, position.z).mul(parentScale);
             parentOrigin.add(parentRotation.transform(vector));
-            Quaternionf local = inherits ? new Quaternionf() : new Quaternionf(parentRotation).conjugate();
+            Quaternionf local = inherits ? relativeTurn.identity() : parentRotation.conjugate(relativeTurn);
             if (!inherits) {
                 parentRotation.identity();
             }
@@ -224,7 +227,7 @@ public final class VanillaPoseReader implements IVanillaPose {
                 parentRotation.mul(rest);
                 local.mul(rest);
             }
-            alongAxes(local, parentScale, solved.frameScale);
+            scales.alongAxes(local, parentScale, solved.frameScale);
             // parentRotation and parentOrigin are the solved frame's own fields: they now hold its frame.
             return;
         }
@@ -235,7 +238,7 @@ public final class VanillaPoseReader implements IVanillaPose {
         Quaternionf vanillaRotation = turn.identity();
         Quaternionf vanillaRestRotation = restTurn.identity();
         Vector3f vanillaRestOrigin = restOrigin.zero();
-        // Its parts' scales against their rest scales, along the last part's axes (as if the parts were turned by quarter turns).
+        // Its parts' scales against their rest scales, along the last part's axes.
         vanillaScale.set(1, 1, 1);
         for (int i = 0; i < chain.length; i++) {
             ModelPart vanilla = chain[i];
@@ -243,12 +246,8 @@ public final class VanillaPoseReader implements IVanillaPose {
             partTurn.rotationZYX(vanilla.zRot, vanilla.yRot, vanilla.xRot);
             matrix.rotate(partTurn);
             vanillaRotation.mul(partTurn);
-            if (vanilla.xScale != 1 || vanilla.yScale != 1 || vanilla.zScale != 1) {
-                matrix.scale(vanilla.xScale, vanilla.yScale, vanilla.zScale);
-            }
             float[] at = part.vanillaChainRest[i];
-            alongAxes(partTurn, vanillaScale, vanillaScale);
-            vanillaScale.mul(ratio(vanilla.xScale, at[6]), ratio(vanilla.yScale, at[7]), ratio(vanilla.zScale, at[8]));
+            scales.applyPart(matrix, partTurn, vanillaScale, vanilla.xScale, vanilla.yScale, vanilla.zScale, at);
             vanillaRestOrigin.add(vanillaRestRotation.transform(vector.set(at[0], at[1], at[2])));
             vanillaRestRotation.mul(partTurn.rotationZYX(at[5], at[4], at[3]));
         }
@@ -263,9 +262,9 @@ public final class VanillaPoseReader implements IVanillaPose {
         Quaternionf boxTurn = nearestQuarterTurns(vanillaRestRotation.mul(solved.restRotation));
         Quaternionf frame = new Quaternionf(vanillaRotation).mul(boxTurn);
         // Its scale along its own axes (where its boxes' axes lie on the part's), less its parent's.
-        Vector3f frameScale = alongAxes(boxTurn, vanillaScale, new Vector3f());
-        Vector3f fromParent = alongAxes(new Quaternionf(parentRotation).conjugate().mul(frame), parentScale, new Vector3f());
-        solved.scale.set(ratio(frameScale.x, fromParent.x), ratio(frameScale.y, fromParent.y), ratio(frameScale.z, fromParent.z));
+        scales.alongAxes(boxTurn, vanillaScale, solved.frameScale);
+        scales.alongAxes(parentRotation.conjugate(relativeTurn).mul(frame), parentScale, inheritedScale);
+        VanillaPoseScale.localScale(solved.frameScale, inheritedScale, solved.scale);
 
         // Its rotation: that, less its parent's (unless it doesn't turn with it), less its rest rotation.
         Quaternionf local = new Quaternionf(frame);
@@ -280,42 +279,11 @@ public final class VanillaPoseReader implements IVanillaPose {
         // Its offset: from where it sits in its parent's (scaled) frame to where that frame puts it.
         vector.set(origin).sub(parentOrigin);
         parentRotation.conjugate(inverse).transform(vector);
-        // A parent scaled to nothing hides the bone: it stays where it sits, with no offset.
-        vector.set(parentScale.x == 0 ? position.x : vector.x / parentScale.x,
-                parentScale.y == 0 ? position.y : vector.y / parentScale.y,
-                parentScale.z == 0 ? position.z : vector.z / parentScale.z);
-        solved.offset.set(vector.x - position.x, vector.y - position.y, vector.z - position.z);
+        VanillaPoseScale.localOffset(vector, parentScale, position, solved.offset);
         solved.posed = true;
 
         solved.frameRotation.set(frame);
         solved.frameOrigin.set(origin);
-        solved.frameScale.set(frameScale);
-    }
-
-    /**
-     * {@code scale}, along the axes of a frame turned by {@code turn} from the one it's given in:
-     * each of the turned frame's axes takes the scale of the axis it lies nearest. {@code dest} may
-     * be {@code scale}.
-     */
-    private Vector3f alongAxes(Quaternionf turn, Vector3f scale, Vector3f dest) {
-        float x = scale.get(nearestAxis(turn, 1, 0, 0));
-        float y = scale.get(nearestAxis(turn, 0, 1, 0));
-        float z = scale.get(nearestAxis(turn, 0, 0, 1));
-        return dest.set(x, y, z);
-    }
-
-    /** The axis (0, 1, 2) that {@code turn} brings the given one nearest. */
-    private int nearestAxis(Quaternionf turn, float x, float y, float z) {
-        turn.transform(vector.set(x, y, z));
-        float ax = Math.abs(vector.x);
-        float ay = Math.abs(vector.y);
-        float az = Math.abs(vector.z);
-        return ax >= ay && ax >= az ? 0 : ay >= az ? 1 : 2;
-    }
-
-    /** A scale against another (a part's rest scale, a parent's), 1 where that other is no scale at all. */
-    private static float ratio(float scale, float rest) {
-        return rest == 0 ? 1 : scale / rest;
     }
 
     /** The 24 turns that take the axes onto the axes. */

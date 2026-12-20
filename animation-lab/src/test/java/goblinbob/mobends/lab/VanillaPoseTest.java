@@ -71,7 +71,8 @@ public class VanillaPoseTest
             if (r == null) return false;
             rotation.set(r);
             offset.set(offsets.get(bone));
-            scale.set(1, 1, 1);
+            if ("rightArm".equals(bone)) scale.set(1.25F, 0.75F, 1.125F);
+            else scale.set(1, 1, 1);
             return true;
         }
     }
@@ -104,16 +105,21 @@ public class VanillaPoseTest
         {
             float tick = frame * 20F / Scenarios.FPS;
             // The renderer hands the pose over only while it can read the vanilla model; here, ticks 10 to 30.
-            data.setVanillaPose(tick >= 10 && tick < 30 ? vanilla : null);
+            boolean active = tick >= 10 && tick < 30;
+            data.setVanillaPose(active ? vanilla : null);
             FramePose own = ownFrames.get(frame);
             FramePose taken = taking.step();
+            float[] armScale = active ? new float[] { 1.25F, 0.75F, 1.125F } : own.bones.get("rightArm").s;
+            assertArrayEquals(armScale, taken.bones.get("rightArm").s, 1e-4F, "arm scale, tick " + tick);
+            assertArrayEquals(own.bones.get("rightForeArm").s, taken.bones.get("rightForeArm").s, 1e-4F, "forearm scale, tick " + tick);
+            assertArrayEquals(own.bones.get("leftLeg").s, taken.bones.get("leftLeg").s, 1e-4F, "leg scale, tick " + tick);
             if (tick < 10)
             {
                 // Without a vanilla pose to read, the node poses nothing: the player's own animation shows.
                 assertTrue(angleBetween(own.bones.get("rightArm").rt, taken.bones.get("rightArm").rt) < OWN, "own arm, tick " + tick);
                 assertTrue(angleBetween(own.bones.get("body").rt, taken.bones.get("body").rt) < OWN, "own body, tick " + tick);
             }
-            else if (tick >= 10 && tick < 30)
+            else if (active)
             {
                 assertTrue(angleBetween(array(vanilla.rotations.get("rightArm")), taken.bones.get("rightArm").rt) < OWN,
                         "the vanilla pose's arm, tick " + tick);

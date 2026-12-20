@@ -49,6 +49,7 @@ val modIncludes = listOf(
     "goblinbob/mobends/core/types/EntityTypeRegistry.java",
     "goblinbob/mobends/core/types/TypeFiles.java",
     "goblinbob/mobends/core/client/definition/DefinedEntities.java",
+    "goblinbob/mobends/core/client/definition/VanillaPoseScale.java",
     "goblinbob/mobends/core/configuration/ClientConfig.java",
     "goblinbob/mobends/core/network/ResourcePackPolicy.java",
     "goblinbob/mobends/core/types/ExtensionDefinition.java",
@@ -138,6 +139,9 @@ dependencies {
     mcstubImplementation("com.google.code.findbugs:jsr305:3.0.2")
 
     // What Minecraft 1.21.1 ships with, and the mod's sources use.
+    val joml = "org.joml:joml:1.10.5"
+    modImplementation(joml)
+    testImplementation(joml)
     modImplementation("com.google.code.gson:gson:2.10.1")
     modImplementation("com.google.code.findbugs:jsr305:3.0.2")
     modImplementation("org.slf4j:slf4j-api:2.0.9")
