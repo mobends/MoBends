@@ -60,22 +60,52 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
-### #505: A bone can hang from a split bone's segment
+### #520 Switches per Mo' Bends type
 
-Doesn't need a new `core`. On `main` a bone in a model definition can hang from a segment of a split
-bone (a wrist with `"parent": "rightForeArm"` under a right arm split at the elbow): each segment
-records where it turns, chained from the segment before it, and a bone parented to one is placed
-from that pivot, with `"pivot"` or `"position"`. Here `DefinedMutator.createParts` only records whole
-bones' pivots, so such a bone has none to start from and the model can't be built. No built-in
-definition does it yet, but a pack's that does loads on `main`.
+The next shared asset copy splits cave spiders out of `mobends:spider`. 1.8.9 already maps
+`CaveSpider` to `minecraft:cave_spider` and can read a model by key. The Settings window still
+gives both spiders one switch. This needs no new `core` release.
+
+- [ ] Copy the shared assets from #520 or a later commit on `main`, e.g.
+      `misc/shared-assets.sh copy 0f41e1e7781438e2e27240226deddb94e4282b34`. Keep the files unchanged.
+      `mobends:cave_spider` uses the `mobends:spider` model. The husk, drowned and glow squid
+      selectors have no match on 1.8.9.
+- [ ] Give each type a Settings row with its own switch, preview and extensions. Keep
+      model options shared. Save `Animated` by type id in `CoreClientConfig`. Keep the pre-2.0
+      key lookup for the original types. A saved `mobends:spider` value stays with the spider,
+      and `mobends:cave_spider` starts enabled.
+- [ ] Skip disabled types before choosing the winner, including for cached matches. Switching
+      a type off should immediately let the next match win, or leave the mob vanilla if none
+      matches. Keep `keepEntityAsVanilla` in effect across packs.
+- [ ] Mention in the changelog that extensions for `mobends:spider` now cover regular spiders
+      only. Authors who want both add a separate extension for `mobends:cave_spider`. Don't
+      retarget existing extensions.
+- [ ] Run `misc/shared-assets.sh check`, the build and the lab. Check the cave spider's type id
+      and model key in the lab. In game, turn off spiders and check that cave spiders still
+      bend after a restart. Disable a pack's higher-priority type and check that the built-in
+      type takes over on the same mob.
+
+### [#505]: A bone can hang from a split bone's segment
+
+A pack should be able to hang a wrist from the forearm (`"parent": "rightForeArm"`, under a right arm
+split at the elbow). Since [#505] each segment on `main` records where it turns, chained from the segment
+before it, and a bone parented to one is placed from there, with `"pivot"` or `"position"`. Here
+`DefinedMutator.createParts` only records whole bones' pivots, so such a bone has none to start from
+and the model can't be built. No built-in definition does it yet, but a pack's that does loads on
+`main`. Doesn't need a new `core`.
 
 - [ ] Port it from `main`: `BonePivots` (`core/definition`), and `DefinedMutator` placing a bone from
       `pivots.from(parent, position)` and `pivots.relativeTo(parent, pivot)`, with the split bone's
-      segments put in (`putSegments`) as `DefinedModelBuilder` does.
+      segments put in (`putSegments`) as `DefinedModelBuilder` does, once their positions are known.
+      The rest of [#505]'s `DefinedModelBuilder` change (`vanillaPartOfOrAbove`) has nothing to port: a
+      part here takes its texture size from the model, and is drawn by its parent.
 - [ ] Port the lab's `BonePivotsTest`, and take the `bones[].parent` row of `misc/kumo-format.md`
       from `main`.
 - [ ] Mention it in CHANGELOG.md, as `main` does under *Fixed*.
-- [ ] Check in the game that the split arms and legs still sit where they did.
+- [ ] Check in the game a pack's model with a bone under `rightForeArm`, on a bent arm, once with
+      `pivot` and once with `position`, and that the split arms and legs still sit where they did.
+
+[#505]: https://github.com/mobends/MoBends/pull/505
 
 ## Other tasks
 
