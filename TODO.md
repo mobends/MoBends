@@ -60,28 +60,71 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
-### #486: Asking which mods are installed
+### #520 Switches per Mo' Bends type
 
-Needs the first `core` with `InstalledMods` (the release after `core-2.0.0-alpha.4`). On `main`, KUMO
-can ask which mods are installed: `core:mod_loaded` and `core:mod_version` are the core's, like
-`core:minecraft_version`, and the host tells the core what's installed at start-up. Without that call
-here, every use of them is a load error on 1.8.9: the Mo' Bends Compat+ pack (`misc/compat-plus-pack`
-on `main`) would be left out with an error instead of loading and doing nothing.
+The next shared asset copy splits cave spiders out of `mobends:spider`. 1.8.9 already maps
+`CaveSpider` to `minecraft:cave_spider` and can read a model by key. The Settings window still
+gives both spiders one switch. This needs no new `core` release.
 
-- [ ] Bump `core_version` in `gradle.properties` to that release.
-- [ ] Where the core is told the Minecraft version (`MinecraftVersion.set`), tell it what's installed,
-      from Forge's mod list (asked when an expression is compiled, so after mod loading):
-      `InstalledMods.set(modId -> { ModContainer mod = Loader.instance().getIndexedModList().get(modId);
-      return mod == null ? null : mod.getVersion(); });`
+- [ ] Copy the shared assets from #520 or a later commit on `main`, e.g.
+      `misc/shared-assets.sh copy 0f41e1e7781438e2e27240226deddb94e4282b34`. Keep the files unchanged.
+      `mobends:cave_spider` uses the `mobends:spider` model. The husk, drowned and glow squid
+      selectors have no match on 1.8.9.
+- [ ] Give each type a Settings row with its own switch, preview and extensions. Keep
+      model options shared. Save `Animated` by type id in `CoreClientConfig`. Keep the pre-2.0
+      key lookup for the original types. A saved `mobends:spider` value stays with the spider,
+      and `mobends:cave_spider` starts enabled.
+- [ ] Skip disabled types before choosing the winner, including for cached matches. Switching
+      a type off should immediately let the next match win, or leave the mob vanilla if none
+      matches. Keep `keepEntityAsVanilla` in effect across packs.
+- [ ] Mention in the changelog that extensions for `mobends:spider` now cover regular spiders
+      only. Authors who want both add a separate extension for `mobends:cave_spider`. Don't
+      retarget existing extensions.
+- [ ] Run `misc/shared-assets.sh check`, the build and the lab. Check the cave spider's type id
+      and model key in the lab. In game, turn off spiders and check that cave spiders still
+      bend after a restart. Disable a pack's higher-priority type and check that the built-in
+      type takes over on the same mob.
+
+### [#486]: Asking which mods are installed
+
+[#486] makes Mo' Bends follow only the player bones Player Animation Library (PAL) animates, so a
+one-arm wave keeps the walk. That part is for 26.1 and later and stays on `main`. What comes here is
+what packs can ask, so one pack can be for every version:
+
+- `core:mod_loaded` and `core:mod_version` ([#486]), which `core` has but the host has to tell what's
+  installed. Until it does, every use of them is a load error.
+- `mobends:compat_pal_animation_playing` ([#488]) and `mobends:compat_pal_bone_active` ([#486]), which
+  the mod registers. There's no PAL on 1.8.9, but an operation that isn't registered is a load error,
+  even under a condition that folds to false (a `@fallback` doesn't help).
+
+Needs the first `core` release after 2.0.0-alpha.4.
+
+- [ ] Bump `core_version` (gradle.properties) to that release.
+- [ ] In `Core.preInit`, next to `MinecraftVersion.set`, tell the core what's installed, from Forge's
+      mod list (asked when an expression is compiled, so after mod loading):
+      ```java
+      InstalledMods.set(modId -> {
+          ModContainer mod = Loader.instance().getIndexedModList().get(modId);
+          return mod == null ? null : mod.getVersion();
+      });
+      ```
 - [ ] Do the same in the lab's `LabBootstrap.ensure`, with no mods installed:
       `InstalledMods.set(modId -> null);`.
-- [ ] Register `mobends:compat_pal_animation_playing` in `DefaultAddon`, holding for nothing: there's
-      no Player Animation Library on 1.8.9, but the Compat+ pack names it, and an operation that isn't
-      registered is a load error even under a condition that folds to false. A boolean entity reader
-      on `EntityPlayer` that returns `false` does.
-- [ ] Document the operations in `misc/kumo-format.md` as on `main`, and mention them in CHANGELOG.md.
-- [ ] Check in the game with the Compat+ pack from `main` (copied into `resourcepacks`): it loads
-      without an error, and the player bends as without it.
+- [ ] Register both PAL operations in `DefaultAddon`, always false, as `PalOperations.register` on
+      `main` does before 26.1. `compat_pal_bone_active` takes one of PAL's six bone names, and any other
+      is still a load error. Leave `PalAnimations`, `PalAnimationTest` and `assets/mobends_pal` on
+      `main`: they're for 26.1 and later.
+- [ ] Document the four operations in `misc/kumo-format.md` as on `main` (the operations table under
+      *Expressions*, the paragraph after `core:minecraft_version`'s, the registered operations table,
+      the selector-safe table, and the `@variants` row), and mention them in CHANGELOG.md.
+- [ ] Check in the game, with a pack whose player extension has a layer under
+      `{"core:mod_loaded": ["mobends"]}` and one under `{"core:mod_loaded": ["bettercombat"]}`: only the
+      first plays. Then with `misc/examples/vanilla-pose-extension` from `main` (copied into
+      `resourcepacks`): it loads without an error, and the player bends as without it. The Compat+ pack
+      is empty since [#486], so there's nothing to check with it.
+
+[#486]: https://github.com/mobends/MoBends/pull/486
+[#488]: https://github.com/mobends/MoBends/pull/488
 
 ## Other tasks
 
