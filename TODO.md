@@ -42,36 +42,49 @@ comes with a pull request here that adds its steps below, under the `main` PR's 
 CONTRIBUTING.md, *Branches*). Steps that need a new `core` wait for its release; the others can be
 done right away. Once a group is done and merged here, delete it.
 
-### #488, #499, #500, #501: `core:vanilla_pose`, a node that starts from the vanilla model's pose
+### [#488], [#499], [#500], [#501]: `core:vanilla_pose`, a node that starts from the vanilla model's pose
 
-Needs the `core` release after 2.0.0-alpha.4, with #499 and #500 (#501 reads the vanilla pose on
-1.21.1 and 1.20.1, and changes nothing in `core`). On `main` a new node, `core:vanilla_pose`, is a
-`core:pose` node whose stack starts with the pose the vanilla model has this frame (with what other
-mods add to it), so layers can bend it. `core` asks the host for that pose through
-`IKumoSubject.getVanillaPose()`, which returns null by default: until this branch gives one, the node
-poses nothing and the layers below show through. `core` also tells the subject how much the
-entity's frame is vanilla's (`IKumoSubject.setEntityFrameVanilla`, 0..1, blended by fades and
-transitions); its default does nothing, and with no vanilla pose it's always 0. With #499
-`IVanillaPose.read` also gives each bone's scale (Player Animation Library scales parts), and with
-#500 the node reads `root` and `center` from the vanilla pose where the host gives them (the entity's
-own turn, which `main`'s renderer solves for so the bent draw matches vanilla's) and puts them at rest
-where it doesn't. No shipped animator uses the node, so nothing changes in the assets or the lab's
-goldens.
+Better Combat and emote mods pose the vanilla model, so their animations were lost on the bent
+player. The node starts from that pose and lets the layers bend it further. Where each part comes from:
+
+- **[#488]** (merged): the node, and `IKumoSubject.getVanillaPose()`, through which `core` asks for the
+  pose. It returns null by default, so until this branch gives one the node poses nothing and the
+  layers below show through. `IKumoSubject.setEntityFrameVanilla` says how much the entity's frame is
+  vanilla's (0..1); by default it does nothing.
+- **[#499]** (open): `IVanillaPose.read` gives each bone's scale too, as Player Animation Library scales
+  parts.
+- **[#500]** (open): the node reads `root` and `center` from the vanilla pose where the host gives them,
+  and puts them at rest where it doesn't, so the entity's own turn fades with the bones.
+- **[#501]** (open): 1.21.1 and 1.20.1 read the pose. Nothing changes in `core`, but it's the closest
+  example for this branch: it poses the model before the renderer turns the entity, and skips
+  vanilla's own call so other mods' hooks run once.
+
+Needs the first `core` release after 2.0.0-alpha.4 that has [#499] and [#500]. If one comes out before
+they're merged, only [#488]'s part applies, and `IVanillaPose.read` has no `scale` yet. The only shipped
+animator that uses the node is `main`'s for Player Animation Library ([#486]), which is for 26.1 and
+later and isn't copied here, so no shared asset or golden changes.
 
 - [ ] Build with that release (`core_version` in gradle.properties).
 - [ ] Copy the `core:vanilla_pose` passages of `misc/kumo-format.md` from `main` (the node in the list
-      of node types, and its entry under *Nodes*), saying that on 1.12.2 it poses nothing yet.
+      of node types, and its entry under *Nodes*, without [#486]'s paragraph on `mobends_pal:player`),
+      saying that on 1.12.2 it poses nothing yet.
 - [ ] Check that the animation lab passes without re-recording anything, and that an animator with a
       `core:vanilla_pose` node loads in the game, showing the layers below.
 - [ ] (Later) Give the entity data a vanilla pose (`IVanillaPose`) to make the node work here: the
       rotation, offset and scale of each bone that draw it where vanilla's `setRotationAngles` puts
-      its part, as `VanillaPoseReader` on `main` works them out. The mutators replace vanilla's parts
-      here, so the vanilla pose has to be read before they're posed, or from a copy. Give `root` the
-      entity's frame as `main` does since #500 (`DefinedRenderer.vanillaFrameAsRoot` solves for the
-      `root` that makes the bent draw match vanilla's: its whole-entity turns, the swimming tilt, the
-      golem's rock), so it fades and smooths as `root` does, and the renderer always draws a bent
-      entity its own way. `setEntityFrameVanilla`'s weight then only fades the sword trail. Read
-      `core:orientation` components (the held items) at rest.
+      its part, as `VanillaPoseReader` on `main` works them out ([#488], [#499]). The mutators replace
+      vanilla's parts here, so the vanilla pose has to be read before they're posed, or from a copy.
+      Read `core:orientation` components (the held items) at rest.
+- [ ] (Later) Give `root` the entity's frame, as [#500] does (`DefinedRenderer.vanillaFrameAsRoot`
+      solves for the `root` that makes the bent draw match vanilla's). 1.12.2 has no swimming pose, so
+      here that's the golem's rock (`undoVanillaRock`) and the sneak offsets. The renderer then always
+      draws a bent entity its own way, and `setEntityFrameVanilla`'s weight only fades the sword trail.
+
+[#486]: https://github.com/mobends/MoBends/pull/486
+[#488]: https://github.com/mobends/MoBends/pull/488
+[#499]: https://github.com/mobends/MoBends/pull/499
+[#500]: https://github.com/mobends/MoBends/pull/500
+[#501]: https://github.com/mobends/MoBends/pull/501
 
 ### #392: The pig zombie's variant for later versions
 
@@ -174,6 +187,27 @@ listed `head` with no keyframes snapped the head's rotation from the items befor
       wrap interpolate the short way." (this branch's copy differs elsewhere, so don't copy the whole
       file).
 - [ ] Run the animation lab. Its goldens shouldn't change (`main`'s didn't).
+
+### #520 Switches per Mo' Bends type
+
+1.12.2 gives the zombie and the husk one switch because they share a model. The same goes for
+spiders and cave spiders. Both models can stay as they are. This needs no new `core` release.
+
+- [ ] Take `zombie.json`, `husk.json`, `spider.json` and `cave_spider.json` from `main`'s
+      `bends/types/` together. The original selectors narrow to zombies and spiders. The new
+      types name the same models by key. Leave squid alone. 1.12.2 has no drowned or glow squid.
+- [ ] Give each type a Settings row with its own preview, switch and extensions. Keep model
+      options shared. Save `Animated` by type id in `CoreClientConfig`. Keep existing values for
+      matching ids and the pre-2.0 key lookup for the original types. New types start enabled.
+- [ ] Skip disabled types before choosing the winner, including for cached matches. Switching
+      a type off should immediately let the next match win, or leave the mob vanilla if none
+      matches. Keep `keepEntityAsVanilla` in effect across packs.
+- [ ] Note in the changelog that extensions for `mobends:zombie` and `mobends:spider` now cover
+      just those types. Authors who want the variants too add separate extensions for
+      `mobends:husk` and `mobends:cave_spider`. Don't retarget existing extensions.
+- [ ] Check the two new type ids and their model keys in the lab. In game, turn off zombies
+      and spiders. Husks and cave spiders should still bend after a restart. Turn off a
+      pack's higher-priority type and check that the built-in type takes over on the same mob.
 
 ## Other tasks
 
