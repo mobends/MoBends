@@ -144,22 +144,48 @@ listed `head` with no keyframes snapped the head's rotation from the items befor
       file).
 - [ ] Run the animation lab. Its goldens shouldn't change (`main`'s didn't).
 
-### #505: A bone can hang from a split bone's segment
+### [#505]: A bone can hang from a split bone's segment
 
-Doesn't need a new `core`. On `main` a bone in a model definition can hang from a segment of a split
-bone (a wrist with `"parent": "rightForeArm"` under a right arm split at the elbow): each segment
-records where it turns, chained from the segment before it, and a bone parented to one is placed
-from that pivot, with `"pivot"` or `"position"`. Here `DefinedMutator.createParts` only records whole
-bones' pivots, so such a bone has none to start from and the model can't be built. No built-in
-definition does it yet, but a pack's that does loads on `main`.
+A pack should be able to hang a wrist from the forearm (`"parent": "rightForeArm"`, under a right arm
+split at the elbow). Since [#505] each segment on `main` records where it turns, chained from the segment
+before it, and a bone parented to one is placed from there, with `"pivot"` or `"position"`. Here
+`DefinedMutator.createParts` only records whole bones' pivots, so such a bone has none to start from
+and the model can't be built. No built-in definition does it yet, but a pack's that does loads on
+`main`. Doesn't need a new `core`.
 
 - [ ] Port it from `main`: `BonePivots` (`core/definition`), and `DefinedMutator` placing a bone from
       `pivots.from(parent, position)` and `pivots.relativeTo(parent, pivot)`, with the split bone's
-      segments put in (`putSegments`) as `DefinedModelBuilder` does.
+      segments put in (`putSegments`) as `DefinedModelBuilder` does, once their positions are known.
+      The rest of [#505]'s `DefinedModelBuilder` change (`vanillaPartOfOrAbove`) has nothing to port: a
+      part here takes its texture size from the model, and is drawn by its parent.
 - [ ] Port the lab's `BonePivotsTest`, and take the `bones[].parent` row of `misc/kumo-format.md`
       from `main`.
 - [ ] Mention it in CHANGELOG.md, as `main` does under *Fixed*.
-- [ ] Check in the game that the split arms and legs still sit where they did.
+- [ ] Check in the game a pack's model with a bone under `rightForeArm`, on a bent arm, once with
+      `pivot` and once with `position`, and that the split arms and legs still sit where they did.
+
+[#505]: https://github.com/mobends/MoBends/pull/505
+
+### #520 Switches per Mo' Bends type
+
+1.12.2 gives the zombie and the husk one switch because they share a model. The same goes for
+spiders and cave spiders. Both models can stay as they are. This needs no new `core` release.
+
+- [ ] Take `zombie.json`, `husk.json`, `spider.json` and `cave_spider.json` from `main`'s
+      `bends/types/` together. The original selectors narrow to zombies and spiders. The new
+      types name the same models by key. Leave squid alone. 1.12.2 has no drowned or glow squid.
+- [ ] Give each type a Settings row with its own preview, switch and extensions. Keep model
+      options shared. Save `Animated` by type id in `CoreClientConfig`. Keep existing values for
+      matching ids and the pre-2.0 key lookup for the original types. New types start enabled.
+- [ ] Skip disabled types before choosing the winner, including for cached matches. Switching
+      a type off should immediately let the next match win, or leave the mob vanilla if none
+      matches. Keep `keepEntityAsVanilla` in effect across packs.
+- [ ] Note in the changelog that extensions for `mobends:zombie` and `mobends:spider` now cover
+      just those types. Authors who want the variants too add separate extensions for
+      `mobends:husk` and `mobends:cave_spider`. Don't retarget existing extensions.
+- [ ] Check the two new type ids and their model keys in the lab. In game, turn off zombies
+      and spiders. Husks and cave spiders should still bend after a restart. Turn off a
+      pack's higher-priority type and check that the built-in type takes over on the same mob.
 
 ## Other tasks
 
