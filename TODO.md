@@ -75,6 +75,47 @@ definition names `EntitySkeleton`, which the wither skeleton isn't (both extend 
       on its feet as the skeleton does, at its bigger size, and the Settings menu lists it with its
       own switch. The skeleton, the stray and the wither (the boss) are unchanged.
 
+### [#486]: Asking which mods are installed
+
+[#486] makes Mo' Bends follow only the player bones Player Animation Library (PAL) animates, so a
+one-arm wave keeps the walk. That part is for 26.1 and later and stays on `main`. What comes here is
+what packs can ask, so one pack can be for every version:
+
+- `core:mod_loaded` and `core:mod_version` ([#486]), which `core` has but the host has to tell what's
+  installed. Until it does, every use of them is a load error.
+- `mobends:compat_pal_animation_playing` ([#488]) and `mobends:compat_pal_bone_active` ([#486]), which
+  the mod registers. There's no PAL on 1.12.2, but an operation that isn't registered is a load error,
+  even under a condition that folds to false (a `@fallback` doesn't help).
+
+Needs the first `core` release after 2.0.0-alpha.4.
+
+- [ ] Bump `core_version` (gradle.properties) to that release.
+- [ ] In `Core.preInit`, next to `MinecraftVersion.set`, tell the core what's installed, from Forge's
+      mod list (asked when an expression is compiled, so after mod loading):
+      ```java
+      InstalledMods.set(modId -> {
+          ModContainer mod = Loader.instance().getIndexedModList().get(modId);
+          return mod == null ? null : mod.getVersion();
+      });
+      ```
+- [ ] Do the same in the lab's `LabBootstrap.ensure`, with no mods installed:
+      `InstalledMods.set(modId -> null);`.
+- [ ] Register both PAL operations in `DefaultAddon`, always false, as `PalOperations.register` on
+      `main` does before 26.1. `compat_pal_bone_active` takes one of PAL's six bone names, and any other
+      is still a load error. Leave `PalAnimations`, `PalAnimationTest` and `assets/mobends_pal` on
+      `main`: they're for 26.1 and later.
+- [ ] Document the four operations in `misc/kumo-format.md` as on `main` (the operations table under
+      *Expressions*, the paragraph after `core:minecraft_version`'s, the registered operations table,
+      the selector-safe table, and the `@variants` row), and mention them in CHANGELOG.md.
+- [ ] Check in the game, with a pack whose player extension has a layer under
+      `{"core:mod_loaded": ["mobends"]}` and one under `{"core:mod_loaded": ["bettercombat"]}`: only the
+      first plays. Then with `misc/examples/vanilla-pose-extension` from `main` (copied into
+      `resourcepacks`): it loads without an error, and the player bends as without it. The Compat+ pack
+      is empty since [#486], so there's nothing to check with it.
+
+[#486]: https://github.com/mobends/MoBends/pull/486
+[#488]: https://github.com/mobends/MoBends/pull/488
+
 ### #492: `@when` on type and extension files
 
 Doesn't need a new `core`. On `main` a type or extension file can say which Minecraft versions it's
@@ -144,35 +185,26 @@ listed `head` with no keyframes snapped the head's rotation from the items befor
       file).
 - [ ] Run the animation lab. Its goldens shouldn't change (`main`'s didn't).
 
-### #486: Asking which mods are installed
+### #520 Switches per Mo' Bends type
 
-Needs the first `core` with `InstalledMods` (the release after `core-2.0.0-alpha.4`). On `main`, KUMO
-can ask which mods are installed: `core:mod_loaded` and `core:mod_version` are the core's, like
-`core:minecraft_version`, and the host tells the core what's installed at start-up. Without that call
-here, every use of them is a load error on 1.12.2: the Mo' Bends Compat+ pack (`misc/compat-plus-pack`
-on `main`) would be left out with an error instead of loading and doing nothing.
+1.12.2 gives the zombie and the husk one switch because they share a model. The same goes for
+spiders and cave spiders. Both models can stay as they are. This needs no new `core` release.
 
-- [ ] Bump `core_version` in `gradle.properties` to that release.
-- [ ] In `Core.preInit`, next to `MinecraftVersion.set`, tell the core what's installed, from Forge's
-      mod list (asked when an expression is compiled, so after mod loading):
-      ```java
-      InstalledMods.set(modId -> {
-          ModContainer mod = Loader.instance().getIndexedModList().get(modId);
-          return mod == null ? null : mod.getVersion();
-      });
-      ```
-- [ ] Do the same in the lab's `LabBootstrap.ensure`, with no mods installed:
-      `InstalledMods.set(modId -> null);`.
-- [ ] Register `mobends:compat_pal_animation_playing` in `DefaultAddon`, holding for nothing: there's
-      no Player Animation Library on 1.12.2, but the Compat+ pack names it, and an operation that
-      isn't registered is a load error even under a condition that folds to false (a `@fallback`
-      doesn't help). A boolean entity reader on `EntityPlayer` that returns `false` does.
-- [ ] Document the three operations in `misc/kumo-format.md` as on `main` (the operations table under
-      *Expressions*, the paragraph after `core:minecraft_version`'s, the registered operations table,
-      the selector-safe table, and the `@variants` row), and mention them in CHANGELOG.md.
-- [ ] Check in the game with the Compat+ pack from `main` (copied into `resourcepacks`, not linked):
-      it loads without an error, and the player bends as without it. Its only layer holds where
-      Better Combat is installed, which it never is on 1.12.2.
+- [ ] Take `zombie.json`, `husk.json`, `spider.json` and `cave_spider.json` from `main`'s
+      `bends/types/` together. The original selectors narrow to zombies and spiders. The new
+      types name the same models by key. Leave squid alone. 1.12.2 has no drowned or glow squid.
+- [ ] Give each type a Settings row with its own preview, switch and extensions. Keep model
+      options shared. Save `Animated` by type id in `CoreClientConfig`. Keep existing values for
+      matching ids and the pre-2.0 key lookup for the original types. New types start enabled.
+- [ ] Skip disabled types before choosing the winner, including for cached matches. Switching
+      a type off should immediately let the next match win, or leave the mob vanilla if none
+      matches. Keep `keepEntityAsVanilla` in effect across packs.
+- [ ] Note in the changelog that extensions for `mobends:zombie` and `mobends:spider` now cover
+      just those types. Authors who want the variants too add separate extensions for
+      `mobends:husk` and `mobends:cave_spider`. Don't retarget existing extensions.
+- [ ] Check the two new type ids and their model keys in the lab. In game, turn off zombies
+      and spiders. Husks and cave spiders should still bend after a restart. Turn off a
+      pack's higher-priority type and check that the built-in type takes over on the same mob.
 
 ## Other tasks
 
