@@ -60,41 +60,88 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
-### #506: A layer's smoothing stays in that layer
+### [#503], [#504], [#506]: A layer's smoothing stays in that layer
 
-Needs the first `core` release with it (after 2.0.0-alpha.4). On `main`, a rotation, part offset or
-`root`/`center` position a layer writes outright gets that layer's smoothing (an item's, the node's
-or the layer's) or the bone's base smoothing, not what the layers beneath smoothed it by. A relative
-write, an axis an `override` leaves out and a layer fading out still smooth as the layers below do,
-and so do `core:step_turn`, the IK drivers and an `override` clip while their `weight` blends them
-in. A node's or layer's `smoothing` only reaches the channels the node writes, a number or
-`@default` too (it set both channels of a `root` or `center` the node posed at all). The built-in
-animators' upper layers relied on what they took from below, so on `main` each such node now gives
-those bones the rotation smoothing it used to take (the planted feet need none), 15 of the lab's
-goldens and 4 of the Legacy pack's were re-recorded, and new scenarios cover upper layers over
-walking, sprinting, jumping and sneaking. The animators come here as shared assets.
+Three changes to which smoothing a bone gets, all in `core`:
 
-- [ ] Bump `core_version` (gradle.properties) to that release, and copy the shared assets from a
-      `main` commit that has #506 (`misc/shared-assets.sh copy <ref>`), with the groups that copy
-      needs done first (#485's ids).
+- **[#503]**: a smoothed `root` or `center` position glides over a layer below that writes it without
+  smoothing. It jumped to its target every frame.
+- **[#504]**: a `root` or `center` position nothing smooths gets the model definition's base smoothing.
+  It was applied as is, so keyframed root motion couldn't be eased that way.
+- **[#506]**: a rotation, part offset or `root`/`center` position a layer writes outright gets that layer's
+  smoothing (an item's, the node's or the layer's) or the bone's base smoothing, not what the layers
+  beneath smoothed it by. An upper layer used to ease at its neighbours' values: the arm of
+  `core:vanilla_pose` ([#488]) eased by the walk below it. A relative write, an axis an `override` leaves
+  out and a layer fading out still smooth as the layers below do, and so do `core:step_turn`, the IK
+  drivers and an `override` clip while their `weight` blends them in. A node's or layer's `smoothing`
+  only reaches the channels the node writes, a number or `@default` too.
+
+The built-in animators' upper layers relied on what they took from below, so in [#506] each such node
+gives those bones the rotation smoothing it used to take. The animators
+come here as shared assets.
+
+Needs the first `core` release after 2.0.0-alpha.4.
+
+- [ ] Bump `core_version` (gradle.properties) to that release, and in the same pull request copy the
+      shared assets from `main` at [#520]'s commit or later
+      (`misc/shared-assets.sh copy 0f41e1e7781438e2e27240226deddb94e4282b34`). One copy brings the animators of [#473], [#506] and [#518] and [#520]'s type files, so do those groups'
+      steps with it. Copying before the bump also loads, but moves the goldens below on the old `core`.
 - [ ] Take `animation-lab/tools/gen_animators.ts` from the same `main` commit (it isn't a shared
       asset, but it generates the animators the shared ones replace here: `NODE_SMOOTHING` writes
-      #506's node entries) and check that `./gradlew generateAnimators` leaves `git status` clean.
-- [ ] Port the lab scenarios `main` added with it (`Scenarios.java`, *Upper layers over a moving
-      body*: `sword_combo_walking` and `sprint_jump_sneak_hits` for the player and the skeleton,
-      `shield_and_eat` and its left-handed one, the skeleton's `punch_and_tool`, and the villager's
-      `jump_stand_walk` with a `VILLAGER` entity kind), and `CompareKumo`'s `--legacy`. Record their
-      goldens with the new `core` and the shared assets.
+      [#506]'s node entries) and check that `./gradlew generateAnimators` leaves `git status` clean.
+- [ ] Port the lab scenarios [#506] added (`Scenarios.java`, *Upper layers over a moving body*):
+      `sword_combo_walking` and `sprint_jump_sneak_hits` for the player and the skeleton, the skeleton's
+      `punch_and_tool`, and the villager's `jump_stand_walk` with a `VILLAGER` entity kind, and
+      `CompareKumo`'s `--legacy`. Record their goldens with the new `core` and the shared assets.
+- [ ] `shield_and_eat` and its left-handed one need the off hand, which 1.8.9 lacks: add the player's
+      and the skeleton's to `LaterVersionsOnlyTest`. To cover those nodes here, add a player scenario
+      that blocks with the sword and then eats from the main hand, both while walking.
 - [ ] Copy from `misc/kumo-format.md` on `main`: the *A layer's smoothing stays in that layer*
-      bullet and the reworded offset vector bullet after it (#503's "isn't a snap" sentence, #504's
-      root smoothing one) under *Semantics worth knowing*, and the `weight` bullets of
-      `core:step_turn` and the IK drivers and the clip's `weight` paragraph. Mention it in
-      CHANGELOG.md.
+      bullet ([#506]) and the reworded offset vector bullet after it ([#503]'s "isn't a snap" sentence)
+      under *Semantics worth knowing*, and the `weight` bullets of `core:step_turn` and the IK drivers
+      and the clip's `weight` paragraph ([#506]). [#504]'s own sentence is gone from `main`: [#506]'s
+      bullet covers it. Mention all three in CHANGELOG.md, with what a pack has to change: a layer that
+      relied on the layers below to ease its bones needs a `smoothing` of its own.
 - [ ] Run the animation lab and re-record the goldens that move (`./gradlew record`), saying why in
-      the commit. Where 1.8.9's scenarios differ from `main`'s, check that what moved is small (on
-      `main`, against the old engine, the worst is 13.5° on one frame, eating while walking).
+      the commit. With `main`'s `core` and animators as of [#486], only the player's `sword_combo` (9.3°
+      on the whirl's first frame) and `bow_and_eat` (2°) moved, and the same two of the Legacy pack's
+      (5.5° at most). If another one does, find out why first.
 - [ ] Check in the game that the player's sword, bow, torch and riding, and the planted feet of the
-      walking mobs, look as before.
+      walking mobs, look as before. [#506] wasn't checked in the game on `main`.
+
+[#473]: https://github.com/mobends/MoBends/pull/473
+[#486]: https://github.com/mobends/MoBends/pull/486
+[#488]: https://github.com/mobends/MoBends/pull/488
+[#503]: https://github.com/mobends/MoBends/pull/503
+[#504]: https://github.com/mobends/MoBends/pull/504
+[#506]: https://github.com/mobends/MoBends/pull/506
+[#518]: https://github.com/mobends/MoBends/pull/518
+[#520]: https://github.com/mobends/MoBends/pull/520
+
+### #520 Switches per Mo' Bends type
+
+The next shared asset copy splits cave spiders out of `mobends:spider`. 1.8.9 already maps
+`CaveSpider` to `minecraft:cave_spider` and can read a model by key. The Settings window still
+gives both spiders one switch. This needs no new `core` release.
+
+- [ ] Copy the shared assets from #520 or a later commit on `main`, e.g.
+      `misc/shared-assets.sh copy 0f41e1e7781438e2e27240226deddb94e4282b34`. Keep the files unchanged.
+      `mobends:cave_spider` uses the `mobends:spider` model. The husk, drowned and glow squid
+      selectors have no match on 1.8.9.
+- [ ] Give each type a Settings row with its own switch, preview and extensions. Keep
+      model options shared. Save `Animated` by type id in `CoreClientConfig`. Keep the pre-2.0
+      key lookup for the original types. A saved `mobends:spider` value stays with the spider,
+      and `mobends:cave_spider` starts enabled.
+- [ ] Skip disabled types before choosing the winner, including for cached matches. Switching
+      a type off should immediately let the next match win, or leave the mob vanilla if none
+      matches. Keep `keepEntityAsVanilla` in effect across packs.
+- [ ] Mention in the changelog that extensions for `mobends:spider` now cover regular spiders
+      only. Authors who want both add a separate extension for `mobends:cave_spider`. Don't
+      retarget existing extensions.
+- [ ] Run `misc/shared-assets.sh check`, the build and the lab. Check the cave spider's type id
+      and model key in the lab. In game, turn off spiders and check that cave spiders still
+      bend after a restart. Disable a pack's higher-priority type and check that the built-in
+      type takes over on the same mob.
 
 ## Other tasks
 
