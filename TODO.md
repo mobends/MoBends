@@ -42,6 +42,24 @@ request on `main` that makes such a change comes with a pull request here that a
 under the `main` PR's number (see CONTRIBUTING.md, *Branches*). Steps that need a new `core` wait for
 its release; the others can be done right away. Once a group is done and merged here, delete it.
 
+### [#457]: A clip's bone with no keyframes doesn't count as written
+
+A snapping clip that listed `head` with no keyframes snapped the head's rotation from the items before
+it. Since [#457] such a bone (an empty list, or none given: `{"head": {}}`, which failed to load) doesn't
+count as written by the clip item, so its `@snap` and `@smoothing` leave it alone. All of it is in
+`core`; no asset changes. [#473] builds on it: naming such a bone in the item's `@smoothing` is a load
+error.
+
+Needs the first `core` release after 2.0.0-alpha.4.
+
+- [ ] Bump `core_version` (gradle.properties) to that release.
+- [ ] Copy the sentence `misc/kumo-format.md` adds on `main` after "Keyframes straddling the ±180°
+      wrap interpolate the short way.", and mention the fix in CHANGELOG.md.
+- [ ] Run the animation lab. Its goldens shouldn't change for this one (`main`'s didn't).
+
+[#457]: https://github.com/mobends/MoBends/pull/457
+[#473]: https://github.com/mobends/MoBends/pull/473
+
 ### #492: `@when` on type and extension files
 
 Doesn't need a new `core`. On `main` a type or extension file can say which Minecraft versions it's
@@ -60,17 +78,30 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
-### #457: A clip's bone with no keyframes doesn't count as written
+### #520 Switches per Mo' Bends type
 
-Needs the first `core` release after 2.0.0-alpha.4. On `main` a clip's bone with no keyframes (an
-empty list, or none given: `{"head": {}}`, which failed to load) no longer counts as written by the
-clip item: its `@snap` and `@smoothing` leave that bone alone. All of it is in `core`; no asset
-changes.
+The next shared asset copy splits cave spiders out of `mobends:spider`. 1.8.9 already maps
+`CaveSpider` to `minecraft:cave_spider` and can read a model by key. The Settings window still
+gives both spiders one switch. This needs no new `core` release.
 
-- [ ] Bump `core_version` (gradle.properties) to that release.
-- [ ] Copy the sentence `misc/kumo-format.md` adds on `main` after "Keyframes straddling the ±180°
-      wrap interpolate the short way."
-- [ ] Run the animation lab. Its goldens shouldn't change (`main`'s didn't).
+- [ ] Copy the shared assets from #520 or a later commit on `main`, e.g.
+      `misc/shared-assets.sh copy 0f41e1e7781438e2e27240226deddb94e4282b34`. Keep the files unchanged.
+      `mobends:cave_spider` uses the `mobends:spider` model. The husk, drowned and glow squid
+      selectors have no match on 1.8.9.
+- [ ] Give each type a Settings row with its own switch, preview and extensions. Keep
+      model options shared. Save `Animated` by type id in `CoreClientConfig`. Keep the pre-2.0
+      key lookup for the original types. A saved `mobends:spider` value stays with the spider,
+      and `mobends:cave_spider` starts enabled.
+- [ ] Skip disabled types before choosing the winner, including for cached matches. Switching
+      a type off should immediately let the next match win, or leave the mob vanilla if none
+      matches. Keep `keepEntityAsVanilla` in effect across packs.
+- [ ] Mention in the changelog that extensions for `mobends:spider` now cover regular spiders
+      only. Authors who want both add a separate extension for `mobends:cave_spider`. Don't
+      retarget existing extensions.
+- [ ] Run `misc/shared-assets.sh check`, the build and the lab. Check the cave spider's type id
+      and model key in the lab. In game, turn off spiders and check that cave spiders still
+      bend after a restart. Disable a pack's higher-priority type and check that the built-in
+      type takes over on the same mob.
 
 ## Other tasks
 
