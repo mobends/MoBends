@@ -3,7 +3,7 @@
   "extends": "mobends:bends/animators/biped.json",
   "layers": [
     {
-      "@when": {"eq": ["entity.animationSet", 0]},
+      "@when": {"and": [{"eq": ["entity.animationSet", 0]}, {"not": ["entityIsRiding"]}]},
       "defaultOnEntry": "lean",
       "nodes": {
         "lean": {
@@ -26,7 +26,7 @@
       }
     },
     {
-      "@when": {"eq": ["entity.animationSet", 1]},
+      "@when": {"and": [{"eq": ["entity.animationSet", 1]}, {"not": ["entityIsRiding"]}]},
       "defaultOnEntry": "stumble",
       "nodes": {
         "stumble": {
@@ -85,7 +85,7 @@
               {
                 "core:accumulate": {
                   "inout": "node.onFeet",
-                  "rate": {"if": [{"or": ["animator.jumping", {"not": ["entityIsStandingStill"]}]}, -0.5, 4]},
+                  "rate": {"if": ["animator.standing", 4, -0.5]},
                   "min": 0,
                   "max": 1
                 }

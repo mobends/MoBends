@@ -7,6 +7,7 @@
 - Type and extension files can say which Minecraft versions they're for, with `@when`
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
+- Zombies, skeletons, zombified piglins and villagers sit when riding a mob, a boat or a minecart.
 - Strays, bogged (1.21.1 and up) and parched (26.3) are animated like skeletons, and the clothes of
   strays and bogged bend with them. Each has its own switch in Settings. An extension for
   `mobends:skeleton` doesn't affect them: add separate ones for `mobends:stray`, `mobends:bogged`
