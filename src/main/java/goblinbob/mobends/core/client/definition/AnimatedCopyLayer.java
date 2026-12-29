@@ -15,8 +15,8 @@ import java.util.logging.Level;
 
 /**
  * A vanilla layer that draws its own copy of the mob's model (the sheep's wool, a charged
- * creeper's armour), drawn animated: the copy is mutated by the mob's model definition, as the
- * main model is, cut where the main model's segments are, and posed from the entity's data before
+ * creeper's armour, the stray's clothes), drawn animated: the copy is mutated by the mob's model
+ * definition, as the main model is, cut where the main model's segments are, and posed from the entity's data before
  * the vanilla layer draws it. The copy is mutated only while this layer draws it: the vanilla layer,
  * drawing a vanilla mob, draws the vanilla copy.
  */

@@ -2,6 +2,7 @@ package goblinbob.mobends.core.definition;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import goblinbob.mobends.core.client.PackTrust;
@@ -66,9 +67,22 @@ public class ModelDefinitions
         {
             throw new MalformedKumoTemplateException("The model definition it extends can't be read: " + e.getMessage());
         }
-        EntityModelDefinition definition = GSON.fromJson(resolved, EntityModelDefinition.class);
+        EntityModelDefinition definition = fromJson(resolved);
         definition.validate();
         return definition;
+    }
+
+    private static EntityModelDefinition fromJson(JsonObject json)
+    {
+        JsonElement entity = json.get("entity");
+        if (entity != null && entity.isJsonPrimitive())
+        {
+            // One name stands for a list of it.
+            JsonArray names = new JsonArray();
+            names.add(entity);
+            json.add("entity", names);
+        }
+        return GSON.fromJson(json, EntityModelDefinition.class);
     }
 
     private static JsonObject check(JsonElement json) throws MalformedKumoTemplateException
@@ -121,7 +135,7 @@ public class ModelDefinitions
             Resolved resolved = resolve(check(GsonResources.read(location, GSON, JsonElement.class)), visiting);
             try
             {
-                definition = GSON.fromJson(resolved.json, EntityModelDefinition.class);
+                definition = fromJson(resolved.json);
             }
             catch (com.google.gson.JsonParseException | IllegalStateException e)
             {

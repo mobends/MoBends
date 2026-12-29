@@ -133,8 +133,8 @@ public class EntityType implements TypeOrder.Ranked
     }
 
     /**
-     * What this type does to the entity, or null if it can't apply to it (a model made for another
-     * entity class).
+     * What this type does to the entity, or null if it can't apply to it (a model made for other
+     * entities).
      */
     @Nullable
     EntityTypeRegistry.Selection selectionFor(EntityLivingBase entity)
@@ -143,7 +143,7 @@ public class EntityType implements TypeOrder.Ranked
         {
             return vanillaSelection;
         }
-        if (model == null || !model.entityClass.isInstance(entity))
+        if (model == null || !model.animates(entity))
         {
             return null;
         }

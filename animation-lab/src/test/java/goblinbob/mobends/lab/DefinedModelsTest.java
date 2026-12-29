@@ -114,7 +114,7 @@ public class DefinedModelsTest
     {
         try
         {
-            return (EntityLivingBase) Class.forName(definition.entity).getConstructor(World.class).newInstance(world);
+            return (EntityLivingBase) Class.forName(definition.entity.get(0)).getConstructor(World.class).newInstance(world);
         }
         catch (ClassNotFoundException e)
         {

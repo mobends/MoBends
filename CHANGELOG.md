@@ -4,6 +4,10 @@
 
 ### Added
 
+- Strays are animated like skeletons, clothes included. They share the skeletons' switch for now.
+- A model definition's `entity` can be a list, and name entities by registry id (`minecraft:stray`)
+  besides by class. Names Minecraft 1.12.2 doesn't know are skipped, so one definition can be for
+  several versions.
 - Addon API: `INodeState.resetClock`, called before a node's scope is made, and
   `PoseWriter.scaleSoFar`, a bone's scale as the items before have left it.
 

@@ -31,6 +31,7 @@ import net.minecraft.client.renderer.entity.layers.LayerCustomHead;
 import net.minecraft.client.renderer.entity.layers.LayerElytra;
 import net.minecraft.client.renderer.entity.layers.LayerHeldItem;
 import net.minecraft.client.renderer.entity.layers.LayerSheepWool;
+import net.minecraft.client.renderer.entity.layers.LayerStrayClothing;
 
 public class DefaultAddon implements IAddon
 {
@@ -61,6 +62,7 @@ public class DefaultAddon implements IAddon
 		// Layers that draw their own copy of the model, drawn animated.
 		registry.registerLayer("creeper_charge", LayerCreeperCharge.class, AnimatedCopyLayer::new);
 		registry.registerLayer("sheep_wool", LayerSheepWool.class, AnimatedCopyLayer::new);
+		registry.registerLayer("stray_clothing", LayerStrayClothing.class, AnimatedCopyLayer::new);
 	}
 
 	@Override

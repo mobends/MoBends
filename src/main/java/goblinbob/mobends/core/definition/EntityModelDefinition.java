@@ -31,8 +31,17 @@ public class EntityModelDefinition
     /** The {@code formatVersion} a model definition has to have (see {@link goblinbob.mobends.core.util.FormatVersion}). */
     public static final int FORMAT_VERSION = 2;
 
-    /** Fully qualified entity class, e.g. {@code net.minecraft.entity.passive.EntityCow}. */
-    public String entity;
+    /**
+     * The entities it's for, one name or a list, each:
+     * <ul>
+     *   <li>a fully qualified class ({@code net.minecraft.entity.passive.EntityCow}): the entities of
+     *   that class and its subclasses;</li>
+     *   <li>a registry id ({@code minecraft:cow}): the entities of that type alone.</li>
+     * </ul>
+     * Names this version doesn't know (another version's mob, a mod that isn't installed) are
+     * skipped, see {@link NamedEntities}.
+     */
+    public List<String> entity;
 
     /** Optional: only models of this class (or a subclass) are mutated. */
     public String model;
@@ -176,7 +185,7 @@ public class EntityModelDefinition
 
     public void validate() throws MalformedKumoTemplateException
     {
-        if (entity == null) throw new MalformedKumoTemplateException("A model definition needs an 'entity' class.");
+        if (entity == null || entity.isEmpty() || entity.contains(null)) throw new MalformedKumoTemplateException("A model definition needs an 'entity': a class or a registry id, or a list of them.");
         if (animator == null) throw new MalformedKumoTemplateException("A model definition needs an 'animator'.");
         if (bones.isEmpty()) throw new MalformedKumoTemplateException("A model definition needs 'bones'.");
         OptionTemplate.validate(options, "the model definition");

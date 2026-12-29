@@ -1085,7 +1085,7 @@ The chicken's definition also declares the values its animator reads, over the e
 |---|---|
 | `formatVersion` | `2` (the index, `{"formatVersion": 2, "models": [...]}`, has one too) |
 | `extends` | another model definition (`mobends:bends/models/zombie.json`) this one is, with its own on top: a bone of the same name replaces the other's where it stands and new ones come after; `@define` adds names (declaring one the other declares is an error); each `@on` list runs the other's statements first; `components`, `layers`, `childBones`, `smoothing`, `renderer` and `options` merge key by key; anything else is its own if it has it. The zombie villager and the zombie pigman extend the zombie. A chain with a resource pack's file in it is untrusted |
-| `entity` | the entity class; `model` (optional) restricts mutation to that model class and its subclasses |
+| `entity` | the entities it's for: a class (its subclasses too) or a registry id (`minecraft:cow`, the entities of that type alone), or a list of them (`["net.minecraft.entity.monster.EntitySkeleton", "minecraft:stray"]`). Names 1.12.2 doesn't know are skipped, as long as it knows one. The first one it knows names the model's key and is its preview. Players are named by class. `model` (optional) restricts mutation to that model class and its subclasses |
 | `animator` | the animator asset; `key` / `unlocalizedName` override the registry's |
 | `bones[].vanilla` | the vanilla part the bone takes over: `field` is the model's field by its development (MCP) name (see *Field names* below), `element` its index for array fields, `index` an optional fallback position in the model's box list (creation order). Every field or array slot that holds the part is replaced, found by identity. |
 | `bones[].parent` | renders the bone inside another one; `position` is then relative to the parent. A stand-in takes the vanilla slot: it draws nothing, but what vanilla does through the field reaches the bone (its visibility, such as a player's skin-part toggles, and `postRender`, where vanilla attaches held items and hats) |
@@ -1097,7 +1097,7 @@ The chicken's definition also declares the values its animator reads, over the e
 | `bones[].restRotation` | constant X, Y, Z degrees the vanilla model held the part at (`setRotationAngles` constants), applied before the animated rotation |
 | `bones[].split` | cuts the part's boxes along `axis` at the `at` fractions; each cut adds a bone named in `names`, a child of the previous segment pivoting at the cut, with the matching strip of the texture. Knees, elbows, tail and tentacle joints. `hinge` puts the joints on an edge of the cut instead of its middle: `front` / `back` (-Z / +Z) or `top` / `bottom` (-Y / +Y). A joint hinges on the side opposite to where it bends (a knee at the front, an elbow at the back), so the segments stay joined when it bends. `caps: true` draws the faces at the cuts, closing each segment (a bent knee shows no gap). What vanilla attaches to the bone (`postRender`) follows every segment: a held item follows the forearm. |
 | `components` | what the entity's data carries besides its bones, name to kind: `core:orientation` (a smoothed rotation animators pose as a bone, such as `rightHeldItem`), `mobends:sword_trail` (`swordTrail`), `mobends:cape_wave` (`capeWave`), `mobends:spider_legs` (`legs`: where the spider's feet are planted, which its leg drivers share). Layers and drivers find them by these names. A component can't have a bone's name |
-| `layers` | the renderer layers the model draws with, id to options: `mobends:armor`, `mobends:held_item`, `mobends:custom_head` (`{"bone": "head"}`), `mobends:cape`, `mobends:elytra` replace vanilla's (which draw their own unanimated copies of the model); `mobends:creeper_charge` and `mobends:sheep_wool` replace the layers that draw their own copy of the model (a charged creeper's armour, the sheep's wool): the copy is mutated by the same definition and posed from the entity's data before the vanilla layer draws it; `mobends:accessories` and `mobends:wolf_misc` (the wolf's mouth and tongue, hung from its `head`, `nose`, `mouth` and `tongue` bones) are added. Armour follows the bones named as a biped's (`body`, `head`, `leftArm`, `leftForeArm`, ...), the held item `rightHeldItem` / `leftHeldItem`, the cape `body` and `cape`. A vanilla layer no entry replaces is kept |
+| `layers` | the renderer layers the model draws with, id to options: `mobends:armor`, `mobends:held_item`, `mobends:custom_head` (`{"bone": "head"}`), `mobends:cape`, `mobends:elytra` replace vanilla's (which draw their own unanimated copies of the model); `mobends:creeper_charge`, `mobends:sheep_wool` and `mobends:stray_clothing` replace the layers that draw their own copy of the model (a charged creeper's armour, the sheep's wool, the stray's clothes): the copy is mutated by the same definition and posed from the entity's data before the vanilla layer draws it; `mobends:accessories` and `mobends:wolf_misc` (the wolf's mouth and tongue, hung from its `head`, `nose`, `mouth` and `tongue` bones) are added. Armour follows the bones named as a biped's (`body`, `head`, `leftArm`, `leftForeArm`, ...), the held item `rightHeldItem` / `leftHeldItem`, the cape `body` and `cape`. A vanilla layer no entry replaces is kept |
 | `smoothing` | a bone's base smoothing (ticks), what it gets in a frame where nothing in the animator smooths it (otherwise 0, at once), by name: a bone, a component, `root` or `center`. A number smooths both the rotation and the position; `{"rotation": 0.5, "position": [3, 1.7, 3]}` gives them apart (the position one number or one per axis; a part left out keeps its own). A part's position has none by default, applied as is. The player's animator is tuned for `root` at 0.5 |
 | `center` | where the renderer turns the `center` bone about: `{"pivot": [x, y, z]}`, in model units from the entity's feet (+Y up), scaled with the model on a baby; half the entity's height without it. A bone can't be named `root` or `center` |
 | `renderer` | how the model is drawn: `sneakOffset` (model units the model is raised while the entity sneaks: vanilla lowers a sneaking player, and the bent sneak pose needs it higher), `flyingSneakOffset` (the same while a player flies; default `sneakOffset`), `undoVanillaRock` (the renderer turns the model back from the rock vanilla gives a walking iron golem, so the animator has the whole model to itself). The first-person hand is never bent: it's vanilla's, posed as vanilla poses it |
@@ -1121,7 +1121,7 @@ The player, the zombie, the skeleton, the zombie villager, the zombie pigman, th
 spider and the wolf are model definitions too (`player`, `zombie`, `skeleton`, `zombie_villager`,
 `pig_zombie`, `squid`, `spider`, `wolf`), each given by a type file as the others are. The
 zombie's type also names the husk and the spider's the cave spider, whose classes their
-definitions accept. Their bodies bend at the hips, their limbs at elbows and knees (the
+definitions accept. The stray has a type of its own, on the skeleton's model. Their bodies bend at the hips, their limbs at elbows and knees (the
 player's sleeves and trousers ride them), and they declare the components, layers, renderer
 settings and entity values their animators and layers use (the zombie's animation set and
 walking style, the squid's tentacle phase, the spider's crawl). The squid's tentacles are cut
@@ -1158,9 +1158,9 @@ A vanilla field the tables lack falls back to reflection too, which works in dev
 field, or a step through a vanilla object field (`ridingEntity`), is found in development only:
 in the game it takes its `@fallback`.
 
-Layers that draw their own copy of the model (the sheep's wool, a charged creeper's armour) are
-replaced by `mobends:sheep_wool` and `mobends:creeper_charge` (see `layers`), which mutate the
-copy by the mob's definition and pose it as the mob is.
+Layers that draw their own copy of the model (the sheep's wool, a charged creeper's armour, the
+stray's clothes) are replaced by `mobends:sheep_wool`, `mobends:creeper_charge` and
+`mobends:stray_clothing` (see `layers`), which mutate the copy by the mob's definition and pose it as the mob is.
 
 # Entity types and selectors
 
@@ -1196,8 +1196,8 @@ Java addon is needed unless it brings its own operations or drivers.
 | `animator` | optional: the animator asset. Absent: the model's own animator |
 | `options` | optional: options the user sets in the Mo' Bends menu, which the type's animator reads as `option.x`, besides its model definition's (see *Options*) |
 
-A type applies to an entity only if its model fits the entity's class (the definition's
-`entity`, a class and its subclasses): a type never gives its model to another mob, whatever its
+A type applies to an entity only if its model is for it (the definition's `entity` names it, by
+class or by id): a type never gives its model to another mob, whatever its
 selector says. A `vanilla` type fits any entity. Which entities get a model is the selector's to
 say: a definition for `EntityZombie` accepts the husk, and Mo' Bends' zombie type names it
 (`{"core:entity_type": ["minecraft:zombie", "minecraft:husk"]}`). Another mod's subclass of a

@@ -22,7 +22,8 @@ or a pack's type file adds or overrides (the same id). No mob is registered in c
 
 Every type names its `model`: a bender key (`mobends:player`), a model definition, or `vanilla`.
 Which entities get it is up to its selector, so a subclass bends only when a type names it: the
-zombie's type names the husk, the spider's the cave spider. `EntityTypeRegistry` reads every type
+zombie's type names the husk, the spider's the cave spider, and the stray has its own type on the
+skeleton's model. `EntityTypeRegistry` reads every type
 file and makes every model one names by path before it builds any type, so a type naming a model
 by key (`mobends:zombie`) finds it whatever order the packs were read in.
 
@@ -68,7 +69,8 @@ cape, elytra), and renderer settings (the sneak offset, the bones at rest in fir
 `misc/kumo-format.md`, *Model definitions*).
 
 Render layers that draw their own copy of the model (the sheep's wool, a charged creeper's
-armour) are replaced by `AnimatedCopyLayer`s (`mobends:sheep_wool`, `mobends:creeper_charge`),
+armour, the stray's clothes) are replaced by `AnimatedCopyLayer`s (`mobends:sheep_wool`,
+`mobends:creeper_charge`, `mobends:stray_clothing`),
 which mutate the copy by the same definition and pose it as the mob is.
 
 ### Vanilla field names in production
