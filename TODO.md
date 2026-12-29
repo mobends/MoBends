@@ -169,6 +169,64 @@ smoothing moved onto the items that write those bones, and it comes here as shar
 [#518]: https://github.com/mobends/MoBends/pull/518
 [#520]: https://github.com/mobends/MoBends/pull/520
 
+### [#503], [#504], [#506]: A layer's smoothing stays in that layer
+
+Three changes to which smoothing a bone gets, all in `core`:
+
+- **[#503]**: a smoothed `root` or `center` position glides over a layer below that writes it without
+  smoothing. It jumped to its target every frame.
+- **[#504]**: a `root` or `center` position nothing smooths gets the model definition's base smoothing.
+  It was applied as is, so keyframed root motion couldn't be eased that way.
+- **[#506]**: a rotation, part offset or `root`/`center` position a layer writes outright gets that layer's
+  smoothing (an item's, the node's or the layer's) or the bone's base smoothing, not what the layers
+  beneath smoothed it by. An upper layer used to ease at its neighbours' values: the arm of
+  `core:vanilla_pose` ([#488]) eased by the walk below it. A relative write, an axis an `override` leaves
+  out and a layer fading out still smooth as the layers below do, and so do `core:step_turn`, the IK
+  drivers and an `override` clip while their `weight` blends them in. A node's or layer's `smoothing`
+  only reaches the channels the node writes, a number or `@default` too.
+
+The built-in animators' upper layers relied on what they took from below, so in [#506] each such node
+gives those bones the rotation smoothing it used to take. The animators
+come here as shared assets.
+
+Needs the first `core` release after 2.0.0-alpha.4.
+
+- [ ] Bump `core_version` (gradle.properties) to that release, and in the same pull request copy the
+      shared assets from `main` at [#520]'s commit or later
+      (`misc/shared-assets.sh copy 0f41e1e7781438e2e27240226deddb94e4282b34`). One copy brings the animators of [#473], [#506] and [#518] and [#520]'s type files, so do those groups'
+      steps with it. Copying before the bump also loads, but moves the goldens below on the old `core`.
+- [ ] Take `animation-lab/tools/gen_animators.ts` from the same `main` commit (it isn't a shared
+      asset, but it generates the animators the shared ones replace here: `NODE_SMOOTHING` writes
+      [#506]'s node entries) and check that `./gradlew generateAnimators` leaves `git status` clean.
+- [ ] Port the lab scenarios [#506] added (`Scenarios.java`, *Upper layers over a moving body*):
+      `sword_combo_walking` and `sprint_jump_sneak_hits` for the player and the skeleton, the skeleton's
+      `punch_and_tool`, and the villager's `jump_stand_walk` with a `VILLAGER` entity kind, and
+      `CompareKumo`'s `--legacy`. Record their goldens with the new `core` and the shared assets.
+- [ ] `shield_and_eat` and its left-handed one need the off hand, which 1.8.9 lacks: add the player's
+      and the skeleton's to `LaterVersionsOnlyTest`. To cover those nodes here, add a player scenario
+      that blocks with the sword and then eats from the main hand, both while walking.
+- [ ] Copy from `misc/kumo-format.md` on `main`: the *A layer's smoothing stays in that layer*
+      bullet ([#506]) and the reworded offset vector bullet after it ([#503]'s "isn't a snap" sentence)
+      under *Semantics worth knowing*, and the `weight` bullets of `core:step_turn` and the IK drivers
+      and the clip's `weight` paragraph ([#506]). [#504]'s own sentence is gone from `main`: [#506]'s
+      bullet covers it. Mention all three in CHANGELOG.md, with what a pack has to change: a layer that
+      relied on the layers below to ease its bones needs a `smoothing` of its own.
+- [ ] Run the animation lab and re-record the goldens that move (`./gradlew record`), saying why in
+      the commit. With `main`'s `core` and animators as of [#486], only the player's `sword_combo` (9.3°
+      on the whirl's first frame) and `bow_and_eat` (2°) moved, and the same two of the Legacy pack's
+      (5.5° at most). If another one does, find out why first.
+- [ ] Check in the game that the player's sword, bow, torch and riding, and the planted feet of the
+      walking mobs, look as before. [#506] wasn't checked in the game on `main`.
+
+[#473]: https://github.com/mobends/MoBends/pull/473
+[#486]: https://github.com/mobends/MoBends/pull/486
+[#488]: https://github.com/mobends/MoBends/pull/488
+[#503]: https://github.com/mobends/MoBends/pull/503
+[#504]: https://github.com/mobends/MoBends/pull/504
+[#506]: https://github.com/mobends/MoBends/pull/506
+[#518]: https://github.com/mobends/MoBends/pull/518
+[#520]: https://github.com/mobends/MoBends/pull/520
+
 ### #520 Switches per Mo' Bends type
 
 The next shared asset copy splits cave spiders out of `mobends:spider`. 1.8.9 already maps
