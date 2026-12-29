@@ -42,6 +42,48 @@ comes with a pull request here that adds its steps below, under the `main` PR's 
 CONTRIBUTING.md, *Branches*). Steps that need a new `core` wait for its release; the others can be
 done right away. Once a group is done and merged here, delete it.
 
+### [#488], [#499], [#500], [#501]: `core:vanilla_pose`, a node that starts from the vanilla model's pose
+
+Better Combat and emote mods pose the vanilla model, so their animations were lost on the bent
+player. The node starts from that pose and lets the layers bend it further. Where each part comes from:
+
+- **[#488]**: the node, and `IKumoSubject.getVanillaPose()`, through which `core` asks for the
+  pose. It returns null by default, so until this branch gives one the node poses nothing and the
+  layers below show through. `IKumoSubject.setEntityFrameVanilla` says how much the entity's frame is
+  vanilla's (0..1); by default it does nothing.
+- **[#499]**: `IVanillaPose.read` gives each bone's scale too, as Player Animation Library scales parts.
+- **[#500]**: the node reads `root` and `center` from the vanilla pose where the host gives them, so the
+  entity's own turn fades with the bones. Where it doesn't, they go to rest if a model part was posed.
+- **[#501]**: 1.21.1 and 1.20.1 read the pose. Nothing changes in `core`, but it's the closest
+  example for this branch: it poses the model before the renderer turns the entity, and skips
+  vanilla's own call so other mods' hooks run once.
+
+Needs the first `core` release after 2.0.0-alpha.4. The only shipped animator that uses the node is
+`main`'s for Player Animation Library ([#486]), which is for 26.1 and later and isn't copied here, so
+no shared asset or golden changes.
+
+- [ ] Build with that release (`core_version` in gradle.properties).
+- [ ] Copy the `core:vanilla_pose` passages of `misc/kumo-format.md` from `main` (the node in the list
+      of node types, and its entry under *Nodes*, without [#486]'s paragraph on `mobends_pal:player`),
+      saying that on 1.12.2 it poses nothing yet.
+- [ ] Check that the animation lab passes without re-recording anything, and that an animator with a
+      `core:vanilla_pose` node loads in the game, showing the layers below.
+- [ ] (Later) Give the entity data a vanilla pose (`IVanillaPose`) to make the node work here: the
+      rotation, offset and scale of each bone that draw it where vanilla's `setRotationAngles` puts
+      its part, as `VanillaPoseReader` on `main` works them out ([#488], [#499]). The mutators replace
+      vanilla's parts here, so the vanilla pose has to be read before they're posed, or from a copy.
+      Read `core:orientation` components (the held items) at rest.
+- [ ] (Later) Give `root` the entity's frame, as [#500] does (`DefinedRenderer.vanillaFrameAsRoot`
+      solves for the `root` that makes the bent draw match vanilla's). 1.12.2 has no swimming pose, so
+      here that's the golem's rock (`undoVanillaRock`) and the sneak offsets. The renderer then always
+      draws a bent entity its own way, and `setEntityFrameVanilla`'s weight only fades the sword trail.
+
+[#486]: https://github.com/mobends/MoBends/pull/486
+[#488]: https://github.com/mobends/MoBends/pull/488
+[#499]: https://github.com/mobends/MoBends/pull/499
+[#500]: https://github.com/mobends/MoBends/pull/500
+[#501]: https://github.com/mobends/MoBends/pull/501
+
 ### #392: The pig zombie's variant for later versions
 
 Doesn't need a new `core`. On `main` the zombified piglin bends: `pig_zombie.json` (the mod's and the
