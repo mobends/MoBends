@@ -42,6 +42,8 @@ public class EntityInputs
 
     /** True on the tick an arm swing (attack) starts. */
     public boolean attack = false;
+    /** How many ticks a swing lasts (longer with Mining Fatigue). */
+    public int swingDuration = 6;
     /** Number of ticks the active item has been in use (0 = not using). */
     /** A left-handed entity (the attack bits mirror on it). */
     public boolean leftHanded = false;
@@ -86,6 +88,7 @@ public class EntityInputs
         this.ridingLiving = fresh.ridingLiving;
         this.elytraTicks = fresh.elytraTicks;
         this.attack = fresh.attack;
+        this.swingDuration = fresh.swingDuration;
         this.itemUseCount = fresh.itemUseCount;
         this.itemUseMaxCount = fresh.itemUseMaxCount;
         this.mainHand = fresh.mainHand;
