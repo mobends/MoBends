@@ -3,12 +3,20 @@
   "@define": {
     "jumping": {"live": {"or": [{"not": ["entityIsOnGround"]}, {"lt": ["entityTicksAfterTouchdown", 1]}]}},
     "bounced": {"live": {"and": [{"lt": ["entityPrevTickMotionY", 0]}, {"gt": ["entityTickMotionY", 0]}]}},
-    "standing": {"live": {"and": [{"not": ["animator.jumping"]}, "entityIsStandingStill"]}},
-    "walking": {"live": {"and": [{"not": ["animator.jumping"]}, {"not": ["entityIsStandingStill"]}]}}
+    "standing": {"live": {"and": [{"not": ["entityIsRiding"]}, {"not": ["animator.jumping"]}, "entityIsStandingStill"]}},
+    "walking": {
+      "live": {
+        "and": [{"not": ["entityIsRiding"]}, {"not": ["animator.jumping"]}, {"not": ["entityIsStandingStill"]}]
+      }
+    }
   },
   "layers": [
     {
       "select": [
+        {
+          "when": "entityIsRiding",
+          "then": [{"when": "entityIsRidingLiving", "then": "riding"}, {"then": "sitting"}]
+        },
         {"when": "animator.jumping", "then": "jump"},
         {"when": "entityIsStandingStill", "then": "stand"},
         {"then": "walk"}
@@ -175,6 +183,75 @@
             "enterPose": [{"core:clip": {"animationKey": "mobends:bends/animations/biped/jump_enter.json"}}]
           },
           "@connections": [{"when": "animator.bounced", "then": "jump"}]
+        },
+        "riding": {
+          "core:pose": {
+            "smoothing": {"leftHeldItem": {"rotation": 3.33}, "rightHeldItem": {"rotation": 3.33}},
+            "pose": [
+              {
+                "core:clip": {"animationKey": "mobends:bends/animations/player/riding.json"},
+                "@smoothing": {"center": 3.33, "body": 2},
+                "@vectorModes": {"center": "slide"}
+              },
+              {"core:rotate": {"bone": "head", "axis": "y", "angle": "entityHeadYaw"}, "@space": "pre"},
+              {"core:rotate": {"bone": "head", "axis": "x", "angle": "entityHeadPitch"}, "@space": "post"},
+              {
+                "core:rotate": {
+                  "bone": "body",
+                  "axis": "z",
+                  "angle": {"clamp": [{"mul": ["entityRidingRelativeHeadYaw", -0.25]}, -20, 20]}
+                },
+                "@space": "override"
+              },
+              {
+                "core:clip": {
+                  "animationKey": "mobends:bends/animations/player/riding_legs.json",
+                  "frame": {"add": ["entityRidingRelativeYaw", 180]}
+                }
+              },
+              {
+                "@when": {"not": ["entityIsStandingStill"]},
+                "core:clip": {
+                  "animationKey": "mobends:bends/animations/player/riding_moving.json",
+                  "bones": ["body", "leftArm", "rightArm", "leftForeArm", "rightForeArm"]
+                }
+              },
+              {
+                "@when": {"and": [{"not": ["entityIsStandingStill"]}, {"gt": ["entityXZSpeed", 0.2]}]},
+                "core:clip": {
+                  "animationKey": "mobends:bends/animations/player/riding_fast.json",
+                  "bones": ["body", "leftArm", "rightArm", "root.position"],
+                  "frame": {"mod": [{"mul": ["ticks", 0.5]}, "clipLength"]}
+                },
+                "@smoothing": {"root": [null, 0.835, null]},
+                "@vectorModes": {"root": "retarget"}
+              }
+            ]
+          }
+        },
+        "sitting": {
+          "core:pose": {
+            "smoothing": {"leftHeldItem": {"rotation": 3.33}, "rightHeldItem": {"rotation": 3.33}},
+            "pose": [
+              {
+                "core:clip": {"animationKey": "mobends:bends/animations/player/sitting.json"},
+                "@smoothing": {
+                  "center": 3.33,
+                  "body": 2,
+                  "rightArm": 1.43,
+                  "leftArm": 1.43,
+                  "rightForeArm": 1.43,
+                  "leftForeArm": 1.43,
+                  "rightLeg": 1.43,
+                  "leftLeg": 1.43,
+                  "rightForeLeg": 1.43,
+                  "leftForeLeg": 1.43
+                }
+              },
+              {"core:rotate": {"bone": "head", "axis": "y", "angle": "entityHeadYaw"}, "@space": "pre"},
+              {"core:rotate": {"bone": "head", "axis": "x", "angle": "entityHeadPitch"}, "@space": "post"}
+            ]
+          }
         }
       }
     }

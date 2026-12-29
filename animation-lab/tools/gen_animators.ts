@@ -266,13 +266,34 @@ const jump: Obj = poseNode([
     clip(B("jump_still"), {}, { when: state("entityIsStandingStill"), smoothing: { rightLeg: 3.33, leftLeg: 3.33, rightForeLeg: 3.33, leftForeLeg: 3.33 } }),
   ], { enterPose: [clip(B("jump_enter"))], connections: [conn("jump", "animator.bounced")] });
 
+const PL = (n: string) => clipKey("player", n);
+const sitting: Obj = poseNode([
+  clip(PL("sitting"), {}, { smoothing: { center: 3.33, body: 2, rightArm: 1.43, leftArm: 1.43, rightForeArm: 1.43, leftForeArm: 1.43,
+                                         rightLeg: 1.43, leftLeg: 1.43, rightForeLeg: 1.43, leftForeLeg: 1.43 } }), ...headLook]);
+// The rider's measured speed (the mount carries it) above which it rides fast, in blocks per tick:
+// a little under a player's walking pace, so a galloping horse, a boat or a minecart at speed.
+const RIDING_FAST = 0.2;
+const riding: Obj = poseNode([
+  clip(PL("riding"), {}, { smoothing: { center: 3.33, body: 2 }, vectorModes: { center: "slide" } }),
+  ...headLook,
+  drv("body", "Z", "entityRidingRelativeHeadYaw", { scale: -0.25, min: -20, max: 20, space: "override" }),
+  clip(PL("riding_legs"), { frame: { add: ["entityRidingRelativeYaw", 180] } }),
+  // the head doesn't lean with the body, so it looks where the rider looks
+  when(clip(PL("riding_moving"), { bones: ["body", "leftArm", "rightArm", "leftForeArm", "rightForeArm"] }), NOT(state("entityIsStandingStill"))),
+  when(clip(PL("riding_fast"), { frame: looped(scaled("ticks", 0.5)) }, { smoothing: { root: [null, 1.67, null] }, vectorModes: { root: "retarget" } }),
+       AND(NOT(state("entityIsStandingStill")), cmp("entityXZSpeed", ">", RIDING_FAST))),
+]);
+poseOf(riding)[poseOf(riding).length - 1] = when(clip(PL("riding_fast"), { bones: ["body", "leftArm", "rightArm", "root.position"], frame: looped(scaled("ticks", 0.5)) }, { smoothing: { root: [null, 1.67, null] }, vectorModes: { root: "retarget" } }), AND(NOT(state("entityIsStandingStill")), cmp("entityXZSpeed", ">", RIDING_FAST)));
+const ridingBranch: Obj = { when: state("entityIsRiding"), then: [{ when: state("entityIsRidingLiving"), then: "riding" }, { then: "sitting" }] };
+const bipedSelect: Obj[] = [ridingBranch, ...locomotionSelect];
+
 // The layers of the animators extending it follow the locomotion through these, not its nodes.
 const biped: Obj = {
   formatVersion: 2,
-  "@define": { jumping: live(jumping), bounced: live(bounced), standing: live(chooses(locomotionSelect, "stand")),
-               walking: live(chooses(locomotionSelect, "walk")) },
+  "@define": { jumping: live(jumping), bounced: live(bounced), standing: live(chooses(bipedSelect, "stand")),
+               walking: live(chooses(bipedSelect, "walk")) },
   layers: [
-    { select: locomotionSelect, nodes: { stand, walk, jump } },
+    { select: bipedSelect, nodes: { stand, walk, jump, riding, sitting } },
   ] };
 
 // ---- skeleton: strafing legs ------------------------------------------------------------------------
@@ -331,7 +352,6 @@ const pigZombie: Obj = {
 
 
 // ---- player ----------------------------------------------------------------------------------------
-const PL = (n: string) => clipKey("player", n);
 
 /** Minecraft's table-based cosine, so analytic clips match the procedural output exactly. */
 function mcCos(v: number): number {
@@ -437,7 +457,7 @@ const locomotionLeavesHead = NOT(elytraFlying);
  */
 const playerSelect: Obj[] = [
   { when: state("entityIsSleeping"), then: "sleeping" },
-  { when: state("entityIsRiding"), then: [{ when: state("entityIsRidingLiving"), then: "riding" }, { then: "sitting" }] },
+  ridingBranch,
   { when: elytraFlying, then: "elytra" },
   { when: state("entityIsClimbing"), then: "ladder" },
   { when: state("entityIsInWater"), then: "swimming" },
@@ -458,23 +478,6 @@ const pJump = structuredClone(jump);
 
 const pSleeping: Obj = poseNode([
   clip(PL("sleeping"), { frame: looped(scaled("ticks", 0.1)) }, { smoothing: { ...entitySmoothing, head: 1, rightArm: 2.5, leftArm: 2.5 }, vectorModes: { root: "slide", center: "slide" } })]);
-const pSitting: Obj = poseNode([
-  clip(PL("sitting"), {}, { smoothing: { center: 3.33, body: 2, rightArm: 1.43, leftArm: 1.43, rightForeArm: 1.43, leftForeArm: 1.43,
-                                         rightLeg: 1.43, leftLeg: 1.43, rightForeLeg: 1.43, leftForeLeg: 1.43 } }), ...headLook]);
-// The rider's measured speed (the mount carries it) above which it rides fast, in blocks per tick:
-// a little under a player's walking pace, so a galloping horse, a boat or a minecart at speed.
-const RIDING_FAST = 0.2;
-const pRiding: Obj = poseNode([
-  clip(PL("riding"), {}, { smoothing: { center: 3.33, body: 2 }, vectorModes: { center: "slide" } }),
-  ...headLook,
-  drv("body", "Z", "entityRidingRelativeHeadYaw", { scale: -0.25, min: -20, max: 20, space: "override" }),
-  clip(PL("riding_legs"), { frame: { add: ["entityRidingRelativeYaw", 180] } }),
-  // the head doesn't lean with the body, so it looks where the rider looks
-  when(clip(PL("riding_moving"), { bones: ["body", "leftArm", "rightArm", "leftForeArm", "rightForeArm"] }), NOT(state("entityIsStandingStill"))),
-  when(clip(PL("riding_fast"), { frame: looped(scaled("ticks", 0.5)) }, { smoothing: { root: [null, 1.67, null] }, vectorModes: { root: "retarget" } }),
-       AND(NOT(state("entityIsStandingStill")), cmp("entityXZSpeed", ">", RIDING_FAST))),
-]);
-poseOf(pRiding)[poseOf(pRiding).length - 1] = when(clip(PL("riding_fast"), { bones: ["body", "leftArm", "rightArm", "root.position"], frame: looped(scaled("ticks", 0.5)) }, { smoothing: { root: [null, 1.67, null] }, vectorModes: { root: "retarget" } }), AND(NOT(state("entityIsStandingStill")), cmp("entityXZSpeed", ">", RIDING_FAST)));
 
 const pElytra: Obj = poseNode([
   clip(PL("elytra"), {}, { smoothing: { head: 1, body: 1.43, leftArm: 1.43, rightArm: 1.43, leftForeArm: 1.43, rightForeArm: 1.43,
@@ -592,7 +595,7 @@ const pSwimming: Obj = poseNode([
 const nodes: Record<string, Obj> = {
   stand: pStand, walk: pWalk, sprint: pSprint, jump: pJump, sprint_jump_right: sprintJumpNode("right"),
   sprint_jump_left: sprintJumpNode("left"), falling: pFalling, flying: pFlying, swimming: pSwimming,
-  ladder: pLadder, elytra: pElytra, riding: pRiding, sitting: pSitting, sleeping: pSleeping,
+  ladder: pLadder, elytra: pElytra, riding, sitting, sleeping: pSleeping,
 };
 
 // ---- player: the action layer (BipedActionController and its item actions) ---------------------------
@@ -1349,6 +1352,7 @@ const NODE_SMOOTHING: Record<string, Record<string, Obj>> = {
     torch: { leftArm: rot(2.5), leftForeArm: rot(3.33), rightArm: rot(2.5), rightForeArm: rot(3.33) },
     slash_whirl: { root: rot(1.665), head: rot(2) },
   },
+  biped: { riding: heldItems, sitting: heldItems },
   skeleton: handNodes(3.33),
   pig_zombie: { slash: slashLegs },
 };
