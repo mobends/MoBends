@@ -152,6 +152,47 @@ gives both spiders one switch. This needs no new `core` release.
       bend after a restart. Disable a pack's higher-priority type and check that the built-in
       type takes over on the same mob.
 
+### [#486]: Asking which mods are installed
+
+[#486] makes Mo' Bends follow only the player bones Player Animation Library (PAL) animates, so a
+one-arm wave keeps the walk. That part is for 26.1 and later and stays on `main`. What comes here is
+what packs can ask, so one pack can be for every version:
+
+- `core:mod_loaded` and `core:mod_version` ([#486]), which `core` has but the host has to tell what's
+  installed. Until it does, every use of them is a load error.
+- `mobends:compat_pal_animation_playing` ([#488]) and `mobends:compat_pal_bone_active` ([#486]), which
+  the mod registers. There's no PAL on 1.8.9, but an operation that isn't registered is a load error,
+  even under a condition that folds to false (a `@fallback` doesn't help).
+
+Needs the first `core` release after 2.0.0-alpha.4.
+
+- [ ] Bump `core_version` (gradle.properties) to that release.
+- [ ] In `Core.preInit`, next to `MinecraftVersion.set`, tell the core what's installed, from Forge's
+      mod list (asked when an expression is compiled, so after mod loading):
+      ```java
+      InstalledMods.set(modId -> {
+          ModContainer mod = Loader.instance().getIndexedModList().get(modId);
+          return mod == null ? null : mod.getVersion();
+      });
+      ```
+- [ ] Do the same in the lab's `LabBootstrap.ensure`, with no mods installed:
+      `InstalledMods.set(modId -> null);`.
+- [ ] Register both PAL operations in `DefaultAddon`, always false, as `PalOperations.register` on
+      `main` does before 26.1. `compat_pal_bone_active` takes one of PAL's six bone names, and any other
+      is still a load error. Leave `PalAnimations`, `PalAnimationTest` and `assets/mobends_pal` on
+      `main`: they're for 26.1 and later.
+- [ ] Document the four operations in `misc/kumo-format.md` as on `main` (the operations table under
+      *Expressions*, the paragraph after `core:minecraft_version`'s, the registered operations table,
+      the selector-safe table, and the `@variants` row), and mention them in CHANGELOG.md.
+- [ ] Check in the game, with a pack whose player extension has a layer under
+      `{"core:mod_loaded": ["mobends"]}` and one under `{"core:mod_loaded": ["bettercombat"]}`: only the
+      first plays. Then with `misc/examples/vanilla-pose-extension` from `main` (copied into
+      `resourcepacks`): it loads without an error, and the player bends as without it. The Compat+ pack
+      is empty since [#486], so there's nothing to check with it.
+
+[#486]: https://github.com/mobends/MoBends/pull/486
+[#488]: https://github.com/mobends/MoBends/pull/488
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
