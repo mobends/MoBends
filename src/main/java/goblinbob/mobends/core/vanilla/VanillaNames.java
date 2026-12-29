@@ -62,8 +62,8 @@ import java.util.function.ToDoubleFunction;
  * drowned, which is a zombie now, and Mo' Bends' zombie type names both; the zombie villager and the
  * zombified piglin have definitions of their own. {@code EntitySkeleton} is {@link Skeleton} alone:
  * the stray, the wither skeleton and the bogged are other subclasses of {@code AbstractSkeleton}, as
- * the stray and the wither skeleton were in 1.12. The wither skeleton has a definition of its own;
- * the stray and the bogged stay vanilla. {@code EntitySpider} can bend the cave spider too, as in
+ * the stray and the wither skeleton were in 1.12. The wither skeleton has a definition of its own.
+ * {@code EntitySpider} can bend the cave spider too, as in
  * 1.12, and {@code EntitySquid} the glow squid, which is a squid now (both drawn with their parent's
  * model), and their types name them.
  * <p>

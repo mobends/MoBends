@@ -17,12 +17,15 @@ not a fork: everything it plays is its own copy, so nothing the mod changes reac
 `LegacyPackTest` (in `animation-lab`) holds the pack to its own goldens and fails if it names a file
 it doesn't have.
 
-Build the pack with `./gradlew :core:legacyPack -Ppack_signing_key=<file>`. It is written to `build/packs/`
+Build the pack with `./gradlew :core:legacyPack -Ppack_signing_key=<file>`, for 1.12.2 to 1.21.1, and
+`:core:legacyPack26` for 26.x: 26.x refuses a `pack.mcmeta` that also says it supports 1.12.2's pack
+formats, so that zip's says 26.x's range (84 to 97) instead. Both are written to `build/packs/`
 with a signature (`assets/mobends/bends/signature.json`), so servers that refuse resource packs'
 animation still trust it (see `docs/content.md`). Don't commit a signature here: it is made for the
 files as they are when the pack is built.
 
-To try it unsigned, copy or link this folder into the game's `resourcepacks` folder and enable it. Without
+To try it unsigned, copy this folder into the game's `resourcepacks` folder (Minecraft refuses a
+symlink) and enable it; on 26.x the game asks to confirm it, as its `pack.mcmeta` is the older one. Without
 the signature it works in singleplayer and on servers that allow resource packs. A server that limits
 them refuses an unsigned pack's model definitions (geometry), so the heads wouldn't turn with the
 body there, while the animators still turn them back from it.

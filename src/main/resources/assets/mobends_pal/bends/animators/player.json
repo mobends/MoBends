@@ -1,0 +1,42 @@
+{
+  "formatVersion": 2,
+  "@comment": "Each PAL bone fades independently. Both halves of a split limb follow its single vanilla part.",
+  "layers": [
+    {
+      "@when": {"mobends:compat_pal_bone_active": ["head"], "@fallback": false},
+      "@fade": 2,
+      "defaultOnEntry": "follow",
+      "nodes": {"follow": {"core:vanilla_pose": {"bones": ["head"]}}}
+    },
+    {
+      "@when": {"mobends:compat_pal_bone_active": ["torso"], "@fallback": false},
+      "@fade": 2,
+      "defaultOnEntry": "follow",
+      "nodes": {"follow": {"core:vanilla_pose": {"bones": ["body"]}}}
+    },
+    {
+      "@when": {"mobends:compat_pal_bone_active": ["right_arm"], "@fallback": false},
+      "@fade": 2,
+      "defaultOnEntry": "follow",
+      "nodes": {"follow": {"core:vanilla_pose": {"bones": ["rightArm", "rightForeArm"]}}}
+    },
+    {
+      "@when": {"mobends:compat_pal_bone_active": ["left_arm"], "@fallback": false},
+      "@fade": 2,
+      "defaultOnEntry": "follow",
+      "nodes": {"follow": {"core:vanilla_pose": {"bones": ["leftArm", "leftForeArm"]}}}
+    },
+    {
+      "@when": {"mobends:compat_pal_bone_active": ["right_leg"], "@fallback": false},
+      "@fade": 2,
+      "defaultOnEntry": "follow",
+      "nodes": {"follow": {"core:vanilla_pose": {"bones": ["rightLeg", "rightForeLeg"]}}}
+    },
+    {
+      "@when": {"mobends:compat_pal_bone_active": ["left_leg"], "@fallback": false},
+      "@fade": 2,
+      "defaultOnEntry": "follow",
+      "nodes": {"follow": {"core:vanilla_pose": {"bones": ["leftLeg", "leftForeLeg"]}}}
+    }
+  ]
+}

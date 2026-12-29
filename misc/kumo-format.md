@@ -148,6 +148,10 @@ node is in *Choosing the node*.
   own items and the layers above build on that pose (elbows, knees, the body's twist), and
   transitions and a layer's `@fade` blend into and out of it like any pose.
 
+  On 26.x the built-in `mobends_pal:player` extension uses one layer per PAL part. For example,
+  `{"mobends:compat_pal_bone_active": ["right_arm"]}` enables a `core:vanilla_pose` node with
+  `"bones": ["rightArm", "rightForeArm"]`. The legs keep walking during a wave.
+
   ```json
   "theirs": {"core:vanilla_pose": {"pose": [
     {"core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": -25}}
@@ -155,7 +159,7 @@ node is in *Choosing the node*.
   ```
 
   * Each bone that takes over a vanilla part (its model definition's `vanilla`) is written
-    `override`, its rotation and its offset, so that it's drawn where vanilla draws the part,
+    `override`, its rotation, its offset and its scale, so that it's drawn where and as large as vanilla draws the part,
     through the bones above it as the vanilla pose has them: a body that bends at the hips, a head
     that doesn't turn with it and arms that hang from the body all end up where vanilla's
     (unparented) parts are. A bone keeps where its pivot sits from its part at rest, and the
@@ -168,34 +172,45 @@ node is in *Choosing the node*.
     component (`rightHeldItem`, `leftHeldItem`: how a held item turns in the hand) is written at
     rest, as vanilla holds the item. Any other bone that stands for no vanilla part (the cape, the
     wolf's tongue) isn't written: the layers below decide it.
-  * The entity's own bones, `root` and `center`, are written at rest: vanilla draws its parts in
-    the entity's frame, so what the layers below move it by (the wolf's sitting lowers `root`)
-    would move the pose twice. The whole entity is then drawn as vanilla draws it: what Mo' Bends
-    does in place of vanilla for the animator is left out (a definition's `renderer.sneakOffset`
-    and 1.12's sneaking drop, a swimming player's drop) and vanilla's own turns stay (a player's
-    swimming tilt, an iron golem's walking rock with `renderer.undoVanillaRock`, besides dying,
-    sleeping and gliding, as under any node). Mo' Bends' sword trail fades out. It blends as the
-    bones do: while a layer's `@fade` or a transition goes into or out of the node, the swimming
-    tilt, the sneak offset, the golem's rock and the sword trail are part vanilla's, part the
-    animator's. While the node leaves `root` and `center` out (`bones`), the animator keeps the
-    entity's frame.
+  * A part's scale relative to its rest scale applies to both the boxes and the pivot. The node
+    accounts for scale inherited from the parent, so stretching the arm stretches the forearm
+    only once. Quarter turns map the axes exactly. At other angles, an unevenly scaled parent
+    can shear the bone. The node approximates this by matching the lengths of the turned axes
+    and taking each axis's mirror sign from the nearest parent axis.
+  * The entity's own bones, `root` and `center`, are given the entity's frame as vanilla draws it,
+    replacing what the layers below move it by (the wolf's sitting lowers `root`, which would move
+    the pose twice): `center` is written at rest, and `root` turns and moves the entity as vanilla
+    does where Mo' Bends draws it otherwise for the animator. That is vanilla's own turns, which
+    the bent entity leaves out (a player's swimming tilt and its shift, an iron golem's walking rock
+    with `renderer.undoVanillaRock`), less what Mo' Bends does in their place (a definition's
+    `renderer.sneakOffset` and 1.12's sneaking drop, a swimming player's drop); dying, sleeping and
+    gliding are vanilla's under any node. Mo' Bends' sword trail fades out. As `root` carries the
+    frame, it blends as any bone does: while a layer's `@fade` or a transition goes into or out of
+    the node, a swimming player turns from the animator's swimming pose to vanilla's tilt about one
+    pivot, by the same weight as its arms. It's smoothed as `root` is (its base smoothing, unless
+    the node's `smoothing` says otherwise: `{"root": 0}` follows vanilla's frame as it is). While
+    the node leaves `root` and `center` out (`bones`), the animator keeps the entity's frame.
   * `bones` lists the bones it takes, `root` and `center` included; by default, every bone the
     animator names anywhere (any layer, its extensions' included), which for the shipped animators
-    is every bone that moves.
-  * Where there is no vanilla pose to read, it writes nothing, and the layers below show through:
-    in the animation lab, and on Minecraft before 26.1 for now (see below).
-  * Not carried over: a vanilla part's scale, and what a mod draws outside the model's parts
-    (Player Animation Library's whole-body `body` bone, which turns the entity's frame, is lost).
+    is every bone that moves. Use `"bones": ["root"]` to take just the whole-body turn and
+    shift, leaving the limbs to the layers below.
+  * If there is no vanilla pose to read (e.g. in the animation lab), the node writes nothing
+    and the layers below show through.
+  * A transform a mod applies after the renderer turns the entity, such as Player Animation
+    Library's `body` transform, isn't part of the pose.
 
   The example pack `misc/examples/vanilla-pose-extension` bends Player Animation Library's poses
   while it plays something on the player.
 
   Rendering (26.x): the entity is animated once its render state is filled (every renderer's
   `extractRenderState`, and what mods add to it), and the vanilla model is posed from that state
-  with its own `setupAnim` ahead of its draw, the first time the node reads it in a frame; the
+  with its own `setupAnim` ahead of its draw, the first time the node reads a model part in a frame; the
   model is posed again before every draw, so this leaves nothing behind. Player Animation Library
   works out its animation only as the player is submitted, after that, so it's asked to do so
   first.
+
+  On 1.20.1 and 1.21.1 the first part read runs the model's `prepareMobModel` and `setupAnim`
+  just before the renderer turns the entity. The renderer reuses that pose for the draw.
 
 ## Choosing the node
 
@@ -731,6 +746,8 @@ Operations nest freely:
 | `toDouble`, `toFloat` | one number / one double: the same value as a double / as a number (rounded to a float) | double / number |
 | `rose`, `fell` | one boolean: holds on the frame it turns true / false | boolean |
 | `core:minecraft_version` | `[comparison, version]`: `>`, `>=`, `<`, `<=`, `==` or `!=`, and a version written out (`"1.12.2"`) | boolean: whether the running Minecraft version compares so with it |
+| `core:mod_loaded` | one or more mod ids: `["bettercombat"]` | boolean: whether a mod with one of these ids is installed |
+| `core:mod_version` | `[modId, comparison, version]`: a mod id, a comparison as `core:minecraft_version` takes, and a version written out (`"3.0"`) | boolean: whether the mod is installed and its version compares so with it |
 
 **Nothing short-circuits**: `and`, `or` and `if` evaluate every argument, both branches of an
 `if` included, so an edge trigger inside never misses a frame.
@@ -742,6 +759,21 @@ compared segment by segment as numbers, a missing segment counting as 0: `1.21` 
 once, when the expression is compiled (and folds with the constants around it); it is
 selector-safe too. The mod tells the engine the version at start-up (`MinecraftVersion.set`);
 a host that doesn't makes every use of it a load error.
+
+**`core:mod_loaded`** and **`core:mod_version`** let an asset turn on what it has for another mod
+only where that mod is installed: a compat pack's layer, a type for a mod's mob, a variant.
+`{"core:mod_loaded": ["bettercombat"]}` holds if Better Combat is installed; give every id the mod has
+on the loaders and versions it targets (`["bettercombat", "better_combat"]`), as it holds for any of
+them. `{"core:mod_version": ["bettercombat", ">=", "3.0"]}` compares the dot-separated numbers the mod's
+version starts with (`3.2.2+26.3-fabric` is `3.2.2`, `1.12.2-14.23.5.2860` is `1.12.2`), as
+`core:minecraft_version` compares, and holds for nothing if the mod isn't installed or its version
+doesn't start with a number. Both are computed once, when the expression is compiled (they fold, and
+are selector-safe), from what the mod loader says is installed (`InstalledMods.set`; a host that
+doesn't set it makes every use a load error). An operation another mod registers is still checked
+when the animator loads, even under a condition that folds to false, and one that isn't registered
+is a load error (a `@fallback` doesn't help): put what names it in a file that's only read where it
+is (a type or an extension with an `@when`), or register it everywhere, holding for nothing where
+the mod isn't, as Mo' Bends does `mobends:compat_pal_animation_playing`.
 
 `decreased`, `rose` and `fell` remember their value from the previous evaluation. Each place one
 is written keeps its own memory (two uses keep two memories), and it starts over, noting the
@@ -796,6 +828,8 @@ another class, it takes its `@fallback`, or the animator fails to load. (Mods ad
 | `core:ledge_ahead` | none | a block in front of the entity's feet, at most 1.5 blocks high, with room for the entity on top: what it climbs onto as it jumps (front is the way its body faces). Read as it lifts off, it tells a climb from a jump | living entities |
 | `mobends:use_action` | `[action]`: `food`, `bow` or `shield` | the item in use is used as that (Mo' Bends' classification, which the config can change) | living entities |
 | `mobends:attack_action` | `[action]`: `fists`, `sword` or `tool` | the held item attacks as that | living entities |
+| `mobends:compat_pal_animation_playing` | none | Player Animation Library plays an animation on the player (any of its layers is active: Better Combat's attacks and weapon poses, emotes). Read on 26.x; without the library, or before 26.1, it holds for nothing | players |
+| `mobends:compat_pal_bone_active` | one PAL bone name (`head`, `torso`, `right_arm`, `left_arm`, `right_leg`, `left_leg`) | Whether active PAL layers control this part of the player. False without PAL or before 26.1. | players |
 | `mobends:is_sitting` | none | the wolf sits | wolves |
 | `mobends:wolf_interested_angle` | none | the head's tilt while begging, in degrees (a number) | wolves |
 | `mobends:wolf_shake_angle` | `[offset]`, a number written out: how far behind the head the part shakes (vanilla's: head 0, mane −0.08, tail −0.2) | the part's roll while shaking off water, in degrees (a number) | wolves |
@@ -851,13 +885,11 @@ operation, or a definition of the mob's model definition (see *Model definitions
 Values left out are added when something needs them; adding a built-in never breaks a file.
 
 **`entityTicksAfterAttack`** counts swings for every entity: once per game tick it checks
-vanilla's `isSwingInProgress`, counts a swing when one starts, and again whenever more than 5
-ticks have passed while it keeps going (holding attack, mining). The counter goes back to 0 on a
+vanilla's `isSwingInProgress`, counts a swing when one starts, and again whenever vanilla starts it
+over while it keeps going (holding attack, mining). The counter goes back to 0 on a
 counted swing and grows by `ticksPerFrame` every frame. `{"decreased": ["entityTicksAfterAttack"]}`
 is the edge of a counted swing (`{"rose": ["entityIsSwinging"]}` would miss the re-counts of a
-swing that keeps going). A model definition's `attackComboTicks` leaves a swing uncounted within
-that many ticks of the last counted one while the main hand holds an item, so a sword combo isn't
-restarted (the player's is 6).
+swing that keeps going).
 
 **Values specific to a mob** are its model definition's (`entity.flightPitch`, see *Model
 definitions*) or registered operations. **A bare name is only a built-in**: one that isn't is an
@@ -1181,7 +1213,6 @@ The chicken's definition also declares the values its animator reads, over the e
 | `bones[].split` | cuts the part's boxes along `axis` at the `at` fractions; each cut adds a bone named in `names`, a child of the previous segment pivoting at the cut, with the matching strip of the texture. Knees, elbows, tail and tentacle joints. `hinge` puts the joints on an edge of the cut instead of its middle: `front` / `back` (-Z / +Z) or `top` / `bottom` (-Y / +Y). A joint hinges on the side opposite to where it bends (a knee at the front, an elbow at the back), so the segments stay joined when it bends. `caps: true` draws the faces at the cuts, closing each segment (a bent knee shows no gap). What vanilla attaches to the bone (`postRender`) follows every segment: a held item follows the forearm. |
 | `components` | what the entity's data carries besides its bones, name to kind: `core:orientation` (a smoothed rotation animators pose as a bone, such as `rightHeldItem`), `mobends:sword_trail` (`swordTrail`), `mobends:cape_wave` (`capeWave`), `mobends:spider_legs` (`legs`: where the spider's feet are planted, which its leg drivers share). Layers and drivers find them by these names. A component can't have a bone's name |
 | `layers` | the renderer layers the model draws with, id to options: `mobends:armor`, `mobends:held_item`, `mobends:custom_head` (`{"bone": "head"}`), `mobends:cape`, `mobends:elytra` replace vanilla's (which draw their own unanimated copies of the model); `mobends:creeper_charge` and `mobends:sheep_wool` replace the layers that draw their own copy of the model (a charged creeper's armour, the sheep's wool): the copy is mutated by the same definition and posed from the entity's data before the vanilla layer draws it; `mobends:accessories` and `mobends:wolf_misc` (the wolf's mouth and tongue, hung from its `head`, `nose`, `mouth` and `tongue` bones) are added. Armour follows the bones named as a biped's (`body`, `head`, `leftArm`, `leftForeArm`, ...), another mod's armour model too: what hangs off a limb (a gauntlet, a knee pad) rides the half it hangs from, the held item `rightHeldItem` / `leftHeldItem`, the cape `body` and `cape`. A vanilla layer no entry replaces is kept |
-| `attackComboTicks` | a swing within this many ticks of the last counted one, while the main hand holds an item, isn't counted: it continues a sword combo (see `entityTicksAfterAttack`); 0, the default, counts every swing |
 | `smoothing` | a bone's base smoothing (ticks), what it gets in a frame where nothing in the animator smooths it (otherwise 0, at once), by name: a bone, a component, `root` or `center`. A number smooths both the rotation and the position; `{"rotation": 0.5, "position": [3, 1.7, 3]}` gives them apart (the position one number or one per axis; a part left out keeps its own). A part's position has none by default, applied as is. The player's animator is tuned for `root` at 0.5 |
 | `center` | where the renderer turns the `center` bone about: `{"pivot": [x, y, z]}`, in model units from the entity's feet (+Y up), scaled with the model on a baby; half the entity's height without it. A bone can't be named `root` or `center` |
 | `renderer` | how the model is drawn: `sneakOffset` (model units the model is raised while the entity sneaks: vanilla lowers a sneaking player, and the bent sneak pose needs it higher), `flyingSneakOffset` (the same while a player flies; default `sneakOffset`), `undoVanillaRock` (the renderer turns the model back from the rock vanilla gives a walking iron golem, so the animator has the whole model to itself). The first-person hand is never bent: it's vanilla's, posed as vanilla poses it |
@@ -1190,7 +1221,7 @@ The chicken's definition also declares the values its animator reads, over the e
 | `bones[].boxes` | the bone's own boxes, drawn instead of its vanilla part's (which still gives the texture size): each `{"uv": [u, v], "from": [x, y, z], "size": [x, y, z]}` as vanilla's `addBox` takes them, in the bone's frame, plus optionally `drawnSize` (the size it is drawn at, its texture stretched over it), `offset`, `inflate` ([x, y, z]), `mirror`, `hide` (faces: `left`, `right`, `top`, `bottom`, `front`, `back`) and `faces` (per face, `uvOffset` [u, v], `flip` (`true` mirrors its texture left to right, before it is turned: vanilla draws a box's bottom face mirrored, so a box laid along another axis than vanilla's, like the wolf's body, needs it where that face lands) and `rotate`: `clockwise`, `counter_clockwise`, `half_turn`). The spider's longer legs; a bone with no vanilla part of its own (a spider's foreleg). Can't be split or an overlay |
 | `@define`, `@on` | the entity scope: what the mob exposes to its animators and extensions (`entity.wingAngle`) and remembers across frames, as an animator's scopes declare theirs (see *Definitions and statements*). The only place `field` and `exists` are written (see *Reading the entity*) |
 | `options` | options the user sets in the Mo' Bends menu, which the entity's animator reads as `option.x` (see *Options*); extensions don't see them |
-| `@variants` | conditional values: a list of objects, each an `@when` and the fields it merges into the definition when that holds, in order, the way a definition is merged into the one it `extends` (see `extends` above; a variant can't set `extends`, `formatVersion` or `@variants`). An `@when` is a boolean expression that has to be known when the definition loads: constants and constant operations only, such as `core:minecraft_version` (anything else is a load error). Variants are merged after `extends`, and a parent's into the parent first, so a child's own fields and variants override them |
+| `@variants` | conditional values: a list of objects, each an `@when` and the fields it merges into the definition when that holds, in order, the way a definition is merged into the one it `extends` (see `extends` above; a variant can't set `extends`, `formatVersion` or `@variants`). An `@when` is a boolean expression that has to be known when the definition loads: constants and constant operations only, such as `core:minecraft_version` or `core:mod_loaded` (anything else is a load error). Variants are merged after `extends`, and a parent's into the parent first, so a child's own fields and variants override them |
 | `@comment` | a note, ignored |
 
 The zombie pigman is drawn with the piglin's model after 1.12.2, so its variant names that model
@@ -1348,6 +1379,7 @@ an edge trigger (`decreased`, `rose`, `fell`), which would have nothing to remem
 | `core:player_name` | one or more names | a player whose profile name (never the display name) is one of these, ignoring case |
 | `core:player_uuid` | one or more UUIDs | a player with one of these UUIDs, which stay the same when it renames |
 | `mobends:skin_variant` | `default` or `slim` | a player whose skin has these arms |
+| `core:minecraft_version`, `core:mod_loaded`, `core:mod_version` | see *Expressions* | the same for every entity |
 
 ```json
 "selector": {"and": [{"core:entity_type": ["minecraft:player"]},

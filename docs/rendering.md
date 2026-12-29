@@ -14,18 +14,24 @@
 - **Vanilla's pose** (`core:vanilla_pose`): on 26.x the entity is animated once its render state is
   filled (`EntityRendererMixin`, at `createRenderState`'s return, so every subclass's
   `extractRenderState` has run). `BendsRenderer.beforeRender` opens a `VanillaPoseReader` around
-  the animation; the first read runs the model's `setupAnim` from the state (and has Player
-  Animation Library sample its animation first, `PalOperations.beforeVanillaPose`), then works
-  out each bone's rotation and offset from vanilla's part tree (`DefinedModelPart.vanillaChain`).
-  When the node puts `root` and `center` at rest, the pose says how much the entity's frame is
-  vanilla's (`Pose.setVanillaFrame`, blended by fades and transitions as the bones are), which
-  the data gets once animated (`IKumoSubject.setEntityFrameVanilla`,
-  `DefinedEntityData.getEntityFrameVanilla`). The renderer gives vanilla's whole-entity transforms
-  by as much, and what it does in their place for the animator by the rest: the player's swimming
-  tilt, shift and drop (`DefinedRenderer.swimmingTiltShown`, `PlayerRendererMixin`), the sneak
-  offsets (`DefinedRenderer.transformModel`) and the iron golem's rock (`IronGolemRendererMixin`).
-  Before 26.1 no reader is opened: the renderers animate at `render`'s start, where calling
-  `prepareMobModel` / `setupAnim` with the arguments `captureRenderArguments` computes would do.
+  the animation. Before the animator evaluates its layers, `PalOperations.beforeVanillaPose`
+  samples Player Animation Library (PAL) for this frame. The built-in `mobends_pal:player`
+  extension checks each part independently. The first part read runs the model's `setupAnim` and
+  works out each bone's rotation, offset and scale from vanilla's part tree (`DefinedModelPart.vanillaChain`).
+  Reading a model part leaves the entity's frame alone. On the first read of `root`,
+  `DefinedRenderer.vanillaFrameAsRoot` works out the pose that makes the bent draw match vanilla.
+  For the swimming tilt and the golem's rock it runs the renderer's turns both ways
+  (`DefinedRenderer.framedAs` and `drawnBentBy`). For a sneaking biped it only needs one pass
+  to find the direction and scale of the model's drop. When the transforms cancel, it skips
+  those extra calls altogether. `VanillaPoseFrame` converts the difference to the root's
+  rotation and position, so both fade with the other bones. The sword trail still uses the
+  blended frame weight (`DefinedEntityData.getEntityFrameVanilla`).
+  On 1.20.1 and 1.21.1, `LivingEntityRendererMixin` runs the animator just before
+  `setupRotations`. Vanilla has set `attackTime`, `riding` and `young` and computed `getBob`
+  by then. The first part read runs `prepareMobModel` and `setupAnim` with that bob and the
+  same head angles and limb swing the animator uses (`BendsRenderer.RenderArguments`).
+  The renderer skips both calls later in that render only if both succeeded on the same
+  model.
 
 The rest of this doc describes 1.12.2 (the `forge-1.12` branch).
 

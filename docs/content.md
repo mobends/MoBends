@@ -67,8 +67,8 @@ builds:
 
 A definition also declares its *components* (the sword trail, held-item orientations, the cape's
 ripple), the renderer *layers* that replace vanilla's unanimated ones (armour, held items, head,
-cape, elytra), renderer settings (the sneak offset, the bones at rest in first person) and its
-attack combo window (see `misc/kumo-format.md`, *Model definitions*).
+cape, elytra), and renderer settings (the sneak offset, the bones at rest in first person; see
+`misc/kumo-format.md`, *Model definitions*).
 
 Render layers that draw their own copy of the model (the sheep's wool, a charged creeper's
 armour) are replaced by `AnimatedCopyLayer`s (`mobends:sheep_wool`, `mobends:creeper_charge`),
@@ -129,7 +129,8 @@ types or extensions, which are found by scanning the packs (`TypeFileDiscovery`)
 guards against packs passing as Mo' Bends' own. Like the policy itself, it doesn't guard against a
 modified client, which can ignore the policy anyway.
 
-`./gradlew :core:legacyPack` builds and signs the pack (`core/src/tools`, `SignPack`) into
+`./gradlew :core:legacyPack :core:legacyPack26` builds and signs both Legacy packs
+(`core/src/tools`, `SignPack`) into
 `build/packs/`, with the private key from `-Ppack_signing_key=<file>` or the
 `MOBENDS_PACK_SIGNING_KEY` environment variable; it refuses a key `PackSigningKeys` doesn't trust.
 `./gradlew :core:generatePackSigningKey -Ppack_signing_key=<file>` makes a new key pair. To replace a key, add the new

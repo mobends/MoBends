@@ -8,9 +8,28 @@
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
 - Zombies, skeletons, zombified piglins and villagers sit when riding a mob, a boat or a minecart.
+- Strays, bogged (1.21.1 and up) and parched (26.3) are animated like skeletons, and the clothes of
+  strays and bogged bend with them. Each has its own switch in Settings. An extension for
+  `mobends:skeleton` doesn't affect them: add separate ones for `mobends:stray`, `mobends:bogged`
+  and `mobends:parched`.
+- On Minecraft 26.x, Mo' Bends automatically follows the player bones animated by Player
+  Animation Library. Wave with one arm and the other arm and both legs keep their usual walk.
+- Resource packs can ask which mods are installed, to turn on what they have for them only where
+  they are: `core:mod_loaded` and `core:mod_version` (see `misc/kumo-format.md`).
+- Packs can check whether Player Animation Library controls a specific player bone with
+  `mobends:compat_pal_bone_active`.
+- `core:vanilla_pose`, a node that starts from the pose the entity's vanilla model has this frame,
+  with what other mods add to it (Player Animation Library, which Better Combat and emote mods
+  animate the player with). The entity is still drawn bent, so the node's own items and the layers
+  above can bend that pose further, and it fades in and out like any other pose. It carries the
+  vanilla parts' rotations, offsets and scales, and the entity's own turn (a swimming body's tilt)
+  through `root`, so that fades and smooths as `root` does. On 1.20.1, 1.21.1 and 26.3.
 
 ### Changed
 
+- Every sword swing now starts the combo's next hit. Before, a swing within 6 ticks of the last
+  one continued the current hit. Model definitions no longer take `attackComboTicks`, and a
+  definition that still sets it loads with the key ignored.
 - Settings has a switch for each Mo' Bends type. Turn off a pack's type and the next matching
   type takes over. If none matches, the mob stays vanilla. Search by mob name or type id.
 - Husks, drowned, cave spiders and glow squid have their own switches, on by default. An extension
@@ -42,6 +61,11 @@
 
 ### Fixed
 
+- One attack no longer plays more than once when the swing lasts longer, as on 26.x or with
+  Mining Fatigue.
+- The Legacy Mo' Bends pack comes in a zip of its own for Minecraft 26.x,
+  `Legacy-Mo-Bends-26.x-<version>.zip`. 26.x asked to confirm the other one, whose `pack.mcmeta`
+  also says it's for 1.12.2's pack formats.
 - A left-handed player spins the right way in the sword combo's last hit. It spun the way a
   right-handed one does, with its head and sword turned against the spin.
 - A clip's bone with no keyframes (an empty list, or none given) doesn't count as written, so the
@@ -58,6 +82,10 @@
   doesn't write: a clip of `"head.rotation"` with `@snap` lets an earlier translate of the head ease.
 - A bone in a model definition can hang from a segment of a split bone, e.g. a wrist with
   `"parent": "rightForeArm"`. The model couldn't be built, as the segment had no point to turn from.
+- When a split bone's vanilla part has several boxes, they all bend at the same joint. Each was cut
+  at its own middle, so an outer layer (the parched's arms and legs) sat out of place and flickered
+  against the limb under it. In a pack that animates chickens, baby chickens on 26.3 no longer get a
+  second pair of toes at the knee.
 
 ## 2.0.0-alpha.4
 

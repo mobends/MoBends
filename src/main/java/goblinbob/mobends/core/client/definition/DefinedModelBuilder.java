@@ -201,6 +201,7 @@ final class DefinedModelBuilder {
                     }
                 }
             } else if (vanilla != null) {
+                List<float[]> joints = null;
                 for (ModelPart.Cube cube : cubesOf(vanilla)) {
                     BoxFactory source = sourceBox(cube, shift);
                     if (bone.split == null) {
@@ -213,7 +214,8 @@ final class DefinedModelBuilder {
                         // Cut where the bone underneath is, and open at the joints, as 1.12's armour was.
                         origins = addSplitBoxes(source, bone, bone.split, segments, cuts, false);
                     } else {
-                        origins = addSplitBoxes(source, bone, bone.split, segments, null, bone.split.caps);
+                        origins = addSplitBoxes(source, bone, bone.split, segments, joints, bone.split.caps);
+                        joints = origins;
                     }
                 }
             }
@@ -465,12 +467,13 @@ final class DefinedModelBuilder {
         return chain.toArray(new ModelPart[0]);
     }
 
-    /** A part's pose as the model was made: {x, y, z, xRot, yRot, zRot}. */
+    /** A part's pose as the model was made: {x, y, z, xRot, yRot, zRot, xScale, yScale, zScale}. */
     private static float[] restPose(PartPose pose) {
         //? if >=26.1 {
-        /*return new float[] { pose.x(), pose.y(), pose.z(), pose.xRot(), pose.yRot(), pose.zRot() };
+        /*return new float[] { pose.x(), pose.y(), pose.z(), pose.xRot(), pose.yRot(), pose.zRot(), pose.xScale(), pose.yScale(), pose.zScale() };
         *///?} else {
-        return new float[] { pose.x, pose.y, pose.z, pose.xRot, pose.yRot, pose.zRot };
+        // A part's pose has no scale before 26.1: a part is made at a scale of one.
+        return new float[] { pose.x, pose.y, pose.z, pose.xRot, pose.yRot, pose.zRot, 1, 1, 1 };
         //?}
     }
 
@@ -533,7 +536,7 @@ final class DefinedModelBuilder {
 
     /**
      * Cuts {@code source} as {@code split} says into {@code segments}, one piece each. With
-     * {@code origins} (an overlay's), the box is cut where the segments of the bone it lies over
+     * {@code origins}, the box is cut where the segments of the bone it lies over
      * start, and each piece goes into the frame of the segment it lies over: a box that ends before
      * a cut (or starts after it), but for its inflation, isn't cut there. Else the box is cut at the
      * split's fractions, and the segments are placed at the cuts.
