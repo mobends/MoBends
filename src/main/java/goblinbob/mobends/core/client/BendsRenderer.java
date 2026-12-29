@@ -14,15 +14,19 @@ import goblinbob.mobends.core.definition.DefinedEntityData;
 import goblinbob.mobends.core.definition.EntityModelDefinition;
 import goblinbob.mobends.core.types.EntityTypeRegistry;
 import goblinbob.mobends.standard.client.renderer.entity.SwordTrail;
+import goblinbob.mobends.standard.compat.pal.PalOperations;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 
 import javax.annotation.Nullable;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Where a living entity's render meets Mo' Bends ({@code LivingEntityRendererMixin}): picks the
@@ -147,15 +151,37 @@ public final class BendsRenderer {
     }
 
     /**
+     * What a renderer is about to do with the vanilla model and the entity's frame for this render,
+     * for a {@code core:vanilla_pose} node to read ahead of their time ({@link VanillaPoseReader}).
+     * Each is run only if the animator reads the pose.
+     *
+     * @param pose    poses the model as vanilla is about to, {@code setupAnim} and all (with what
+     *                other mods do there)
+     * @param turns   turns a pose stack, from the entity's frame, as the renderer is about to turn
+     *                the entity's: its {@code setupRotations}, the flip, its {@code scale} and the
+     *                1.501 shift down (run within {@link DefinedRenderer#framedAs})
+     * @param bodyYaw the body yaw (degrees) the renderer turns the entity by
+     */
+    public record VanillaModel(Runnable pose, Consumer<PoseStack> turns, float bodyYaw) {
+        /** Sets {@code dest} to the transform {@link #turns} makes. */
+        public void toModel(Matrix4f dest) {
+            PoseStack poseStack = new PoseStack();
+            turns.accept(poseStack);
+            dest.set(poseStack.last().pose());
+        }
+    }
+
+    /**
      * As {@link #beforeRender(LivingEntity, EntityModel, float)}, with the vanilla model's pose for
      * the animator to read ({@code core:vanilla_pose}).
      *
-     * @param poseVanilla poses {@code model} as vanilla is about to for this render, setupAnim and
-     *                    all; run only if the animator reads the pose. Null if the model can't be
-     *                    posed ahead of its time: the animator has no vanilla pose to read.
+     * @param vanilla what the renderer is about to do with {@code model} and the entity's frame.
+     *                Null if the model can't be posed ahead of its time: the animator has no vanilla
+     *                pose to read.
      */
     @Nullable
-    public static DefinedEntityData<?> beforeRender(LivingEntity entity, EntityModel<?> model, float partialTicks, @Nullable Runnable poseVanilla) {
+    public static DefinedEntityData<?> beforeRender(LivingEntity entity, EntityModel<?> model, float partialTicks,
+                                                   @Nullable Function<RenderArguments, VanillaModel> vanilla) {
         // A preview of the Mo' Bends menu shows its mob, whatever type would win for it in the game.
         boolean preview = PreviewWorld.isPreview(entity);
         EntityTypeRegistry.Selection selection = preview ? PreviewWorld.getSelection(entity) : EntityTypeRegistry.INSTANCE.select(entity);
@@ -177,9 +203,13 @@ public final class BendsRenderer {
         if (!(data instanceof DefinedEntityData<?> definedData)) {
             return null;
         }
-        captureRenderArguments(entity, partialTicks, definedData);
-        VanillaPoseReader vanillaPose = poseVanilla == null ? null : openVanillaPose(definedData, model, poseVanilla);
+        RenderArguments arguments = RenderArguments.of(entity, model, partialTicks);
+        captureRenderArguments(entity, partialTicks, definedData, arguments);
+        VanillaPoseReader vanillaPose = vanilla == null ? null : openVanillaPose(definedData, model, vanilla.apply(arguments));
         try {
+            if (vanillaPose != null) {
+                PalOperations.beforeVanillaPose(entity);
+            }
             definedData.animate();
         } finally {
             if (vanillaPose != null) {
@@ -192,7 +222,7 @@ public final class BendsRenderer {
 
     /** Lets the data's animator read {@code model}'s vanilla pose while it animates; null if the model isn't drawn bent. */
     @Nullable
-    private static VanillaPoseReader openVanillaPose(DefinedEntityData<?> data, EntityModel<?> model, Runnable poseVanilla) {
+    private static VanillaPoseReader openVanillaPose(DefinedEntityData<?> data, EntityModel<?> model, VanillaModel vanilla) {
         DefinedModel parts = partsFor(data, model);
         if (parts == null) {
             return null;
@@ -204,7 +234,7 @@ public final class BendsRenderer {
             reader = new VanillaPoseReader(data);
             data.setVanillaPoseSource(reader);
         }
-        reader.open(parts, poseVanilla);
+        reader.open(parts, model, vanilla);
         data.setVanillaPose(reader);
         return reader;
     }
@@ -259,52 +289,71 @@ public final class BendsRenderer {
     }
 
     /**
-     * Reads what {@code LivingEntityRenderer.render} passes the model's {@code setupAnim} (the head's
-     * yaw and pitch, the limb swing and its amount) and the swing progress, as it computes them,
-     * into the data the animator reads.
+     * What {@code LivingEntityRenderer.render} passes the model's {@code prepareMobModel} and
+     * {@code setupAnim}, as it computes them for this render: the limb swing and its amount, and the
+     * head's yaw and pitch against the body (as vanilla passes them, unwrapped where it doesn't wrap).
      */
-    private static void captureRenderArguments(LivingEntity entity, float partialTicks, LivingEntityData<?> data) {
-        // Vanilla's test (NeoForge also asks the vehicle, which hardly any does differently).
-        boolean shouldSit = entity.isPassenger();
-        float bodyYaw = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
-        float headYaw = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
-        float netHeadYaw = headYaw - bodyYaw;
-        if (shouldSit && entity.getVehicle() instanceof LivingEntity mount) {
-            // Riding, the body turns with the mount and the head is kept within 85 degrees of it.
-            bodyYaw = Mth.rotLerp(partialTicks, mount.yBodyRotO, mount.yBodyRot);
-            netHeadYaw = headYaw - bodyYaw;
-            float clamped = Mth.clamp(Mth.wrapDegrees(netHeadYaw), -85.0F, 85.0F);
-            bodyYaw = headYaw - clamped;
-            if (clamped * clamped > 2500.0F) {
-                bodyYaw += clamped * 0.2F;
+    public record RenderArguments(float limbSwing, float limbSwingAmount, float netHeadYaw, float headPitch) {
+        private static RenderArguments of(LivingEntity entity, EntityModel<?> model, float partialTicks) {
+            //? if <26.1 {
+            // The renderer has already checked shouldRiderSit on Forge and NeoForge.
+            boolean shouldSit = model.riding;
+            //?} else if neoforge {
+            /*boolean shouldSit = entity.isPassenger() && entity.getVehicle() != null && entity.getVehicle().shouldRiderSit();
+            *///?} else {
+            /*boolean shouldSit = entity.isPassenger();
+            *///?}
+            float bodyYaw = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
+            float headYaw = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
+            float netHeadYaw = headYaw - bodyYaw;
+            if (shouldSit && entity.getVehicle() instanceof LivingEntity mount) {
+                // Riding, the body turns with the mount and the head is kept within 85 degrees of it.
+                bodyYaw = Mth.rotLerp(partialTicks, mount.yBodyRotO, mount.yBodyRot);
+                netHeadYaw = headYaw - bodyYaw;
+                float clamped = Mth.clamp(Mth.wrapDegrees(netHeadYaw), -85.0F, 85.0F);
+                bodyYaw = headYaw - clamped;
+                if (clamped * clamped > 2500.0F) {
+                    bodyYaw += clamped * 0.2F;
+                }
+                netHeadYaw = headYaw - bodyYaw;
             }
-            netHeadYaw = headYaw - bodyYaw;
-        }
 
-        float headPitch = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
-        //? if >=26.1 {
-        /*if (isUpsideDown(entity)) {
-        *///?} else {
-        if (LivingEntityRenderer.isEntityUpsideDown(entity)) {
-        //?}
-            headPitch *= -1.0F;
-            netHeadYaw *= -1.0F;
-        }
-
-        float limbSwingAmount = 0.0F;
-        float limbSwing = 0.0F;
-        if (!shouldSit && entity.isAlive()) {
-            limbSwingAmount = Math.min(entity.walkAnimation.speed(partialTicks), 1.0F);
-            limbSwing = entity.walkAnimation.position(partialTicks);
-            if (entity.isBaby()) {
-                limbSwing *= 3.0F;
+            float headPitch = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
+            //? if >=26.1 {
+            /*if (isUpsideDown(entity)) {
+            *///?} else {
+            if (LivingEntityRenderer.isEntityUpsideDown(entity)) {
+            //?}
+                headPitch *= -1.0F;
+                netHeadYaw *= -1.0F;
             }
-        }
+            //? if >=1.21 {
+            netHeadYaw = Mth.wrapDegrees(netHeadYaw);
+            //?}
 
-        data.headYaw = Mth.wrapDegrees(netHeadYaw);
-        data.headPitch = Mth.wrapDegrees(headPitch);
-        data.limbSwing = limbSwing;
-        data.limbSwingAmount = limbSwingAmount;
+            float limbSwingAmount = 0.0F;
+            float limbSwing = 0.0F;
+            if (!shouldSit && entity.isAlive()) {
+                limbSwingAmount = Math.min(entity.walkAnimation.speed(partialTicks), 1.0F);
+                limbSwing = entity.walkAnimation.position(partialTicks);
+                if (entity.isBaby()) {
+                    limbSwing *= 3.0F;
+                }
+            }
+            return new RenderArguments(limbSwing, limbSwingAmount, netHeadYaw, headPitch);
+        }
+    }
+
+    /**
+     * Reads what {@code LivingEntityRenderer.render} passes the model's {@code setupAnim} (the head's
+     * yaw and pitch, the limb swing and its amount, {@link RenderArguments}) and the swing progress,
+     * as it computes them, into the data the animator reads.
+     */
+    private static void captureRenderArguments(LivingEntity entity, float partialTicks, LivingEntityData<?> data, RenderArguments arguments) {
+        data.headYaw = Mth.wrapDegrees(arguments.netHeadYaw());
+        data.headPitch = Mth.wrapDegrees(arguments.headPitch());
+        data.limbSwing = arguments.limbSwing();
+        data.limbSwingAmount = arguments.limbSwingAmount();
         //? if >=26.1 {
         /*data.swingProgress = entity.getSwingAnimation(partialTicks);
         *///?} else {

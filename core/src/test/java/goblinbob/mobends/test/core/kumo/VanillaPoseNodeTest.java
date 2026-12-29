@@ -20,6 +20,7 @@ public class VanillaPoseNodeTest
     {
         final Map<String, Quaternion> rotations = new HashMap<>();
         final Map<String, Vec3f> offsets = new HashMap<>();
+        final Map<String, Vec3f> scales = new HashMap<>();
         int reads;
 
         FakeVanillaPose put(String bone, Quaternion rotation, float x, float y, float z)
@@ -29,8 +30,14 @@ public class VanillaPoseNodeTest
             return this;
         }
 
+        FakeVanillaPose scale(String bone, float x, float y, float z)
+        {
+            scales.put(bone, new Vec3f(x, y, z));
+            return this;
+        }
+
         @Override
-        public boolean read(String bone, Quaternion rotation, Vec3f offset)
+        public boolean read(String bone, Quaternion rotation, Vec3f offset, Vec3f scale)
         {
             reads++;
             Quaternion r = rotations.get(bone);
@@ -40,6 +47,8 @@ public class VanillaPoseNodeTest
             }
             rotation.set(r);
             offset.set(offsets.get(bone));
+            Vec3f s = scales.get(bone);
+            scale.set(s != null ? s : new Vec3f(1, 1, 1));
             return true;
         }
     }
@@ -101,6 +110,21 @@ public class VanillaPoseNodeTest
         assertRotation(pitch(-60), subject.target("arm"));
         assertRotation(pitch(30), subject.target("leg"));
         assertRotation(new Quaternion(), subject.target("tail"));
+    }
+
+    @Test
+    public void scalesTheBonesAsTheVanillaPoseHasThem() throws MalformedKumoTemplateException
+    {
+        // The layer below scales both; the vanilla pose has the arm scaled and the leg as modelled.
+        KumoAnimatorState animator = animator("{'core:scale': {'bone': 'arm', 'all': 3}}, {'core:scale': {'bone': 'leg', 'all': 3}}", "", "");
+        TestSubject subject = new TestSubject("arm", "leg");
+        subject.vanillaPose = new FakeVanillaPose().put("arm", pitch(0), 0, 0, 0).scale("arm", 1, 1.5F, 0.5F)
+                .put("leg", pitch(0), 0, 0, 0);
+
+        animator.update(subject, 1F);
+
+        assertVector(1, 1.5F, 0.5F, subject.scales.get("arm"));
+        assertVector(1, 1, 1, subject.scales.get("leg"));
     }
 
     @Test
@@ -196,19 +220,72 @@ public class VanillaPoseNodeTest
     }
 
     @Test
-    public void putsTheEntitysOwnBonesAtRest() throws MalformedKumoTemplateException
+    public void givesTheEntitysOwnBonesTheVanillaFrame() throws MalformedKumoTemplateException
+    {
+        // Vanilla's turns of the whole entity, as the host gives them: the root the layers below moved is replaced.
+        KumoAnimatorState animator = animator("{'core:translate': {'bone': 'root', 'x': 3}, '@space': 'override'}", "",
+                "{'core:rotate': {'bone': 'arm', 'axis': 'x', 'angle': 0}}");
+        TestSubject subject = new TestSubject("arm");
+        subject.vanillaPose = new FakeVanillaPose().put("arm", pitch(-60), 0, 0, 0).put("root", pitch(90), 0, -4, 2);
+
+        animator.update(subject, 1F);
+
+        assertVector(0, -4, 2, subject.root.position.end);
+        assertRotation(pitch(90), subject.root.getRotationTarget());
+        assertEquals(1F, subject.entityFrameVanilla, 1e-6F);
+    }
+
+    @Test
+    public void theRootCanBeTakenOnItsOwn() throws MalformedKumoTemplateException
+    {
+        KumoAnimatorState animator = animator("{'core:rotate': {'bone': 'arm', 'axis': 'x', 'angle': 15}}", "'bones': ['root']", "");
+        TestSubject subject = new TestSubject("arm");
+        FakeVanillaPose vanilla = new FakeVanillaPose().put("arm", pitch(-60), 0, 0, 0).put("root", pitch(90), 0, -4, 2);
+        subject.vanillaPose = vanilla;
+
+        animator.update(subject, 1F);
+
+        assertEquals(1, vanilla.reads);
+        assertVector(0, -4, 2, subject.root.position.end);
+        assertRotation(pitch(90), subject.root.getRotationTarget());
+        assertEquals(1F, subject.entityFrameVanilla, 1e-6F);
+        assertRotation(pitch(15), subject.target("arm"));
+    }
+
+    @Test
+    public void putsTheEntitysOwnBonesAtRestWhereTheVanillaPoseHasNoFrame() throws MalformedKumoTemplateException
     {
         // Vanilla's parts are drawn in the entity's frame: the root the layers below moved goes back.
         KumoAnimatorState animator = animator("{'core:translate': {'bone': 'root', 'x': 3}, '@space': 'override'}", "",
                 "{'core:rotate': {'bone': 'arm', 'axis': 'x', 'angle': 0}}");
         TestSubject subject = new TestSubject("arm");
-        // A pose the vanilla model can't have, which isn't read.
-        subject.vanillaPose = new FakeVanillaPose().put("arm", pitch(-60), 0, 0, 0).put("root", pitch(90), 7, 7, 7);
+        subject.vanillaPose = new FakeVanillaPose().put("arm", pitch(-60), 0, 0, 0);
 
         animator.update(subject, 1F);
 
         assertVector(0, 0, 0, subject.root.position.end);
         assertEquals(1F, subject.entityFrameVanilla, 1e-6F);
+    }
+
+    @Test
+    public void theVanillaFrameBlendsAsABone() throws MalformedKumoTemplateException
+    {
+        KumoAnimatorState animator = TestSubject.instance(("{'formatVersion': 2, 'layers': ["
+                + "{'defaultOnEntry': 'a', 'nodes': {'a': {'core:pose': {'pose': [{'core:translate': {'bone': 'root', 'x': 4}, '@space': 'override'}, "
+                + "{'core:rotate': {'bone': 'root', 'axis': 'x', 'angle': -80}}, {'core:rotate': {'bone': 'arm', 'axis': 'x', 'angle': 0}}]}}}}, "
+                + "{'@when': 'GO', '@fade': 4, 'defaultOnEntry': 'b', 'nodes': {'b': {'core:vanilla_pose': {}}}}]}").replace('\'', '"'));
+        TestSubject subject = new TestSubject("arm");
+        subject.vanillaPose = new FakeVanillaPose().put("arm", pitch(-60), 0, 0, 0).put("root", pitch(-100), 0, -8, 0);
+        subject.states.put("GO", false);
+
+        animator.update(subject, 1F);
+        subject.states.put("GO", true);
+        animator.update(subject, 1F);
+        animator.update(subject, 1F);
+
+        // Half way in, the animator's lying down and vanilla's tilt make one turn half way between them.
+        assertRotation(pitch(-90), subject.root.getRotationTarget());
+        assertVector(2, -4, 0, subject.root.position.end);
     }
 
     @Test

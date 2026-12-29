@@ -23,12 +23,15 @@ public abstract class LivingEntityData<E extends LivingEntity> extends EntityDat
     protected float ticksInAir;
     protected float ticksAfterTouchdown;
     protected float ticksAfterAttack;
-    /** See {@link #setAttackComboTicks}. */
-    protected float attackComboTicks;
     protected float ticksFalling;
     protected float climbingCycle = 0F;
     protected float prevClimbingCycle = 0F;
+    //? if >=26.1 {
+    /*protected LivingEntity.SwingDescription lastSwing;
+    *///?} else {
     protected boolean alreadyAttacked = false;
+    protected int lastSwingTime;
+    //?}
     protected boolean climbing = false;
     /** Whether another player flies, which the client isn't told (see {@link RemoteFlight}). */
     private final RemoteFlight remoteFlight = new RemoteFlight();
@@ -147,17 +150,22 @@ public abstract class LivingEntityData<E extends LivingEntity> extends EntityDat
         }
 
         //? if >=26.1 {
-        /*if (this.entity.isSwinging()) {
+        /*LivingEntity.SwingDescription swing = this.entity.getCurrentSwing();
+        if (swing != null && swing != this.lastSwing) {
+            this.onAttack();
+        }
+        this.lastSwing = swing;
         *///?} else {
         if (this.entity.swinging) {
-        //?}
-            if (!this.alreadyAttacked || this.ticksAfterAttack > 5.0F) {
+            if (!this.alreadyAttacked || this.entity.swingTime < this.lastSwingTime) {
                 this.onAttack();
                 this.alreadyAttacked = true;
             }
+            this.lastSwingTime = this.entity.swingTime;
         } else {
             this.alreadyAttacked = false;
         }
+        //?}
     }
 
     /**
@@ -236,24 +244,9 @@ public abstract class LivingEntityData<E extends LivingEntity> extends EntityDat
         this.ticksInAir = 0.0F;
     }
 
-    /**
-     * Counts a swing: {@code entityTicksAfterAttack} goes back to 0, unless the swing continues a
-     * combo (see {@link #attackComboTicks}).
-     */
+    /** Counts a swing: {@code entityTicksAfterAttack} goes back to 0. */
     public void onAttack() {
-        if (attackComboTicks > 0 && ticksAfterAttack <= attackComboTicks && !entity.getMainHandItem().isEmpty()) {
-            return;
-        }
         this.ticksAfterAttack = 0.0F;
-    }
-
-    /**
-     * A swing within this many ticks of the last counted one, while the main hand holds an item,
-     * isn't counted: it continues the combo instead of starting a new one (the animator reacts to
-     * {@code entityTicksAfterAttack} going back to 0). Punches always count; 0 counts every swing.
-     */
-    public void setAttackComboTicks(float attackComboTicks) {
-        this.attackComboTicks = attackComboTicks;
     }
 
     public float getClimbingRotation() {

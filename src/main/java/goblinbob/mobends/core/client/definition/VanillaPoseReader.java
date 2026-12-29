@@ -1,12 +1,15 @@
 package goblinbob.mobends.core.client.definition;
 
 import goblinbob.mobends.MoBends;
+import goblinbob.mobends.core.client.BendsRenderer;
 import goblinbob.mobends.core.client.model.ModelPartTransform;
 import goblinbob.mobends.core.data.OrientationComponent;
 import goblinbob.mobends.core.definition.DefinedEntityData;
 import goblinbob.mobends.core.kumo.bind.IVanillaPose;
+import goblinbob.mobends.core.kumo.pose.Skeleton;
 import goblinbob.mobends.core.math.Quaternion;
 import goblinbob.mobends.core.math.vector.Vec3f;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -20,7 +23,7 @@ import java.util.Map;
 /**
  * The pose the vanilla model has this frame, as a {@code core:vanilla_pose} node reads it
  * ({@link IVanillaPose}), for one entity: the renderer opens it around the entity's animation
- * ({@link #open}), and the first read poses the vanilla model (vanilla's {@code setupAnim}, with
+ * ({@link #open}), and the first part read poses the vanilla model (vanilla's {@code setupAnim}, with
  * whatever other mods add to it) and works out every bone from it.
  * <p>
  * Each bone that takes over a vanilla part is given the rotation and offset that draw it where
@@ -37,19 +40,37 @@ import java.util.Map;
  * bone that stands for no vanilla part has nothing to read; the bones under it are worked out as
  * if it were at rest.
  * <p>
- * Not carried: a vanilla part's scale, the root part's own pose (the model's space is its frame,
- * as for the bent model), and a baby's offset scale.
+ * A bone is scaled as its vanilla part is against the part's rest scale (Player Animation Library
+ * scales parts), less what the bones above it scale it by already; its scale is taken along the
+ * axes its boxes are modelled by against the part's. A non-uniform scale under an oblique
+ * rotation can only be approximated (see VanillaPoseScale).
+ * <p>
+ * The entity's own bones: {@code root} is given what vanilla turns the whole entity by that the
+ * bent draw leaves out, less what it adds in its place ({@link DefinedRenderer#vanillaFrameAsRoot},
+ * from the renderer's turns worked out both ways), and {@code center} is at rest.
+ * <p>
+ * Not carried: the root part's own pose (the model's space is its frame, as for the bent model),
+ * and a baby's offset scale.
  */
 public final class VanillaPoseReader implements IVanillaPose {
     private static boolean warned;
 
     private final DefinedEntityData<?> data;
-    /** What's open: the bent parts, and what poses the vanilla model; null while closed. */
+    /** What's open: the bent parts, the vanilla model, and what the renderer does with it; null while closed. */
     @Nullable
     private DefinedModel parts;
     @Nullable
-    private Runnable poseVanilla;
+    private EntityModel<?> model;
+    @Nullable
+    private BendsRenderer.VanillaModel vanilla;
     private boolean solved;
+    private boolean frameSolved;
+    private boolean failed;
+
+    /** The root bone's pose, giving the entity vanilla's frame. */
+    private final VanillaPoseFrame frame = new VanillaPoseFrame();
+    private final Matrix4f vanillaToModel = new Matrix4f();
+    private final Matrix4f bentToModel = new Matrix4f();
 
     /** Per part of the bent model, what it's worked out to; by name, the bones a read can ask for. */
     private final Map<DefinedModelPart, Solved> byPart = new IdentityHashMap<>();
@@ -65,15 +86,23 @@ public final class VanillaPoseReader implements IVanillaPose {
     private final Quaternionf partTurn = new Quaternionf();
     private final Quaternionf restTurn = new Quaternionf();
     private final Vector3f restOrigin = new Vector3f();
+    private final Vector3f parentScale = new Vector3f();
+    private final Vector3f vanillaScale = new Vector3f();
+    private final VanillaPoseScale scales = new VanillaPoseScale();
+    private final Vector3f inheritedScale = new Vector3f();
+    private final Quaternionf relativeTurn = new Quaternionf();
 
     private static final class Solved {
         /** Whether a read gets it: a bone posed from its vanilla part, or one drawn with an ancestor's (at rest). */
         boolean posed;
         final Quaternion rotation = new Quaternion();
         final Vec3f offset = new Vec3f();
+        final Vec3f scale = new Vec3f(1, 1, 1);
         /** Its frame in the model's space, as drawn with what it's given: where its children hang from. */
         final Quaternionf frameRotation = new Quaternionf();
         final Vector3f frameOrigin = new Vector3f();
+        /** Its frame's scale, along its own axes, as drawn with what it's given (what its children are drawn with). */
+        final Vector3f frameScale = new Vector3f(1, 1, 1);
         /** Its frame in the model's space at rest, as the definition places it. */
         final Quaternionf restRotation = new Quaternionf();
         final Vector3f restOrigin = new Vector3f();
@@ -84,49 +113,71 @@ public final class VanillaPoseReader implements IVanillaPose {
     }
 
     /**
-     * Opens the reader for this frame's animation of the entity, drawn with {@code parts}.
-     * {@code poseVanilla} poses the vanilla model for the entity, as it is about to be drawn; it
-     * runs once, at the first read, if any.
+     * Opens the reader for this frame's animation of the entity, drawn with {@code parts} in place
+     * of {@code model}. {@code vanilla} poses the model and turns the entity's frame as the renderer
+     * is about to. Only a read of the root needs the renderer's turns.
      */
-    public void open(DefinedModel parts, Runnable poseVanilla) {
+    public void open(DefinedModel parts, EntityModel<?> model, BendsRenderer.VanillaModel vanilla) {
         this.parts = parts;
-        this.poseVanilla = poseVanilla;
+        this.model = model;
+        this.vanilla = vanilla;
         this.solved = false;
+        this.frameSolved = false;
+        this.failed = false;
     }
 
     /** Closes it: nothing is read until it's opened again. */
     public void close() {
         this.parts = null;
-        this.poseVanilla = null;
+        this.model = null;
+        this.vanilla = null;
     }
 
     @Override
-    public boolean read(String bone, Quaternion rotation, Vec3f offset) {
+    public boolean read(String bone, Quaternion rotation, Vec3f offset, Vec3f scale) {
         DefinedModel model = parts;
-        if (model == null) {
+        if (model == null || failed) {
             return false;
         }
-        if (!solved) {
-            solved = true;
-            try {
-                poseVanilla.run();
-                solve(model);
-            } catch (RuntimeException e) {
-                // Another mod's setupAnim failing: the node poses nothing, rather than the entity not drawing.
-                if (!warned) {
-                    warned = true;
-                    MoBends.LOGGER.warn("Couldn't read the vanilla pose of {}; core:vanilla_pose poses nothing for it.", data.getEntity(), e);
+        try {
+            if (Skeleton.isEntityBone(bone)) {
+                boolean root = Skeleton.ROOT.equals(bone);
+                if (root && !frameSolved) {
+                    DefinedRenderer.vanillaFrameAsRoot(data, this.model, vanilla, vanillaToModel, bentToModel, frame);
+                    frameSolved = true;
                 }
-                byName.clear();
-                byPart.clear();
-                solvedFor = null;
+                rotation.set(root ? frame.rotation : IDENTITY);
+                if (root) {
+                    offset.set(frame.position);
+                } else {
+                    offset.set(0, 0, 0);
+                }
+                scale.set(1, 1, 1);
+                return true;
             }
+            if (!solved) {
+                vanilla.pose().run();
+                solve(model);
+                solved = true;
+            }
+        } catch (RuntimeException e) {
+            // A failed model read must not leave the previous render's frame available.
+            failed = true;
+            if (!warned) {
+                warned = true;
+                MoBends.LOGGER.warn("Couldn't read the vanilla pose of {}.", data.getEntity(), e);
+            }
+            byName.clear();
+            byPart.clear();
+            solvedFor = null;
+            return false;
         }
         Solved solved = byName.get(bone);
         if (solved == null && data.getComponent(bone, OrientationComponent.class) != null) {
             // How a held item turns in the hand (core:orientation): vanilla holds it unturned.
             rotation.setIdentity();
             offset.set(0, 0, 0);
+            scale.set(1, 1, 1);
             return true;
         }
         if (solved == null || !solved.posed) {
@@ -134,8 +185,11 @@ public final class VanillaPoseReader implements IVanillaPose {
         }
         rotation.set(solved.rotation);
         offset.set(solved.offset);
+        scale.set(solved.scale);
         return true;
     }
+
+    private static final Quaternion IDENTITY = new Quaternion();
 
     private void solve(DefinedModel model) {
         if (solvedFor != model) {
@@ -188,25 +242,31 @@ public final class VanillaPoseReader implements IVanillaPose {
         if (parent != null) {
             parentRotation.set(parent.frameRotation);
             parentOrigin.set(parent.frameOrigin);
+            parentScale.set(parent.frameScale);
         } else {
             parentRotation.identity();
             parentOrigin.zero();
+            parentScale.set(1, 1, 1);
         }
-        //   frame = parent * translate(position + offset) * [parent's rotation undone] * rest * rotation
+        //   frame = parent * translate(position + offset) * [parent's rotation undone] * rest * rotation * scale
         ModelPart[] chain = part.vanillaChain;
         if (chain == null) {
-            // At rest: no rotation of its own, no offset.
+            // At rest: no rotation of its own, no offset, no scale; it sits in its parent's scaled frame.
             solved.posed = part.drawnWithVanillaPart;
             solved.rotation.setIdentity();
             solved.offset.set(0, 0, 0);
-            vector.set(position.x, position.y, position.z);
+            solved.scale.set(1, 1, 1);
+            vector.set(position.x, position.y, position.z).mul(parentScale);
             parentOrigin.add(parentRotation.transform(vector));
+            Quaternionf local = inherits ? relativeTurn.identity() : parentRotation.conjugate(relativeTurn);
             if (!inherits) {
                 parentRotation.identity();
             }
             if (rest != null) {
                 parentRotation.mul(rest);
+                local.mul(rest);
             }
+            scales.alongAxes(local, parentScale, solved.frameScale);
             // parentRotation and parentOrigin are the solved frame's own fields: they now hold its frame.
             return;
         }
@@ -217,16 +277,16 @@ public final class VanillaPoseReader implements IVanillaPose {
         Quaternionf vanillaRotation = turn.identity();
         Quaternionf vanillaRestRotation = restTurn.identity();
         Vector3f vanillaRestOrigin = restOrigin.zero();
+        // Its parts' scales against their rest scales, along the last part's axes.
+        vanillaScale.set(1, 1, 1);
         for (int i = 0; i < chain.length; i++) {
             ModelPart vanilla = chain[i];
             matrix.translate(vanilla.x, vanilla.y, vanilla.z);
             partTurn.rotationZYX(vanilla.zRot, vanilla.yRot, vanilla.xRot);
             matrix.rotate(partTurn);
             vanillaRotation.mul(partTurn);
-            if (vanilla.xScale != 1 || vanilla.yScale != 1 || vanilla.zScale != 1) {
-                matrix.scale(vanilla.xScale, vanilla.yScale, vanilla.zScale);
-            }
             float[] at = part.vanillaChainRest[i];
+            scales.applyPart(matrix, partTurn, vanillaScale, vanilla.xScale, vanilla.yScale, vanilla.zScale, at);
             vanillaRestOrigin.add(vanillaRestRotation.transform(vector.set(at[0], at[1], at[2])));
             vanillaRestRotation.mul(partTurn.rotationZYX(at[5], at[4], at[3]));
         }
@@ -238,7 +298,12 @@ public final class VanillaPoseReader implements IVanillaPose {
         vanillaRestRotation.conjugate();
         Vector3f origin = vanillaRestRotation.transform(vector.set(solved.restOrigin).sub(vanillaRestOrigin), new Vector3f());
         matrix.transformPosition(origin);
-        Quaternionf frame = new Quaternionf(vanillaRotation).mul(nearestQuarterTurns(vanillaRestRotation.mul(solved.restRotation)));
+        Quaternionf boxTurn = nearestQuarterTurns(vanillaRestRotation.mul(solved.restRotation));
+        Quaternionf frame = new Quaternionf(vanillaRotation).mul(boxTurn);
+        // Its scale along its own axes (where its boxes' axes lie on the part's), less its parent's.
+        scales.alongAxes(boxTurn, vanillaScale, solved.frameScale);
+        scales.alongAxes(parentRotation.conjugate(relativeTurn).mul(frame), parentScale, inheritedScale);
+        VanillaPoseScale.localScale(solved.frameScale, inheritedScale, solved.scale);
 
         // Its rotation: that, less its parent's (unless it doesn't turn with it), less its rest rotation.
         Quaternionf local = new Quaternionf(frame);
@@ -250,10 +315,10 @@ public final class VanillaPoseReader implements IVanillaPose {
         }
         solved.rotation.set(local.x, local.y, local.z, local.w);
 
-        // Its offset: from where it sits in its parent's frame to where that frame puts it.
+        // Its offset: from where it sits in its parent's (scaled) frame to where that frame puts it.
         vector.set(origin).sub(parentOrigin);
         parentRotation.conjugate(inverse).transform(vector);
-        solved.offset.set(vector.x - position.x, vector.y - position.y, vector.z - position.z);
+        VanillaPoseScale.localOffset(vector, parentScale, position, solved.offset);
         solved.posed = true;
 
         solved.frameRotation.set(frame);
