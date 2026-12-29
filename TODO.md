@@ -339,7 +339,8 @@ spiders and cave spiders. Both models can stay as they are. This needs no new `c
       types name the same models by key. Leave squid alone. 1.12.2 has no drowned or glow squid.
 - [ ] Give each type a Settings row with its own preview, switch and extensions, the stray's
       (`mobends:stray`, on the skeleton's model) included. Keep model options shared. Save
-      `Animated` by type id in `CoreClientConfig`. Keep existing values for matching ids and the pre-2.0 key lookup for the original types. New types start enabled.
+      `Animated` by type id in `CoreClientConfig`. Keep existing values for matching ids and
+      the pre-2.0 key lookup for the original types. New types start enabled.
 - [ ] Skip disabled types before choosing the winner, including for cached matches. Switching
       a type off should immediately let the next match win, or leave the mob vanilla if none
       matches. Keep `keepEntityAsVanilla` in effect across packs.
