@@ -9,6 +9,9 @@
 
 ### Changed
 
+- Every sword swing now starts the combo's next hit. Before, a swing within 6 ticks of the last
+  one continued the current hit. Model definitions no longer take `attackComboTicks`, and a
+  definition that still sets it loads with the key ignored.
 - Every mob Mo' Bends animates, the player included, is a type file now (`bends/types/`), not
   registered in code. Their ids are the same, so ranks, switches and options set before still apply.
 - A type file can name a model by key whatever order the packs were read in.
@@ -21,6 +24,7 @@
 
 ### Fixed
 
+- One attack no longer plays more than once when the swing lasts longer, as with Mining Fatigue.
 - Node and layer `smoothing` (and `@default`) smooths a part's offset (`core:translate`) too, and
   smooths a bone's rotation and position each on its own: an item smoothing one of them no longer
   leaves the other unsmoothed.

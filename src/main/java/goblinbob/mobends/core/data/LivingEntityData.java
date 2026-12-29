@@ -8,11 +8,9 @@ import net.minecraft.block.BlockLadder;
 import net.minecraft.block.BlockVine;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.init.Items;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumHand;
 import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.EnumFacing;
@@ -24,12 +22,11 @@ public abstract class LivingEntityData<E extends EntityLivingBase> extends Entit
     protected float ticksInAir;
     protected float ticksAfterTouchdown;
     protected float ticksAfterAttack;
-    /** See {@link #setAttackComboTicks}. */
-    protected float attackComboTicks;
     protected float ticksFalling;
     protected float climbingCycle = 0F;
     protected float prevClimbingCycle = 0F;
     protected boolean alreadyAttacked = false;
+    protected int lastSwingTime;
     protected boolean climbing = false;
     /** Whether another player flies, which the client isn't told (see {@link RemoteFlight}). */
     private final RemoteFlight remoteFlight = new RemoteFlight();
@@ -180,11 +177,13 @@ public abstract class LivingEntityData<E extends EntityLivingBase> extends Entit
 
         if (this.entity.isSwingInProgress)
         {
-            if (!this.alreadyAttacked || this.ticksAfterAttack > 5.0F)
+            // Vanilla starts a swing over by setting its time back.
+            if (!this.alreadyAttacked || this.entity.swingProgressInt < this.lastSwingTime)
             {
                 this.onAttack();
                 this.alreadyAttacked = true;
             }
+            this.lastSwingTime = this.entity.swingProgressInt;
         }
         else
         {
@@ -296,28 +295,10 @@ public abstract class LivingEntityData<E extends EntityLivingBase> extends Entit
         this.ticksInAir = 0.0F;
     }
 
-    /**
-     * Counts a swing: {@code entityTicksAfterAttack} goes back to 0, unless the swing continues a
-     * combo (see {@link #attackComboTicks}).
-     */
+    /** Counts a swing: {@code entityTicksAfterAttack} goes back to 0. */
     public void onAttack()
     {
-        if (attackComboTicks > 0 && ticksAfterAttack <= attackComboTicks
-                && entity.getHeldItem(EnumHand.MAIN_HAND).getItem() != Items.AIR)
-        {
-            return;
-        }
         this.ticksAfterAttack = 0.0F;
-    }
-
-    /**
-     * A swing within this many ticks of the last counted one, while the main hand holds an item,
-     * isn't counted: it continues the combo instead of starting a new one (the animator reacts to
-     * {@code entityTicksAfterAttack} going back to 0). Punches always count; 0 counts every swing.
-     */
-    public void setAttackComboTicks(float attackComboTicks)
-    {
-        this.attackComboTicks = attackComboTicks;
     }
 
     public float getClimbingRotation()
