@@ -135,12 +135,12 @@
           "@define": {
             "unitsPerBlock": {"live": {"if": ["entityIsChild", 32, 16]}},
             "drop": {
-              "@comment": "Vanilla seats a villager by its feet, standing, so it comes down until it sits where the other mobs' hips are. From 1.20.2 on that's 11 units, less where vanilla seats it lower than in a boat (0.1875 blocks up): a villager in a minecart, but not a witch. Before, it comes down as far as vanilla lowers a grown zombie there (0.45 blocks), a baby until its hips are as high.",
+              "@comment": "Vanilla seats a villager by its feet, standing, so it comes down until it sits where the other mobs' hips are. From 1.20.2 on that's 11 units, less where vanilla seats it lower than in a boat (0.1875 blocks up): a villager in a minecart, but not a witch. Before, it comes down until its hips are as high as a grown zombie's, which vanilla lowers by 0.45 blocks there.",
               "live": {
                 "if": [
                   {"core:minecraft_version": [">=", "1.20.2"]},
                   {"sub": [11, {"mul": [{"max": [0, {"sub": [0.1875, "entityRidingHeight"]}]}, "node.unitsPerBlock"]}]},
-                  {"if": ["entityIsChild", 3.2, 7.2]}
+                  {"if": ["entityIsChild", 1.6, 6.4]}
                 ]
               }
             }

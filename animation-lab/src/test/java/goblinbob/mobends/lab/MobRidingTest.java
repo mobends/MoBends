@@ -77,9 +77,9 @@ class MobRidingTest
             assertHips(0.203, "1.21.1", 0.1875F, child, "in a boat");
             assertHips(0.203, "1.21.1", 0, child, "in a minecart");
             assertHips(0.516, "1.21.1", 0.5F, child, "on a raft");
-            assertHips(0.153, "1.20.1", -0.1F, child, "in a boat");
-            assertHips(0.253, "1.20.1", 0, child, "in a minecart");
-            assertHips(0.503, "1.20.1", 0.25F, child, "on a raft");
+            assertHips(0.2, "1.20.1", -0.1F, child, "in a boat");
+            assertHips(0.3, "1.20.1", 0, child, "in a minecart");
+            assertHips(0.55, "1.20.1", 0.25F, child, "on a raft");
         }
     }
 
