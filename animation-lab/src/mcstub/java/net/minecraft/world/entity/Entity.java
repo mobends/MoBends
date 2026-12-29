@@ -7,6 +7,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -31,6 +33,7 @@ public class Entity {
 
     @Nullable
     private Entity vehicle;
+    private final List<Entity> passengers = new ArrayList<>();
     private boolean removed;
     private boolean sprinting;
     private Pose pose = Pose.STANDING;
@@ -168,12 +171,28 @@ public class Entity {
     }
 
     public boolean startRiding(Entity vehicle) {
-        this.vehicle = vehicle;
+        if (this.vehicle != vehicle) {
+            stopRiding();
+            this.vehicle = vehicle;
+            vehicle.passengers.add(this);
+        }
         return true;
     }
 
     public void stopRiding() {
+        if (vehicle != null) {
+            vehicle.passengers.remove(this);
+        }
         this.vehicle = null;
+    }
+
+    public final List<Entity> getPassengers() {
+        return passengers;
+    }
+
+    @Nullable
+    public LivingEntity getControllingPassenger() {
+        return null;
     }
 
     /** Where the entity looks. */

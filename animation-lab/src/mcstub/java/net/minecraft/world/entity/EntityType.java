@@ -22,6 +22,7 @@ import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.Minecart;
 
 /**
  * The lab's entity types, registered under the game's ids. Their sizes are the ones the lab's
@@ -53,6 +54,7 @@ public final class EntityType<T extends Entity> {
     public static final EntityType<Sheep> SHEEP = register("sheep", 0.6F, 1.8F);
     public static final EntityType<PolarBear> POLAR_BEAR = register("polar_bear", 0.6F, 1.8F);
     public static final EntityType<Boat> BOAT = register("boat", 1.375F, 0.5625F);
+    public static final EntityType<Minecart> MINECART = register("minecart", 0.98F, 0.7F);
 
     private final float width, height;
 
