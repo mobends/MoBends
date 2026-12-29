@@ -7,7 +7,10 @@
 - Type and extension files can say which Minecraft versions they're for, with `@when`
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
-- Strays, bogged and parched are animated like skeletons.
+- Strays, bogged (1.21.1 and up) and parched (26.3) are animated like skeletons, and the clothes of
+  strays and bogged bend with them. Each has its own switch in Settings. An extension for
+  `mobends:skeleton` doesn't affect them: add separate ones for `mobends:stray`, `mobends:bogged`
+  and `mobends:parched`.
 - On Minecraft 26.x, Mo' Bends automatically follows the player bones animated by Player
   Animation Library. Wave with one arm and the other arm and both legs keep their usual walk.
 - Resource packs can ask which mods are installed, to turn on what they have for them only where
@@ -78,6 +81,10 @@
   doesn't write: a clip of `"head.rotation"` with `@snap` lets an earlier translate of the head ease.
 - A bone in a model definition can hang from a segment of a split bone, e.g. a wrist with
   `"parent": "rightForeArm"`. The model couldn't be built, as the segment had no point to turn from.
+- When a split bone's vanilla part has several boxes, they all bend at the same joint. Each was cut
+  at its own middle, so an outer layer (the parched's arms and legs) sat out of place and flickered
+  against the limb under it. In a pack that animates chickens, baby chickens on 26.3 no longer get a
+  second pair of toes at the knee.
 
 ## 2.0.0-alpha.4
 
