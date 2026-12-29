@@ -21,10 +21,12 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Where a living entity's render meets Mo' Bends ({@code LivingEntityRendererMixin}): picks the
@@ -149,22 +151,37 @@ public final class BendsRenderer {
     }
 
     /**
+     * What a renderer is about to do with the vanilla model and the entity's frame for this render,
+     * for a {@code core:vanilla_pose} node to read ahead of their time ({@link VanillaPoseReader}).
+     * Each is run only if the animator reads the pose.
+     *
+     * @param pose    poses the model as vanilla is about to, {@code setupAnim} and all (with what
+     *                other mods do there)
+     * @param turns   turns a pose stack, from the entity's frame, as the renderer is about to turn
+     *                the entity's: its {@code setupRotations}, the flip, its {@code scale} and the
+     *                1.501 shift down (run within {@link DefinedRenderer#framedAs})
+     * @param bodyYaw the body yaw (degrees) the renderer turns the entity by
+     */
+    public record VanillaModel(Runnable pose, Consumer<PoseStack> turns, float bodyYaw) {
+        /** Sets {@code dest} to the transform {@link #turns} makes. */
+        public void toModel(Matrix4f dest) {
+            PoseStack poseStack = new PoseStack();
+            turns.accept(poseStack);
+            dest.set(poseStack.last().pose());
+        }
+    }
+
+    /**
      * As {@link #beforeRender(LivingEntity, EntityModel, float)}, with the vanilla model's pose for
      * the animator to read ({@code core:vanilla_pose}).
      *
-     * @param poseVanilla poses {@code model} as vanilla is about to for this render, setupAnim and
-     *                    all; run only if the animator reads the pose. Null if the model can't be
-     *                    posed ahead of its time: the animator has no vanilla pose to read.
+     * @param vanilla what the renderer is about to do with {@code model} and the entity's frame.
+     *                Null if the model can't be posed ahead of its time: the animator has no vanilla
+     *                pose to read.
      */
     @Nullable
-    public static DefinedEntityData<?> beforeRender(LivingEntity entity, EntityModel<?> model, float partialTicks, @Nullable Runnable poseVanilla) {
-        return beforeRotations(entity, model, partialTicks, poseVanilla == null ? null : args -> poseVanilla.run());
-    }
-
-    /** The older renderers need the same head angles and limb swing for the vanilla model and the animator. */
-    @Nullable
-    public static DefinedEntityData<?> beforeRotations(LivingEntity entity, EntityModel<?> model, float partialTicks,
-                                                       @Nullable Consumer<RenderArguments> poseVanilla) {
+    public static DefinedEntityData<?> beforeRender(LivingEntity entity, EntityModel<?> model, float partialTicks,
+                                                   @Nullable Function<RenderArguments, VanillaModel> vanilla) {
         // A preview of the Mo' Bends menu shows its mob, whatever type would win for it in the game.
         boolean preview = PreviewWorld.isPreview(entity);
         EntityTypeRegistry.Selection selection = preview ? PreviewWorld.getSelection(entity) : EntityTypeRegistry.INSTANCE.select(entity);
@@ -188,7 +205,7 @@ public final class BendsRenderer {
         }
         RenderArguments arguments = RenderArguments.of(entity, model, partialTicks);
         captureRenderArguments(entity, partialTicks, definedData, arguments);
-        VanillaPoseReader vanillaPose = poseVanilla == null ? null : openVanillaPose(definedData, model, () -> poseVanilla.accept(arguments));
+        VanillaPoseReader vanillaPose = vanilla == null ? null : openVanillaPose(definedData, model, vanilla.apply(arguments));
         try {
             if (vanillaPose != null) {
                 PalOperations.beforeVanillaPose(entity);
@@ -205,7 +222,7 @@ public final class BendsRenderer {
 
     /** Lets the data's animator read {@code model}'s vanilla pose while it animates; null if the model isn't drawn bent. */
     @Nullable
-    private static VanillaPoseReader openVanillaPose(DefinedEntityData<?> data, EntityModel<?> model, Runnable poseVanilla) {
+    private static VanillaPoseReader openVanillaPose(DefinedEntityData<?> data, EntityModel<?> model, VanillaModel vanilla) {
         DefinedModel parts = partsFor(data, model);
         if (parts == null) {
             return null;
@@ -217,7 +234,7 @@ public final class BendsRenderer {
             reader = new VanillaPoseReader(data);
             data.setVanillaPoseSource(reader);
         }
-        reader.open(parts, poseVanilla);
+        reader.open(parts, model, vanilla);
         data.setVanillaPose(reader);
         return reader;
     }
