@@ -42,6 +42,24 @@ request on `main` that makes such a change comes with a pull request here that a
 under the `main` PR's number (see CONTRIBUTING.md, *Branches*). Steps that need a new `core` wait for
 its release; the others can be done right away. Once a group is done and merged here, delete it.
 
+### [#457]: A clip's bone with no keyframes doesn't count as written
+
+A snapping clip that listed `head` with no keyframes snapped the head's rotation from the items before
+it. Since [#457] such a bone (an empty list, or none given: `{"head": {}}`, which failed to load) doesn't
+count as written by the clip item, so its `@snap` and `@smoothing` leave it alone. All of it is in
+`core`; no asset changes. [#473] builds on it: naming such a bone in the item's `@smoothing` is a load
+error.
+
+Needs the first `core` release after 2.0.0-alpha.4.
+
+- [ ] Bump `core_version` (gradle.properties) to that release.
+- [ ] Copy the sentence `misc/kumo-format.md` adds on `main` after "Keyframes straddling the ±180°
+      wrap interpolate the short way.", and mention the fix in CHANGELOG.md.
+- [ ] Run the animation lab. Its goldens shouldn't change for this one (`main`'s didn't).
+
+[#457]: https://github.com/mobends/MoBends/pull/457
+[#473]: https://github.com/mobends/MoBends/pull/473
+
 ### #492: `@when` on type and extension files
 
 Doesn't need a new `core`. On `main` a type or extension file can say which Minecraft versions it's
