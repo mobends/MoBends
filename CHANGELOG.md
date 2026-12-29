@@ -7,6 +7,7 @@
 - Type and extension files can say which Minecraft versions they're for, with `@when`
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
+- Strays, bogged and parched are animated like skeletons.
 - On Minecraft 26.x, Mo' Bends automatically follows the player bones animated by Player
   Animation Library. Wave with one arm and the other arm and both legs keep their usual walk.
 - Resource packs can ask which mods are installed, to turn on what they have for them only where
