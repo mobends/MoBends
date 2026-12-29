@@ -83,7 +83,7 @@ public class PalAnimationTest
         Player entity = (Player) session.scripted.entity;
         DefinedEntityData<?> data = (DefinedEntityData<?>) session.data;
         // A distinctive vanilla offset on every bone makes any unintended takeover visible.
-        data.setVanillaPose((bone, rotation, offset) -> {
+        data.setVanillaPose((bone, rotation, offset, scale) -> {
             rotation.setIdentity();
             offset.set(0, 3, 0);
             return true;

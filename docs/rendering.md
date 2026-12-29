@@ -17,7 +17,7 @@
   the animation. Before the animator evaluates its layers, `PalOperations.beforeVanillaPose`
   samples Player Animation Library (PAL) for this frame. The built-in `mobends_pal:player`
   extension checks each part independently. The first read runs the model's `setupAnim` and works
-  out each bone's rotation and offset from vanilla's part tree (`DefinedModelPart.vanillaChain`).
+  out each bone's rotation, offset and scale from vanilla's part tree (`DefinedModelPart.vanillaChain`).
   When the node puts `root` and `center` at rest, the pose says how much the entity's frame is
   vanilla's (`Pose.setVanillaFrame`, blended by fades and transitions as the bones are), which
   the data gets once animated (`IKumoSubject.setEntityFrameVanilla`,
