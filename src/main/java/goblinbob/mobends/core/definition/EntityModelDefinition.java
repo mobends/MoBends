@@ -84,12 +84,6 @@ public class EntityModelDefinition {
     public Map<String, JsonObject> layers;
 
     /**
-     * Optional: a swing within this many ticks of the last counted one, while the main hand holds
-     * an item, isn't counted (it continues a sword combo); 0 counts every swing.
-     */
-    public float attackComboTicks;
-
-    /**
      * Optional: a bone's base smoothing (ticks to reach a target), what it gets in a frame where
      * nothing smooths it (otherwise 0, at once), by name: a bone, a component, or the entity's own
      * {@code root} and {@code center} (see {@link BoneSmoothing}).

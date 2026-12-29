@@ -86,7 +86,6 @@ public class DefinedEntityData<E extends LivingEntity> extends LivingEntityData<
                 previous = part;
             }
         }
-        setAttackComboTicks(definition.attackComboTicks);
         if (definition.components != null) {
             for (Map.Entry<String, String> component : definition.components.entrySet()) {
                 EntityComponents.Factory factory = EntityComponents.get(component.getValue());

@@ -22,6 +22,9 @@
 
 ### Changed
 
+- Every sword swing now starts the combo's next hit. Before, a swing within 6 ticks of the last
+  one continued the current hit. Model definitions no longer take `attackComboTicks`, and a
+  definition that still sets it loads with the key ignored.
 - Settings has a switch for each Mo' Bends type. Turn off a pack's type and the next matching
   type takes over. If none matches, the mob stays vanilla. Search by mob name or type id.
 - Husks, drowned, cave spiders and glow squid have their own switches, on by default. An extension
