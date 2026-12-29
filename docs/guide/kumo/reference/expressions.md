@@ -97,12 +97,29 @@ doubles never mix:
 | `decreased`                           | one number: holds on the frame it is lower than on the previous evaluation                                   | boolean       |
 | `rose`                                | one boolean: holds on the frame it turns true                                                                | boolean       |
 | `fell`                                | one boolean: holds on the frame it turns false                                                               | boolean       |
+| `core:minecraft_version`              | `[comparison, version]`: `>`, `>=`, `<`, `<=`, `==` or `!=`, and a version written out (`"1.12.2"`)          | boolean       |
 
 Two more operations read the entity, and are only allowed in a model definition: `field` and
 `exists` (see [Reading the entity](registered-operations.md#reading-the-entity-field)).
 Operations with a `namespace:` are [registered operations](registered-operations.md).
 Calls to a scope's [functions](definitions-and-statements.md#functions) are written
 like operations, with the function's scoped name as the key: `{"animator.wobble": [...]}`.
+
+## Telling Minecraft versions apart
+
+`core:minecraft_version` holds when the running Minecraft version compares so with the one written,
+so one asset, shared by every version, can say how it differs between them:
+
+```json
+{ "core:minecraft_version": [">", "1.12.2"] }
+```
+
+- Versions are dot-separated numbers, compared segment by segment as numbers, a missing segment
+  counting as 0: `1.21` is `1.21.0`, and `1.21.1` < `1.21.10` < `26.1`.
+- It's the same for every entity and every frame, so it's computed once, when the expression loads,
+  and folds with the constants around it. It's [selector-safe](types-and-extensions.md#selectors)
+  too, and the only operation a model definition's
+  [`@variants`](model-definitions.md#variants) can test.
 
 ## Nothing short-circuits
 

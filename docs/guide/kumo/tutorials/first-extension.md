@@ -27,8 +27,8 @@ Create `assets/mypack/bends/extensions/wave.json`:
 ```
 
 - `id` names your extension. Use your namespace, then any name.
-- `type` is the entity type you are extending. Every mob Mo' Bends animates has a built-in type
-  named after it: `mobends:player`, `mobends:zombie`, `mobends:cow`, ...
+- `type` is the entity type you are extending. Every mob Mo' Bends animates has a type file named
+  after it: `mobends:player`, `mobends:zombie`, `mobends:cow`, ...
 - `animator` points at the file whose layers will be added. Its form is
   `<namespace>:<path inside assets/<namespace>/>`.
 

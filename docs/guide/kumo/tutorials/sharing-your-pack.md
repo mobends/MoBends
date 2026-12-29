@@ -35,7 +35,7 @@ where the trusted animation put them, and every part's scale within a factor of 
 written, while a pack that tries to move a player's body three blocks away is held near where it
 should be.
 
-Server owners set these in the server's `mobends.cfg`; see
+Server owners set these in the server's `mobends-server.json` (`mobends.cfg` on 1.12.2); see
 [Server configuration](../../configuration/server.md).
 
 Two things to remember:

@@ -41,7 +41,7 @@ A layer is the outermost machine, with a few extra keys.
 | ------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@when`                        | always         | A condition. The layer is posed while it holds; when it stops, the layer fades out and is left, and when it holds again it starts over ([below](#layer-when)) |
 | `@fade`                        | `0`            | Ticks the layer takes to fade in and out with its `@when`, eased in and out. 0: at once                                                                       |
-| `smoothing`                    | none           | Default [smoothing](pose-items.md#smoothing) for the bones the layer writes. Nodes and items override it                                    |
+| `smoothing`                    | none           | Default [smoothing](pose-items.md#smoothing) for the bones the layer writes. Nodes and items override it. Numbers only, no expressions      |
 | `mask`                         | all bones      | Which bones the layer may write (below)                                                                                                                       |
 | `mirror`                       | none           | The [mirror rule](pose-items.md#mirroring) its `@mirror` / `@swapSides` items follow                                                        |
 | `@define`, `@on`, `@functions` |                | The layer's scope: `layer.` names, its statement lists and functions ([Definitions & statements](definitions-and-statements.md))            |

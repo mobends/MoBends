@@ -110,7 +110,8 @@ out keeps what the bone has so far this frame (from the items before and the lay
 where nothing wrote it).
 
 On a part, the item's `@smoothing`, `@vectorModes` and `@snap` go to the offset, not the rotation.
-With a `@smoothing` the offset is smoothed like a vector; without one it's applied as is. See
+With a `@smoothing` the offset is smoothed like a vector; without one it's applied as is, unless
+the node's or the layer's `smoothing` (the bone's entry, its `position`, or `@default`) smooths it. See
 [vector modes](pose-items.md#vector-modes) for how vectors smooth.
 
 ### `core:scale`
@@ -143,7 +144,8 @@ armour.
   what the part has so far this frame.
 - A part nothing scales is at its modelled scale, so a node that stops scaling it lets it go back.
 - Scales aren't smoothed (no `@smoothing`, `@vectorModes` or `@snap`), but a transition crossfades
-  them.
+  them. So a scale in a node's `enterPose` holds for the frame the node is entered, unless the
+  node's `pose` scales the part too: then that one wins.
 - A negative axis mirrors the part. `root` and `center` can't be scaled.
 - On a server that limits resource packs, an untrusted layer's scales are held within
   `maxPartScale` of the trusted one ([Resource pack limits](resource-pack-limits.md)).
@@ -279,11 +281,12 @@ smoothing, turned by the body's yaw.
   where the two ways aren't in one plane the middle segment twists about its length.
 - Out of reach, the chain points at the target, as straight as it gets.
 - The chain is put where the renderer draws it: from the entity's position and yaw, through the
-  bones as the items before it have posed them (`rootBone`, `centerBone` and the `parents`). So the end stays on the
+  bones as the items before it have posed them (`rootBone`, `centerBone` and the `parents`, moved,
+  turned and scaled as they are posed). So the end stays on the
   target wherever the entity is drawn, leaning or held by `core:anchor`. Write it **after** what
   moves the model, and `@snap` what it reads: a smoothed bone is drawn behind its target, and the
   end would lag with it.
-- It assumes the bones have no `restRotation`.
+- It assumes the bones have no `restRotation`, and the chain's own bones no scale.
 - The example is the player's right arm: the body turns at `[0, 12, 0]`, the shoulder is vanilla's
   `[-5, 2, 0]`, so `[-5, -10, 0]` from the body; the arm's split puts the elbow at the back of the
   cut, `[-1, 4, 2]` from the shoulder; the hand's tip is `[0, 6, -2]` from the elbow.

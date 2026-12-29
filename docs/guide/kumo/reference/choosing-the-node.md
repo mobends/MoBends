@@ -92,7 +92,8 @@ of that node, a machine's out of any node inside it, and a layer's out of any of
 | `do`                 | none               | A statement list run when the connection fires, before the scopes it enters start      |
 
 A connection to where the layer already is starts that node over (a jump bouncing into another
-jump).
+jump). One into a machine that's running (the layer is in it, or one of its nodes still fades out)
+leaves it first, with every machine inside it, and enters it afresh.
 
 ## Transitions
 
@@ -160,10 +161,12 @@ so edge triggers such as `decreased` stay fresh. Nothing short-circuits.
 When a branch or a connection leads into a machine, the transition (duration and easing) is that
 of the branch or the connection. What runs, in order:
 
-1. the `exit` lists of what the transition disposes of at once;
+1. the `exit` lists of what the transition disposes of at once, innermost first: without a
+   crossfade, the nodes fading out, the node left and the machines it leaves; and a machine a
+   connection enters again;
 2. the transition's own `do`;
-3. on the way in, each machine entered: its definitions and `enter` list, then its selector, whose
-   branch runs its `do`;
+3. on the way in, each machine entered, from the outermost in: its definitions and `enter` list,
+   then its selector, whose branch runs its `do`;
 4. last, the node entered: its definitions and `enter` list.
 
 Each selector sees what ran before it. A node entered this frame poses this frame.

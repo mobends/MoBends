@@ -75,6 +75,11 @@ Scopes are **created when entered** and **disposed when left**:
 | machine          | on every entry into it, so its definitions start over each time | once the last of its nodes has faded out                                                                      |
 | node             | on every entry                                                  | when its crossfade out ends; at once if left without a crossfade, or if a transition cuts its crossfade short |
 
+A scope created again keeps nothing of its previous entry: none of its definitions, nor what one
+remembers (an edge trigger starting from what it watches), reads a value from before, whatever
+order they're declared in. A node entered again reads `nodeTicksElapsed` as 0 in its constants and
+its `enter` list.
+
 ## Statement lists
 
 A scope's `@on` has up to three lists:
@@ -172,6 +177,10 @@ Parameter kinds:
 - **A body reads** its parameters, the built-ins, and the names of the scope declaring it: an
   animator's function can't read a layer's names, wherever it is called. It is checked once, where
   it is declared, used or not.
+- **A `string` or `choice` argument is checked at each call.** A body passing `arg.v` on to
+  `core:minecraft_version` (or to another function) loads, and a call giving it something that isn't
+  a version is the error. A `string` or `choice` parameter can't name a `field`, whose type depends
+  on that name.
 - A function that calls itself, through any number of others, is an error.
 - A function and a definition of one scope can't share a name, nor can two functions, across
   `extends` too (which is how files share functions).

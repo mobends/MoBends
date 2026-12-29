@@ -5,23 +5,51 @@ section: configuration
 order: 1
 ---
 
-Mo' Bends keeps its client settings in one file, `.minecraft/config/mobends.cfg`, in Forge's
-INI-like format. You rarely need to open it: everything in it can be changed in game, in two
-places.
+Mo' Bends keeps its client settings in one file:
 
-- **The Mo' Bends menu**: press `G` in game, or use _Mods → Mo' Bends → Config_ from the title
-  screen. The [per-entity settings](#per-entity-settings), including each mob's
+| Minecraft        | File                             | Format                  |
+| ---------------- | -------------------------------- | ----------------------- |
+| 1.20.1 and later | `.minecraft/config/mobends.json` | JSON                    |
+| 1.12.2           | `.minecraft/config/mobends.cfg`  | Forge's INI-like format |
+
+It holds the same settings on every version, and you rarely need to open it: everything in it can
+be changed in game, in the Mo' Bends menu (press `G`, or use the mod list's **Config** button).
+
+- **Settings**: the [per-entity settings](#per-entity-settings), including each mob's
   [options](#options).
-- **Forge's config screen**: the **More Settings** button in the Mo' Bends menu's **Settings**.
-  The [mod options](#mod-options) below.
+- **More Settings**, in the bottom right of Settings: the [mod options](#mod-options) below. On
+  1.20.1 and later it's a window of Mo' Bends' own, and each list is written on one line, its
+  entries separated by commas; a changed list reloads the animation as you leave the window. On
+  1.12.2 it opens Forge's config screen.
 
-Both write to the same file, and saving in one keeps what you changed in the other.
+Every change made in the menu is saved at once.
+
+On 1.20.1 and later, `mobends.json` is written with the defaults the first time the game starts.
+If it can't be read (a typo after editing it by hand), it's left alone, the problem is written to
+the log, and the defaults are used until the settings are saved again. A whole file looks like
+this:
+
+```json
+{
+  "showSwordTrail": true,
+  "showArrowTrails": true,
+  "itemUseClassifications": ["minecraft:spyglass=BOW"],
+  "itemAttackClassifications": ["mymod:*_hammer=SWORD"],
+  "keepArmorAsVanilla": ["mymod:*"],
+  "keepEntityAsVanilla": ["minecraft:husk"],
+  "animated": { "mobends:zombie": false },
+  "typeRanks": {},
+  "extensionRanks": {},
+  "options": { "mobends:bends/models/player.json#spinAttack": 0.0 }
+}
+```
+
+The sections below show both files.
 
 ## Mod options
 
-These are under the `general` category of `mobends.cfg`, and in Forge's config screen (the **More
-Settings** button in the Mo' Bends menu's **Settings**, bottom right). Changing one in game
-refreshes Mo' Bends right away.
+These are top-level keys of `mobends.json` (under the `general` category of `mobends.cfg` on
+1.12.2), and in the **More Settings** window. Changing one in game refreshes Mo' Bends right away.
 
 | Option                      | In game                     | Default   | What it does                                                                       |
 | --------------------------- | --------------------------- | --------- | ---------------------------------------------------------------------------------- |
@@ -31,6 +59,19 @@ refreshes Mo' Bends right away.
 | `itemAttackClassifications` | Item attack classifications | _(empty)_ | How _attacking_ with an item is animated (see below)                               |
 | `keepArmorAsVanilla`        | Keep armor as vanilla       | _(empty)_ | Armour items drawn with their vanilla model, unbent (see below)                    |
 | `keepEntityAsVanilla`       | Keep entity as vanilla      | _(empty)_ | Entity types that are never animated (see below)                                   |
+
+```json
+{
+  "showArrowTrails": true,
+  "showSwordTrail": true,
+  "itemUseClassifications": ["mymod:magic_staff=bow"],
+  "itemAttackClassifications": ["mymod:*_hammer=tool", "mymod:katana=sword"],
+  "keepArmorAsVanilla": ["othermod:*"],
+  "keepEntityAsVanilla": ["minecraft:pig"]
+}
+```
+
+On 1.12.2:
 
 ```ini
 general {
@@ -84,18 +125,15 @@ classification is case-insensitive.
 When several entries match an item, **the last one in the list wins**, so put broad patterns
 first and exceptions after them:
 
-```ini
-S:itemAttackClassifications <
-    mymod:*=tool
-    mymod:katana=sword
- >
+```json
+"itemAttackClassifications": ["mymod:*=tool", "mymod:katana=sword"]
 ```
 
 An entry without `=`, or with an unknown classification, is reported in chat as an invalid
 configuration and skipped.
 
 `performSpinAttack` was one of these before 2.0. It is now the player's
-[Perform Spin Attack option](#options). If you had turned it off, it stays off.
+[Perform Spin Attack option](#options). If you had turned it off on 1.12.2, it stays off.
 
 ### Keeping things vanilla
 
@@ -103,18 +141,24 @@ configuration and skipped.
   vanilla model. Use it for modded armour with a custom model that breaks when bent. Armour made
   with GeckoLib bends with the animation too; listing it keeps it as GeckoLib draws it.
 - **`keepEntityAsVanilla`** lists entity types (`minecraft:zombie`, `othermod:*`) that are never
-  animated. Players have no entity id, so this can't turn players off; use the
-  [Animated](#animated) switch for that.
+  animated. Use the ids of the version you play: the zombie pigman is
+  `minecraft:zombified_piglin` on 1.20.1 and later. On 1.12.2 players have no entity id, so this
+  can't turn players off there; use the [Animated](#animated) switch for that.
 
 ## Per-entity settings
 
 Press `G` to open the Mo' Bends menu and pick **Settings**, beside its title. Its settings are
-stored in their own categories of the same `mobends.cfg`.
+stored in the same file: under their own keys of `mobends.json`, or their own categories of
+`mobends.cfg` on 1.12.2.
 
 ### Animated
 
 Every animated entity (the player, the zombie, the spider, ...) has an on/off switch. Turned off,
 that entity is drawn with the vanilla model and animation.
+
+```json
+"animated": { "mobends:player": true, "mobends:zombie": true, "mobends:spider": false }
+```
 
 ```ini
 Animated {
@@ -124,8 +168,9 @@ Animated {
 }
 ```
 
-Keys are the entity's _bender key_ (`mobends:player`). Settings saved by Mo' Bends before 2.0,
-under the old keys, are carried over the first time they're read.
+Keys are the mob's _model key_ (`mobends:player`), and a mob that isn't listed is animated. On
+1.12.2, settings saved by Mo' Bends before 2.0, under the old keys, are carried over the first time
+they're read.
 
 ### Order
 
@@ -133,6 +178,10 @@ Resource packs and mods can give one entity several **types**: a different anima
 player named `Dinnerbone`, say. When more than one applies, Mo' Bends picks the most specific one, and
 the menu shows an **Order** button next to the entity so you can choose yourself. Move types up
 and down like resource packs; the top one wins. **Reset** goes back to the automatic order.
+
+```json
+"typeRanks": { "mobends:player": 0, "yourpack:dinnerbone_zombie_arms": 1 }
+```
 
 ```ini
 TypeRanks {
@@ -148,6 +197,10 @@ A higher rank wins. A type that isn't listed has rank 0.
 An **extension** adds animation on top of an entity's own (a wave, a dance) instead of replacing
 it, and several can apply at once. When an entity has more than one, the menu shows an
 **Extensions** button: the extension at the top of the list is drawn on top of the others.
+
+```json
+"extensionRanks": { "mobends_wave:wave": 1, "mobends_dance:cow": 0 }
+```
 
 ```ini
 ExtensionRanks {
@@ -165,6 +218,10 @@ Resource packs and mods can add options of their own.
 In the menu's settings, a mob with options shows an **Options** button. It lists each option,
 where it comes from (the model, a type or an extension) and its default. A change applies at once;
 **Reset** puts every option back to its default.
+
+```json
+"options": { "mobends:bends/models/player.json#spinAttack": 0.0 }
+```
 
 ```ini
 Options {
@@ -193,6 +250,7 @@ Mo' Bends also keeps a few files in `.minecraft/config/mobends/`:
 | --------------------- | ------------------------------------------------------------------------------------- |
 | `assets/`             | Cosmetic textures and models downloaded from mobends.com                              |
 | `asset_manifest.json` | The versions of the downloaded assets, so they're only fetched again when they change |
+| `account.json`        | The Mo' Bends account you linked, readable by you only                                |
 | `env.json`            | Optional, for development: points the mod at another backend                          |
 
 `env.json` is only read if it exists, and replaces the defaults key by key:

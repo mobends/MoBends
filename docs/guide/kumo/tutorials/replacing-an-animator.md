@@ -27,16 +27,17 @@ different animator:
       { "core:player_name": ["BendyTester"] }
     ]
   },
+  "model": "mobends:player",
   "animator": "mypack:bends/animators/zombie_arms.json"
 }
 ```
 
-| Field      | Meaning                                                                                                                                          |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `id`       | names the type. The user's ordering is stored by it                                                                                              |
-| `selector` | a condition on the entity: which entities this type is for. Left out, every entity                                                               |
-| `animator` | optional: the animator. Left out, the model's own                                                                                                |
-| `model`    | optional: a model key (`mobends:player`), a model definition file, or `vanilla` (the entity stays vanilla). Left out, the entity's default model |
+| Field      | Meaning                                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `id`       | names the type. The user's ordering is stored by it                                                                    |
+| `selector` | a condition on the entity: which entities this type is for. Left out, every entity                                     |
+| `animator` | optional: the animator. Left out, the model's own                                                                      |
+| `model`    | a model key (`mobends:player`), a model definition file, or `vanilla` (the entity stays vanilla). Every type names one |
 
 ## Selectors
 
@@ -146,12 +147,13 @@ run before yours.
 
 ## Which type wins?
 
-More than one type can match an entity: the built-in `mobends:player` type matches every player,
+More than one type can match an entity: Mo' Bends' own `mobends:player` type matches every player,
 and so does yours for `BendyTester`. Exactly one applies, chosen by:
 
 1. **Rank**, higher first. Every type starts at 0, and only the user changes ranks.
 2. **Number of conditions**, more first. Your selector has two (`core:entity_type` and
-   `core:player_name`); a built-in type counts one. So yours wins without any ranking.
+   `core:player_name`); `mobends:player`'s selector (`core:entity_type` alone) counts one. So yours
+   wins without any ranking.
 3. **Id**, alphabetically, as the final tie breaker.
 
 How conditions are counted: every operation counts 1. `and` adds up its parts, `or` takes the

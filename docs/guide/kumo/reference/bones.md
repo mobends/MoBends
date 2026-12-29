@@ -105,4 +105,6 @@ The spider also has the `legs` component, shared by its leg drivers.
 
 A model definition's bone names are whatever its `bones[].name` and `split.names` say; see
 [Model definitions](model-definitions.md). To find out what a mob from another mod
-calls its parts, look at its model class's `ModelRenderer` fields (by their development names).
+calls its parts, look at its model: on 1.20.1 and later, its part tree (the names its layer
+definition gives its parts, such as `body/left_arm`); on 1.12.2, its model class's `ModelRenderer`
+fields (by their development names).

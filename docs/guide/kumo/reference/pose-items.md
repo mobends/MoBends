@@ -106,6 +106,14 @@ A single number instead of a map is the smoothing for every bone written.
 Precedence, most specific first: the item's `@smoothing`, the node's `smoothing`, the layer's
 `smoothing`. A bone none of them lists gets its base smoothing.
 
+- **A bone's own entry wins over `@default`**, in each of them: `{"@default": 10, "head": {"rotation": 0}}`
+  snaps the head's rotation and eases its position, and every other bone, over 10 ticks.
+- **A bone's rotation and position are looked up apart.** An item that smooths only the rotation
+  leaves the position to the node's or the layer's smoothing.
+- **Expressions are for items only.** A node's or a layer's `smoothing` is written the same way, but
+  in numbers of ticks only: an expression there is a load error. An expression in an item's
+  `@default` smooths every bone the item writes.
+
 ## Vector modes
 
 The positions of `root` and `center`, and the part offsets a `core:translate` writes, can smooth in
@@ -143,7 +151,9 @@ entities. A layer's `mirror` rule says when its mirrored items mirror, and which
 
 While the rule's `@when` holds, an item with `@mirror` or `@swapSides` runs on a reflection of the
 pose built so far, and its result is reflected back. Reflecting twice gives back the original, so
-the item's composition rules don't change.
+the item's composition rules don't change. What it reads of the layers below is reflected with it,
+so a weighted clip blends from the mirror image of the layers below, as it would blend from them
+unmirrored.
 
 |              | Paired bones swap | Y and Z rotations, X offsets negated         |
 | ------------ | ----------------- | -------------------------------------------- |

@@ -93,13 +93,21 @@ Create `assets/mypack/bends/models/ocelot.json`:
 
 Going through it:
 
-- `entity` is the entity's Java class. `model` (optional) restricts this to that model class and
-  its subclasses.
+- `entity` is the entity it's for: its Java class (with its subclasses), as 1.12 named it, or its
+  registry id (`minecraft:ocelot`, that type alone), or a list of them. Minecraft's classes are
+  named as 1.12 named them on every version, and Mo' Bends translates the names; a mob added after
+  1.12, which has no 1.12 name, is named by its id. `model` (optional) restricts this to that model
+  class and its subclasses. Mo' Bends 1.12.2 reads only a single class name.
 - `animator` is the animator the mob gets by default.
 - `childScale` is how big a baby is drawn.
-- Each bone takes over a **vanilla part**: `vanilla.field` is the model's field by its development
-  (MCP) name, such as `ocelotHead`. For array fields, add `element` (the index in the array).
-  `index` is an optional fallback position in the model's list of boxes.
+- Each bone takes over a **vanilla part**: `vanilla.field` is the model's field by its 1.12
+  development (MCP) name, such as `ocelotHead`, on every version. For array fields, add `element`
+  (the index in the array). On 1.20.1 and later you can name the part by its path in the model's
+  part tree instead, `{"part": "body/left_arm"}`, which works for any model, a mob added after 1.12
+  or another mod's.
+- One definition serves every Minecraft version. Where a version needs something else (another
+  model, an extra bone), [`@variants`](../reference/model-definitions.md#variants) merge fields
+  in when `core:minecraft_version` says so.
 
 ### Rest rotations
 
@@ -317,7 +325,8 @@ Pick fields the client actually knows. Many fields only change on the server (an
 `inLove` timer, for one) and always read their starting value in your game.
 
 - `{"field": ["ridingEntity", "motionX"]}` walks a **path** of fields, one per step, starting at
-  the entity. Fields use their development (MCP) names.
+  the entity. Minecraft's fields use their 1.12 development (MCP) names on every version; a mod's,
+  their own.
 - `@fallback` gives a value when the path can't be found on this entity's class, or a step is
   `null` while animating: `{"field": ["ridingEntity", "renderYawOffset"], "@fallback": 0}`.
   Without a fallback, a path that can't be resolved is a load error.
@@ -328,9 +337,10 @@ Pick fields the client actually knows. Many fields only change on the server (an
 Why only in the model definition? It keeps animators portable: how a mob provides a value stays
 in that mob's files, and every animator and extension reads the same `entity.` names.
 
-A word of warning: vanilla **numeric** fields work in the released game. Vanilla boolean fields,
-and steps through vanilla object fields (like `ridingEntity`), are found only in a development
-environment; in the game they take their `@fallback`. Fields of modded entities work everywhere.
+A word of warning: a vanilla field Mo' Bends can't translate takes its `@fallback`. On 1.12.2,
+only vanilla **numeric** fields work in the released game: vanilla boolean fields, and steps
+through vanilla object fields (like `ridingEntity`), are found only in a development environment.
+Fields of modded entities work everywhere.
 
 ## Model definitions and servers
 

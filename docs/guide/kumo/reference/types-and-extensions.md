@@ -24,6 +24,7 @@ Types live in `assets/<namespace>/bends/types/**.json`.
       { "core:player_name": ["Dinnerbone"] }
     ]
   },
+  "model": "mobends:player",
   "animator": "yourpack:bends/animators/zombie_arms.json"
 }
 ```
@@ -33,25 +34,46 @@ Types live in `assets/<namespace>/bends/types/**.json`.
 | `formatVersion` | yes      | `2`                                                                                                                                                                                                                                           |
 | `id`            | yes      | Identifies the type; the user's ranks are stored by it. Two types with one id: a warning, and the one from the higher-priority pack is used (the server's resource pack, then the enabled resource packs from the top of the list, then mods) |
 | `selector`      | no       | A condition on the entity (below). Absent: the type applies to every entity                                                                                                                                                                   |
-| `model`         | no       | A bender key (`mobends:player`, `mobends:zombie`), a model definition (`yourmod:bends/models/beast.json`), or `vanilla` (the entity stays vanilla). Absent: the model the entity has by default                                               |
+| `model`         | yes      | A model's key (`mobends:player`, `mobends:zombie`, see [Model keys](#model-keys)), a model definition (`yourmod:bends/models/beast.json`), or `vanilla` (the entity stays vanilla)                                                            |
 | `animator`      | no       | The animator asset. Absent: the model's own animator                                                                                                                                                                                          |
 | `options`       | no       | [Options](options.md) the user sets in the Mo' Bends menu, which the type's animator reads as `option.<name>`, besides its model definition's                                                                               |
 
-- A type applies to an entity only if its model fits the entity's class. A type without a `model`
-  applies only to entities that have a default model.
+- A type applies to an entity only if its model fits the entity (the model definition's
+  [`entity`](model-definitions.md#field-names)): a type never gives its model to
+  another mob, whatever its selector says. A `vanilla` type fits any entity.
+- Which entities get a model is the selector's to say. The zombie's definition accepts the husk
+  and the drowned, and Mo' Bends' zombie type names them
+  (`{"core:entity_type": ["minecraft:zombie", "minecraft:husk", "minecraft:drowned"]}`). Another
+  mod's subclass of a vanilla mob (a mod's zombie) bends only if a type names it.
+- To give a mob another model, a pack replaces its type (the same id) or adds one that takes
+  precedence.
 - Types are not deduplicated: two types with different ids are two entries, even if they do the
   same thing.
 
-### Built-in types
+### Mo' Bends' own types
 
-Every bender registered in code gets a built-in type. Its id is the bender key: the registering
-mod and the name it gave, or else the entity's id (`mobends:player`, `mobends:zombie`; an entity of
-another mod keeps its namespace in the path, `mobends:othermod/beast`). Its one condition is "this is
-the entity's default model": the bender for the entity's exact class, or else the first registered
-for a superclass. It counts as one condition for precedence.
+Every mob Mo' Bends animates, the player included, gets its type from a type file in
+`mobends:bends/types/`, as a pack's mob would. Nothing is registered in code. The player's is:
 
-A bender made from a model definition by a type file has the same kind of key (`mobends:cow`), and
-Mo' Bends gives its own types the same id, so extensions name either the same way.
+```json
+{
+  "formatVersion": 2,
+  "id": "mobends:player",
+  "selector": { "core:entity_type": ["minecraft:player"] },
+  "model": "mobends:bends/models/player.json"
+}
+```
+
+### Model keys
+
+A model a type file names by path gets a **key**: the definition's namespace, and its `key` or else
+the entity's id (`mobends:player`, `mobends:zombie`, `mobends:cow`; an entity of another mod keeps
+its namespace in the path, `mobends:othermod/beast`). Any other type can name the model by that key,
+whichever pack's type file named it by path, and in whatever order the packs were read: every type
+file is read, and every model one names by path is made, before any key is looked up.
+
+Mo' Bends gives each of its types its model's key as its id, so extensions, ranks, the _Animated_
+switches and options name a mob the same way.
 
 ## Selectors
 
@@ -105,10 +127,9 @@ Counting conditions:
 | `not`                                             | 1                                                                                      |
 | `if`                                              | its condition plus the fewer of its two branches'                                      |
 | a constant, or no selector                        | 0                                                                                      |
-| a built-in type                                   | 1                                                                                      |
 
 So `{"and": [{"core:entity_type": ["minecraft:player"]}, {"core:player_name": ["Dinnerbone"]}]}` counts 2
-and beats the built-in player type (1) without any ranking.
+and beats Mo' Bends' player type (`{"core:entity_type": ["minecraft:player"]}`, 1) without any ranking.
 
 ## User control
 
@@ -121,7 +142,7 @@ and beats the built-in player type (1) without any ranking.
   extensions declare [options](options.md). Changes apply at once and are stored
   in the client config; _Reset_ puts every option back to its default.
 - **On/off.** The per-entity _Animated_ switch decides whether the chosen type animates at all.
-  When the winning type's bender is off, the entity is drawn vanilla.
+  When the winning type's model is switched off, the entity is drawn vanilla.
 
 ## Extensions
 
@@ -139,13 +160,13 @@ own animation and with other packs' extensions. Extensions live in
 }
 ```
 
-| Field           | Required | Meaning                                                                                                                |
-| --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `formatVersion` | yes      | `2`                                                                                                                    |
-| `id`            | yes      | Identifies the extension; ranks are stored by it. Two with one id: the higher-priority pack's wins, with a warning     |
-| `type`          | yes      | The id of the type it extends: a type file's `id`, or a built-in type's (`mobends:player`, `mobends:zombie`, ...)      |
-| `animator`      | yes      | An animator whose layers go on top of the type's animator (or, for a type without one, its model's)                    |
-| `options`       | no       | [Options](options.md) the user sets in the Mo' Bends menu, which only the extension's animator reads |
+| Field           | Required | Meaning                                                                                                                            |
+| --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `formatVersion` | yes      | `2`                                                                                                                                |
+| `id`            | yes      | Identifies the extension; ranks are stored by it. Two with one id: the higher-priority pack's wins, with a warning                 |
+| `type`          | yes      | The id of the type it extends, a type file's `id`. Mo' Bends' own are their models' keys (`mobends:player`, `mobends:zombie`, ...) |
+| `animator`      | yes      | An animator whose layers go on top of the type's animator (or, for a type without one, its model's)                                |
+| `options`       | no       | [Options](options.md) the user sets in the Mo' Bends menu, which only the extension's animator reads             |
 
 - **Order.** The extension's layers come after every layer of the animator it extends (including
   that animator's parents), so they pose over it; their [`core:fallthrough`](nodes.md#corefallthrough)

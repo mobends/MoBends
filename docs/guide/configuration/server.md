@@ -18,8 +18,21 @@ much freedom resource packs get, and tells every player with Mo' Bends when they
 
 ## The config file
 
-On a dedicated server the options live in the server's `config/mobends.cfg`, in the `Server`
-category. The file and its defaults are written the first time the server starts.
+The file and its defaults are written the first time the server starts.
+
+On 1.20.1 and later the rules live in the server's `config/mobends-server.json`. A singleplayer
+world opened to LAN reads the same file.
+
+```json
+{
+  "resourcePackAnimation": "LIMITED",
+  "maxPartOffset": 4.0,
+  "maxBodyOffset": 16.0,
+  "maxPartScale": 1.5
+}
+```
+
+On 1.12.2 they're in the server's `config/mobends.cfg`, in the `Server` category:
 
 ```ini
 Server {
@@ -93,14 +106,15 @@ mods.
 
 ## How players get the rules
 
-1. A player joins the world. Until the server answers, their game uses the defaults (`LIMITED`,
-   4, 16).
-2. Their game asks the server for its rules, and the server sends its `Server` settings back.
+1. A player joins the world. Until the server's rules arrive, their game uses the defaults
+   (`LIMITED`, 4, 16, 1.5).
+2. The server sends its rules. On 1.20.1 and later it sends them to every player who joins with
+   Mo' Bends; on 1.12.2 the player's game asks for them first.
 3. If the policy is different from what the animation was loaded under, the player's animations
-   reload. The two limits are read every frame and take effect without a reload.
+   reload. The limits are read every frame and take effect without a reload.
 
 The rules apply until the player leaves. They are not saved on the client.
 
-A server **without** Mo' Bends never answers, so its players keep the defaults: resource packs
-are limited, not allowed. Install Mo' Bends on the server and set `ALLOW` if you want to give
+A server **without** Mo' Bends never sends any rules, so its players keep the defaults: resource
+packs are limited, not allowed. Install Mo' Bends on the server and set `ALLOW` if you want to give
 them free rein.

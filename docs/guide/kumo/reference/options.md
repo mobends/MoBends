@@ -30,8 +30,8 @@ several mobs or extensions never makes them share a setting.
 
 ## Who reads what
 
-- **A type's animator** reads the options of its model definition and of its type file. A
-  built-in type has no file, so only its model definition's. The two can't declare the same name.
+- **A type's animator** reads the options of its model definition and of its type file. Mo' Bends'
+  own types declare none, so their animators read their model definitions'. The two can't declare the same name.
 - **An extension's animator** reads only its extension file's options.
 - **Reading an option nothing declares** is an error when the animator loads, as for an `entity.`
   name.
