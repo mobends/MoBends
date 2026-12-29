@@ -43,6 +43,15 @@
   for `mobends:zombie` now affects only zombies. To cover the variants too, add separate extensions
   for `mobends:husk` and `mobends:drowned`. The same goes for `mobends:cave_spider` and
   `mobends:glow_squid` alongside `mobends:spider` and `mobends:squid`.
+- A type file's `selector` is now all that says which mobs get a model. Model definitions no longer
+  take `entity`, and one that still sets it loads with the key ignored (a pack that's for 1.12.2 or
+  1.8.9 too has to keep it, as those still need it). A type with no selector, or
+  a wider one than its model is for, now applies to every mob the selector holds for, so give it a
+  `core:entity_type`.
+- A model's key comes from the path of its file unless the definition sets a `key`:
+  `yourmod:bends/models/fox.json` is `yourmod:fox`. The iron golem's is now `mobends:iron_golem`
+  (was `mobends:villager_golem`) and the zombified piglin's `mobends:pig_zombie` (was
+  `mobends:zombie_pigman`). The ids of their types stay, so settings and extensions keep working.
 - A layer's smoothing stays in that layer: a bone a layer writes outright (not relative to what is
   beneath) gets the smoothing that layer gives it, or its base smoothing, not what a layer below
   smoothed it by. An axis an `override` leaves out, a relative write and a layer fading out still

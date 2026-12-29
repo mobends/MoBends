@@ -84,7 +84,7 @@ public class EntityPreview {
     public EntityPreview(@Nullable PreviewWorld world, EntityType type) {
         this.world = world;
         this.entityId = type.previewEntityId();
-        this.selection = type::selectionFor;
+        this.selection = entity -> type.selection();
         this.setUp = entity -> {};
     }
 

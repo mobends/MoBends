@@ -14,9 +14,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * A loaded type: while its selector holds for an entity, the entity is animated with this model
@@ -42,8 +40,9 @@ public class EntityType implements TypeOrder.Ranked {
     private final List<ResourceLocation> extensions = new ArrayList<>();
     private final List<OptionSet> extensionOptions = new ArrayList<>();
 
-    private final Map<DefinedEntity, EntityTypeRegistry.Selection> selections = new HashMap<>();
-    private final EntityTypeRegistry.Selection vanillaSelection = new EntityTypeRegistry.Selection(this, null, null);
+    /** What the type does, made when first asked for; null until then, and once its extensions change. */
+    @Nullable
+    private EntityTypeRegistry.Selection selection;
 
     EntityType(String id, String source, @Nullable ISelectorCondition selector, int specificity, @Nullable DefinedEntity model, boolean vanilla,
                @Nullable ResourceLocation animator, OptionSet options) {
@@ -116,15 +115,33 @@ public class EntityType implements TypeOrder.Ranked {
         return !Collections.disjoint(entityTypes, other.entityTypes);
     }
 
-    /** A representative mob for the menu. A selector can narrow a shared model to a single variant. */
+    /**
+     * A representative mob for the menu: the first its selector names, or if it names none (a
+     * selector by player name alone), the first another type of the same model does.
+     */
     @Nullable
     public ResourceLocation previewEntityId() {
+        if (!entityTypes.isEmpty() || model == null) {
+            return firstKnownEntityType();
+        }
+        for (EntityType other : EntityTypeRegistry.INSTANCE.getTypes()) {
+            ResourceLocation id = other.model == model ? other.firstKnownEntityType() : null;
+            if (id != null) {
+                return id;
+            }
+        }
+        return null;
+    }
+
+    /** The first entity its selector names that this version has; null if there's none. */
+    @Nullable
+    private ResourceLocation firstKnownEntityType() {
         for (ResourceLocation id : entityTypes) {
             if (BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
                 return id;
             }
         }
-        return model == null ? null : model.entityTypeId();
+        return null;
     }
 
     public boolean matches(LivingEntity entity) {
@@ -136,19 +153,13 @@ public class EntityType implements TypeOrder.Ranked {
         return selector == null || selector.isStable();
     }
 
-    /**
-     * What this type does to the entity, or null if it can't apply to it (a model made for another
-     * entity class).
-     */
-    @Nullable
-    public EntityTypeRegistry.Selection selectionFor(LivingEntity entity) {
-        if (vanilla) {
-            return vanillaSelection;
+    /** What this type does to the entities it applies to. */
+    public EntityTypeRegistry.Selection selection() {
+        if (selection == null) {
+            selection = vanilla ? new EntityTypeRegistry.Selection(this, null, null)
+                    : new EntityTypeRegistry.Selection(this, model, dataFactoryFor(model));
         }
-        if (model == null || !model.animates(entity)) {
-            return null;
-        }
-        return selections.computeIfAbsent(model, d -> new EntityTypeRegistry.Selection(this, d, dataFactoryFor(d)));
+        return selection;
     }
 
     /** This type's extensions, in the order their layers go on (see {@link Extension#inLayerOrder}). */
@@ -159,7 +170,7 @@ public class EntityType implements TypeOrder.Ranked {
             extensions.add(extension.getAnimator());
             extensionOptions.add(extension.getOptions());
         }
-        selections.clear();
+        selection = null;
     }
 
     private IEntityDataFactory<LivingEntity> dataFactoryFor(DefinedEntity defined) {
