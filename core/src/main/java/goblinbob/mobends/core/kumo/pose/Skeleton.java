@@ -16,7 +16,7 @@ import java.util.Map;
 public class Skeleton
 {
 
-    // The entity's own bones (see misc/kumo-format.md, "Bones"): the model hangs from them.
+    // The entity's own bones (see docs/guide/kumo/reference/bones.md): the model hangs from them.
 
     /**
      * Moves and turns the whole model about its feet: its keyframe positions are root motion. The

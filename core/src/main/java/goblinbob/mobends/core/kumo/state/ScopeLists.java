@@ -9,8 +9,7 @@ import javax.annotation.Nullable;
 
 /**
  * A scope's definitions and statement lists, together: created when the scope is entered, updated
- * every frame it exists, disposed when it is left (see misc/kumo-format.md, *Definitions and
- * statements*).
+ * every frame it exists, disposed when it is left (see docs/guide/kumo/reference/definitions-and-statements.md).
  */
 public final class ScopeLists
 {

@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Precedence between entity types (misc/kumo-format.md, "Entity types and selectors") and the example type pack. */
+/** Precedence between entity types (docs/guide/kumo/reference/types-and-extensions.md) and the example type pack. */
 public class EntityTypesTest
 {
 

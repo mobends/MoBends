@@ -17,6 +17,9 @@ jobs:
       - name: Check the source tree rules
         run: .github/scripts/check-sources.sh
 
+      - name: Check the docs' links
+        run: .github/scripts/check-docs.py
+
       # Gradle runs on 25 (gradle/gradle-daemon-jvm.properties); 21 builds the mod for 1.21.1 and the core, 17 for 1.20.1.
       - name: Set up JDK 17, 21 and 25
         uses: actions/setup-java@v4
