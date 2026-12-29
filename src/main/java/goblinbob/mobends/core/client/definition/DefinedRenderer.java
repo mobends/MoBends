@@ -1,12 +1,12 @@
 package goblinbob.mobends.core.client.definition;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import goblinbob.mobends.core.client.BendsRenderer;
 import goblinbob.mobends.core.client.VanillaDraw;
 import goblinbob.mobends.core.client.event.DataUpdateHandler;
 import goblinbob.mobends.core.data.RemoteFlight;
 import goblinbob.mobends.core.definition.DefinedEntityData;
 import goblinbob.mobends.core.definition.EntityModelDefinition;
-import goblinbob.mobends.core.math.Quaternion;
 import goblinbob.mobends.core.math.vector.Vec3f;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
@@ -16,7 +16,6 @@ import net.minecraft.world.entity.player.Player;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 
@@ -197,38 +196,27 @@ public final class DefinedRenderer {
      *     X = Ry(-yaw) * drop * root * sneak * Ry(yaw) * bent * rest * sneakingDrop
      * </pre>
      * where vanilla draws it at {@code entity * vanilla * rest}; the root is what makes the two meet.
-     *
-     * @param vanilla  the transform from the entity's frame to the model's as vanilla makes it
-     *                 ({@code setupRotations}, the flip, the renderer's scale and the 1.501 shift)
-     * @param bent     the same, as the renderer makes it for the entity drawn bent
-     * @param bodyYaw  the body yaw (degrees) vanilla turns the entity by
-     * @param rotation set to the root's rotation
-     * @param position set to the root's position, in model units
      */
-    public static void vanillaFrameAsRoot(DefinedEntityData<?> data, EntityModel<?> model, Matrix4fc vanilla, Matrix4fc bent, float bodyYaw,
-                                          Quaternion rotation, Vec3f position) {
+    static void vanillaFrameAsRoot(DefinedEntityData<?> data, EntityModel<?> model, BendsRenderer.VanillaModel renderer,
+                                   Matrix4f vanilla, Matrix4f bent, VanillaPoseFrame frame) {
         LivingEntity entity = data.getEntity();
-        float yaw = (float) Math.toRadians(bodyYaw);
-        Matrix4f rest = new Matrix4f();
+        float modelDrop = sneakingDrop(entity, model);
         //? if >=26.1 {
-        /*net.minecraft.client.model.geom.PartPose pose = model.root().getInitialPose();
-        rest.translation(pose.x() / 16.0F, pose.y() / 16.0F, pose.z() / 16.0F).scale(pose.xScale(), pose.yScale(), pose.zScale());
+        /*modelDrop *= model.root().getInitialPose().yScale();
         *///?}
-        // root = drop^-1 * Ry(yaw) * vanilla * rest * sneakingDrop^-1 * rest^-1 * bent^-1 * Ry(-yaw) * sneak^-1
-        Matrix4f root = new Matrix4f()
-                .translation(0.0F, swimmingDrop(entity), 0.0F)
-                .rotateY(yaw)
-                .mul(vanilla)
-                .mul(rest)
-                .translate(0.0F, -sneakingDrop(entity, model), 0.0F)
-                .mul(new Matrix4f(rest).invert())
-                .mul(new Matrix4f(bent).invert())
-                .rotateY(-yaw)
-                .translate(0.0F, -sneakOffset(entity, data.getDefinition()), 0.0F);
-        // A turn and a shift, as the two differ by turns and shifts only (their scales are the renderer's, alike).
-        Quaternionf turn = root.getNormalizedRotation(new Quaternionf());
-        Vector3f shift = root.getTranslation(new Vector3f()).div(rootScale(data));
-        rotation.set(turn.x, turn.y, turn.z, turn.w);
-        position.set(shift.x, shift.y, shift.z);
+        boolean differentTurns = replacesSwimmingTilt(entity) || data.getDefinition().renderer.undoVanillaRock;
+        if (!differentTurns && modelDrop == 0) {
+            // Nothing between the renderer's transform and its inverse. Avoid rerunning renderer hooks.
+            frame.rotation.setIdentity();
+            float scale = rootScale(data);
+            frame.position.set(0, scale == 0 ? 0 : -sneakOffset(entity, data.getDefinition()) / scale, 0);
+            return;
+        }
+        framedAs(null, () -> renderer.toModel(vanilla));
+        if (differentTurns) {
+            framedAs(data, () -> renderer.toModel(bent));
+        }
+        frame.solve(vanilla, differentTurns ? bent : vanilla, renderer.bodyYaw(), swimmingDrop(entity),
+                sneakOffset(entity, data.getDefinition()), modelDrop, rootScale(data));
     }
 }

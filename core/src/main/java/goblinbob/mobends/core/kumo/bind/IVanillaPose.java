@@ -19,7 +19,7 @@ public interface IVanillaPose
      * <p>
      * The entity's own bones ({@code root}, {@code center}) may be read too: vanilla's turns of the
      * whole entity (a swimming tilt), as the bone's rotation and its position (its vector, which
-     * {@code offset} is set to). Where they aren't, the node puts them at rest.
+     * {@code offset} is set to). If only model parts were read, the node puts the selected entity bones at rest.
      *
      * @param rotation set to the bone's rotation (after its rest rotation, as a clip's)
      * @param offset   set to the bone's offset from where it sits, in model units (an entity bone's vector)

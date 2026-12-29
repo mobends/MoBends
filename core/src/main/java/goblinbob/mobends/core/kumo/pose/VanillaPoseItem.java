@@ -10,12 +10,9 @@ import javax.annotation.Nullable;
 /**
  * The first item of a {@code core:vanilla_pose} node: writes each bone the subject's vanilla pose
  * has ({@link IVanillaPose}) as that pose has it, its rotation, offset and scale replacing what
- * lies beneath. A bone it has no pose for is left alone. The entity's own bones ({@code root},
- * {@code center}), once any bone has a pose, are given the entity's frame as vanilla draws it:
- * as the vanilla pose has them (the host gives vanilla's turns of the whole entity as the root's
- * pose), else at rest, as vanilla's parts are drawn in the entity's frame. They're then blended
- * like any bone, and the entity's frame is vanilla's (the pose's {@link Pose#setVanillaFrame},
- * see {@link goblinbob.mobends.core.kumo.IKumoSubject#setEntityFrameVanilla}).
+ * lies beneath. The host can also supply the entity's frame as the pose of {@code root}
+ * and {@code center}. Either can be read on its own. If the host only supplies model parts,
+ * the selected entity bones go to rest so the animator doesn't move those parts twice.
  */
 public class VanillaPoseItem implements IPoseItem
 {
@@ -45,7 +42,7 @@ public class VanillaPoseItem implements IPoseItem
         }
         // Every bone of the skeleton is known by now: the program was compiled before it ran.
         int count = bones != null ? bones.length : skeleton.size();
-        boolean read = false;
+        boolean readPart = false;
         for (int i = 0; i < count; i++)
         {
             int slot = bones != null ? bones[i] : i;
@@ -57,11 +54,7 @@ public class VanillaPoseItem implements IPoseItem
             pose.composeRotation(slot, rotation, Pose.Space.OVERRIDE);
             pose.composeOffset(slot, offset.x, offset.y, offset.z, Pose.Space.OVERRIDE);
             pose.composeScale(slot, scale.x, scale.y, scale.z, Pose.Space.OVERRIDE);
-            read = true;
-        }
-        if (!read)
-        {
-            return;
+            readPart = true;
         }
         // Vanilla's parts are drawn in the entity's frame: nothing of the animator's own moves it,
         // only what vanilla turns the whole entity by.
@@ -73,6 +66,11 @@ public class VanillaPoseItem implements IPoseItem
             {
                 if (!vanilla.read(skeleton.nameOf(slot), rotation, offset, scale))
                 {
+                    // A host can supply just the root. Only fall back to rest if we actually posed a part.
+                    if (!readPart)
+                    {
+                        continue;
+                    }
                     rotation.setIdentity();
                     offset.set(0, 0, 0);
                 }

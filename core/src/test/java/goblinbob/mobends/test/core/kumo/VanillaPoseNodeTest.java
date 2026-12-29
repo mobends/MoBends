@@ -236,6 +236,23 @@ public class VanillaPoseNodeTest
     }
 
     @Test
+    public void theRootCanBeTakenOnItsOwn() throws MalformedKumoTemplateException
+    {
+        KumoAnimatorState animator = animator("{'core:rotate': {'bone': 'arm', 'axis': 'x', 'angle': 15}}", "'bones': ['root']", "");
+        TestSubject subject = new TestSubject("arm");
+        FakeVanillaPose vanilla = new FakeVanillaPose().put("arm", pitch(-60), 0, 0, 0).put("root", pitch(90), 0, -4, 2);
+        subject.vanillaPose = vanilla;
+
+        animator.update(subject, 1F);
+
+        assertEquals(1, vanilla.reads);
+        assertVector(0, -4, 2, subject.root.position.end);
+        assertRotation(pitch(90), subject.root.getRotationTarget());
+        assertEquals(1F, subject.entityFrameVanilla, 1e-6F);
+        assertRotation(pitch(15), subject.target("arm"));
+    }
+
+    @Test
     public void putsTheEntitysOwnBonesAtRestWhereTheVanillaPoseHasNoFrame() throws MalformedKumoTemplateException
     {
         // Vanilla's parts are drawn in the entity's frame: the root the layers below moved goes back.

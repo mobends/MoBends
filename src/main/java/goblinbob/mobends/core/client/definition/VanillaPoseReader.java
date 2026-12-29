@@ -6,8 +6,8 @@ import goblinbob.mobends.core.client.model.ModelPartTransform;
 import goblinbob.mobends.core.data.OrientationComponent;
 import goblinbob.mobends.core.definition.DefinedEntityData;
 import goblinbob.mobends.core.kumo.bind.IVanillaPose;
-import goblinbob.mobends.core.math.Quaternion;
 import goblinbob.mobends.core.kumo.pose.Skeleton;
+import goblinbob.mobends.core.math.Quaternion;
 import goblinbob.mobends.core.math.vector.Vec3f;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -23,7 +23,7 @@ import java.util.Map;
 /**
  * The pose the vanilla model has this frame, as a {@code core:vanilla_pose} node reads it
  * ({@link IVanillaPose}), for one entity: the renderer opens it around the entity's animation
- * ({@link #open}), and the first read poses the vanilla model (vanilla's {@code setupAnim}, with
+ * ({@link #open}), and the first part read poses the vanilla model (vanilla's {@code setupAnim}, with
  * whatever other mods add to it) and works out every bone from it.
  * <p>
  * Each bone that takes over a vanilla part is given the rotation and offset that draw it where
@@ -64,10 +64,11 @@ public final class VanillaPoseReader implements IVanillaPose {
     @Nullable
     private BendsRenderer.VanillaModel vanilla;
     private boolean solved;
+    private boolean frameSolved;
+    private boolean failed;
 
     /** The root bone's pose, giving the entity vanilla's frame. */
-    private final Quaternion rootRotation = new Quaternion();
-    private final Vec3f rootPosition = new Vec3f();
+    private final VanillaPoseFrame frame = new VanillaPoseFrame();
     private final Matrix4f vanillaToModel = new Matrix4f();
     private final Matrix4f bentToModel = new Matrix4f();
 
@@ -114,13 +115,15 @@ public final class VanillaPoseReader implements IVanillaPose {
     /**
      * Opens the reader for this frame's animation of the entity, drawn with {@code parts} in place
      * of {@code model}. {@code vanilla} poses the model and turns the entity's frame as the renderer
-     * is about to; it runs once, at the first read, if any.
+     * is about to. Only a read of the root needs the renderer's turns.
      */
     public void open(DefinedModel parts, EntityModel<?> model, BendsRenderer.VanillaModel vanilla) {
         this.parts = parts;
         this.model = model;
         this.vanilla = vanilla;
         this.solved = false;
+        this.frameSolved = false;
+        this.failed = false;
     }
 
     /** Closes it: nothing is read until it's opened again. */
@@ -133,34 +136,41 @@ public final class VanillaPoseReader implements IVanillaPose {
     @Override
     public boolean read(String bone, Quaternion rotation, Vec3f offset, Vec3f scale) {
         DefinedModel model = parts;
-        if (model == null) {
+        if (model == null || failed) {
             return false;
         }
-        if (!solved) {
-            solved = true;
-            try {
+        try {
+            if (Skeleton.isEntityBone(bone)) {
+                boolean root = Skeleton.ROOT.equals(bone);
+                if (root && !frameSolved) {
+                    DefinedRenderer.vanillaFrameAsRoot(data, this.model, vanilla, vanillaToModel, bentToModel, frame);
+                    frameSolved = true;
+                }
+                rotation.set(root ? frame.rotation : IDENTITY);
+                if (root) {
+                    offset.set(frame.position);
+                } else {
+                    offset.set(0, 0, 0);
+                }
+                scale.set(1, 1, 1);
+                return true;
+            }
+            if (!solved) {
                 vanilla.pose().run();
                 solve(model);
-                solveFrame();
-            } catch (RuntimeException e) {
-                // Another mod's setupAnim failing: the node poses nothing, rather than the entity not drawing.
-                if (!warned) {
-                    warned = true;
-                    MoBends.LOGGER.warn("Couldn't read the vanilla pose of {}; core:vanilla_pose poses nothing for it.", data.getEntity(), e);
-                }
-                byName.clear();
-                byPart.clear();
-                solvedFor = null;
-                rootRotation.setIdentity();
-                rootPosition.set(0, 0, 0);
+                solved = true;
             }
-        }
-        if (Skeleton.isEntityBone(bone)) {
-            boolean root = Skeleton.ROOT.equals(bone);
-            rotation.set(root ? rootRotation : IDENTITY);
-            offset.set(root ? rootPosition.x : 0, root ? rootPosition.y : 0, root ? rootPosition.z : 0);
-            scale.set(1, 1, 1);
-            return true;
+        } catch (RuntimeException e) {
+            // A failed model read must not leave the previous render's frame available.
+            failed = true;
+            if (!warned) {
+                warned = true;
+                MoBends.LOGGER.warn("Couldn't read the vanilla pose of {}.", data.getEntity(), e);
+            }
+            byName.clear();
+            byPart.clear();
+            solvedFor = null;
+            return false;
         }
         Solved solved = byName.get(bone);
         if (solved == null && data.getComponent(bone, OrientationComponent.class) != null) {
@@ -180,17 +190,6 @@ public final class VanillaPoseReader implements IVanillaPose {
     }
 
     private static final Quaternion IDENTITY = new Quaternion();
-
-    /**
-     * Works out the root's pose: the renderer's turns of the entity, as vanilla makes them and as
-     * it makes them for the bent draw, and what the bent draw does in their place.
-     */
-    private void solveFrame() {
-        BendsRenderer.VanillaModel vanilla = this.vanilla;
-        DefinedRenderer.framedAs(null, () -> vanilla.toModel(vanillaToModel));
-        DefinedRenderer.framedAs(data, () -> vanilla.toModel(bentToModel));
-        DefinedRenderer.vanillaFrameAsRoot(data, model, vanillaToModel, bentToModel, vanilla.bodyYaw(), rootRotation, rootPosition);
-    }
 
     private void solve(DefinedModel model) {
         if (solvedFor != model) {
