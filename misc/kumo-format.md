@@ -186,8 +186,8 @@ node is in *Choosing the node*.
   * `bones` lists the bones it takes, `root` and `center` included; by default, every bone the
     animator names anywhere (any layer, its extensions' included), which for the shipped animators
     is every bone that moves.
-  * Where there is no vanilla pose to read, it writes nothing, and the layers below show through:
-    in the animation lab, and on Minecraft before 26.1 for now (see below).
+  * If there is no vanilla pose to read (e.g. in the animation lab), the node writes nothing
+    and the layers below show through.
   * Not carried over: a vanilla part's scale, and what a mod draws outside the model's parts
     (Player Animation Library's whole-body `body` bone, which turns the entity's frame, is lost).
 
@@ -200,6 +200,9 @@ node is in *Choosing the node*.
   model is posed again before every draw, so this leaves nothing behind. Player Animation Library
   works out its animation only as the player is submitted, after that, so it's asked to do so
   first.
+
+  On 1.20.1 and 1.21.1 the first pose read runs the model's `prepareMobModel` and `setupAnim`
+  just before the renderer turns the entity. The renderer reuses that pose for the draw.
 
 ## Choosing the node
 
