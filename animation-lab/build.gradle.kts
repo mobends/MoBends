@@ -49,6 +49,7 @@ val modIncludes = listOf(
     "goblinbob/mobends/core/types/EntityTypeRegistry.java",
     "goblinbob/mobends/core/types/TypeFiles.java",
     "goblinbob/mobends/core/client/definition/DefinedEntities.java",
+    "goblinbob/mobends/core/client/definition/VanillaPoseFrame.java",
     "goblinbob/mobends/core/client/definition/VanillaPoseScale.java",
     "goblinbob/mobends/core/configuration/ClientConfig.java",
     "goblinbob/mobends/core/network/ResourcePackPolicy.java",

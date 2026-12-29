@@ -1,12 +1,15 @@
 package goblinbob.mobends.core.client.definition;
 
 import goblinbob.mobends.MoBends;
+import goblinbob.mobends.core.client.BendsRenderer;
 import goblinbob.mobends.core.client.model.ModelPartTransform;
 import goblinbob.mobends.core.data.OrientationComponent;
 import goblinbob.mobends.core.definition.DefinedEntityData;
 import goblinbob.mobends.core.kumo.bind.IVanillaPose;
+import goblinbob.mobends.core.kumo.pose.Skeleton;
 import goblinbob.mobends.core.math.Quaternion;
 import goblinbob.mobends.core.math.vector.Vec3f;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -20,7 +23,7 @@ import java.util.Map;
 /**
  * The pose the vanilla model has this frame, as a {@code core:vanilla_pose} node reads it
  * ({@link IVanillaPose}), for one entity: the renderer opens it around the entity's animation
- * ({@link #open}), and the first read poses the vanilla model (vanilla's {@code setupAnim}, with
+ * ({@link #open}), and the first part read poses the vanilla model (vanilla's {@code setupAnim}, with
  * whatever other mods add to it) and works out every bone from it.
  * <p>
  * Each bone that takes over a vanilla part is given the rotation and offset that draw it where
@@ -42,6 +45,10 @@ import java.util.Map;
  * axes its boxes are modelled by against the part's. A non-uniform scale under an oblique
  * rotation can only be approximated (see VanillaPoseScale).
  * <p>
+ * The entity's own bones: {@code root} is given what vanilla turns the whole entity by that the
+ * bent draw leaves out, less what it adds in its place ({@link DefinedRenderer#vanillaFrameAsRoot},
+ * from the renderer's turns worked out both ways), and {@code center} is at rest.
+ * <p>
  * Not carried: the root part's own pose (the model's space is its frame, as for the bent model),
  * and a baby's offset scale.
  */
@@ -49,12 +56,21 @@ public final class VanillaPoseReader implements IVanillaPose {
     private static boolean warned;
 
     private final DefinedEntityData<?> data;
-    /** What's open: the bent parts, and what poses the vanilla model; null while closed. */
+    /** What's open: the bent parts, the vanilla model, and what the renderer does with it; null while closed. */
     @Nullable
     private DefinedModel parts;
     @Nullable
-    private Runnable poseVanilla;
+    private EntityModel<?> model;
+    @Nullable
+    private BendsRenderer.VanillaModel vanilla;
     private boolean solved;
+    private boolean frameSolved;
+    private boolean failed;
+
+    /** The root bone's pose, giving the entity vanilla's frame. */
+    private final VanillaPoseFrame frame = new VanillaPoseFrame();
+    private final Matrix4f vanillaToModel = new Matrix4f();
+    private final Matrix4f bentToModel = new Matrix4f();
 
     /** Per part of the bent model, what it's worked out to; by name, the bones a read can ask for. */
     private final Map<DefinedModelPart, Solved> byPart = new IdentityHashMap<>();
@@ -97,43 +113,64 @@ public final class VanillaPoseReader implements IVanillaPose {
     }
 
     /**
-     * Opens the reader for this frame's animation of the entity, drawn with {@code parts}.
-     * {@code poseVanilla} poses the vanilla model for the entity, as it is about to be drawn; it
-     * runs once, at the first read, if any.
+     * Opens the reader for this frame's animation of the entity, drawn with {@code parts} in place
+     * of {@code model}. {@code vanilla} poses the model and turns the entity's frame as the renderer
+     * is about to. Only a read of the root needs the renderer's turns.
      */
-    public void open(DefinedModel parts, Runnable poseVanilla) {
+    public void open(DefinedModel parts, EntityModel<?> model, BendsRenderer.VanillaModel vanilla) {
         this.parts = parts;
-        this.poseVanilla = poseVanilla;
+        this.model = model;
+        this.vanilla = vanilla;
         this.solved = false;
+        this.frameSolved = false;
+        this.failed = false;
     }
 
     /** Closes it: nothing is read until it's opened again. */
     public void close() {
         this.parts = null;
-        this.poseVanilla = null;
+        this.model = null;
+        this.vanilla = null;
     }
 
     @Override
     public boolean read(String bone, Quaternion rotation, Vec3f offset, Vec3f scale) {
         DefinedModel model = parts;
-        if (model == null) {
+        if (model == null || failed) {
             return false;
         }
-        if (!solved) {
-            solved = true;
-            try {
-                poseVanilla.run();
-                solve(model);
-            } catch (RuntimeException e) {
-                // Another mod's setupAnim failing: the node poses nothing, rather than the entity not drawing.
-                if (!warned) {
-                    warned = true;
-                    MoBends.LOGGER.warn("Couldn't read the vanilla pose of {}; core:vanilla_pose poses nothing for it.", data.getEntity(), e);
+        try {
+            if (Skeleton.isEntityBone(bone)) {
+                boolean root = Skeleton.ROOT.equals(bone);
+                if (root && !frameSolved) {
+                    DefinedRenderer.vanillaFrameAsRoot(data, this.model, vanilla, vanillaToModel, bentToModel, frame);
+                    frameSolved = true;
                 }
-                byName.clear();
-                byPart.clear();
-                solvedFor = null;
+                rotation.set(root ? frame.rotation : IDENTITY);
+                if (root) {
+                    offset.set(frame.position);
+                } else {
+                    offset.set(0, 0, 0);
+                }
+                scale.set(1, 1, 1);
+                return true;
             }
+            if (!solved) {
+                vanilla.pose().run();
+                solve(model);
+                solved = true;
+            }
+        } catch (RuntimeException e) {
+            // A failed model read must not leave the previous render's frame available.
+            failed = true;
+            if (!warned) {
+                warned = true;
+                MoBends.LOGGER.warn("Couldn't read the vanilla pose of {}.", data.getEntity(), e);
+            }
+            byName.clear();
+            byPart.clear();
+            solvedFor = null;
+            return false;
         }
         Solved solved = byName.get(bone);
         if (solved == null && data.getComponent(bone, OrientationComponent.class) != null) {
@@ -151,6 +188,8 @@ public final class VanillaPoseReader implements IVanillaPose {
         scale.set(solved.scale);
         return true;
     }
+
+    private static final Quaternion IDENTITY = new Quaternion();
 
     private void solve(DefinedModel model) {
         if (solvedFor != model) {
