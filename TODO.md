@@ -78,6 +78,55 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
+### [#473], [#518]: enterPose is posed as the node starts, clip modifiers reach part offsets, and an item smooths only what it writes
+
+- **[#473]**: a node's `enterPose` is posed as the node starts, before its `update` list and `pose`, which
+  read what its drivers write on the entry frame. Since [#463] they read it a frame late.
+- **[#473]**: a clip's `@smoothing`, `@snap` and `@vectorModes` on a part's position go to its offset, and
+  only to the channels the item writes. A one-key clip moving the head jumped instead of easing.
+- **[#473]**: an item's `@smoothing` or `@vectorModes` that names a bone the item doesn't write (one a clip
+  has no track of or no keyframes for, see [#457], or its `bones` leaves out) is a load error, as is an
+  `@vectorModes` for a bone whose position it doesn't write. They smoothed what other items wrote. An
+  item that never says what it writes (an addon's driver with its own `ItemEffects`) keeps its
+  effects as before.
+- **[#518]**: the same per channel. `{"head": {"position": 3}}` on a `core:rotate` of the head is a load
+  error too.
+
+Needs the first `core` release after 2.0.0-alpha.4, which refuses the current shared animators of most
+mobs: `biped.json` and `player.json` for the jump's `center` position ([#518]), so players, zombies,
+zombie villagers, skeletons, wither skeletons and zombie pigmen, `player.json` also for the swimming
+`body` and the sword whirl's `root`, `spider.json` for the jump's `root` and `creeper.json` for the
+hunch's `lowerBody` ([#473]). The Legacy pack's biped and player are refused too. On `main` that
+smoothing moved onto the items that write those bones, and it comes here as shared assets.
+
+- [ ] Bump `core_version` (gradle.properties) to that release, and in the same pull request copy the
+      shared assets from `main` at [#520]'s commit or later
+      (`misc/shared-assets.sh copy 0f41e1e7781438e2e27240226deddb94e4282b34`), with the steps of the
+      other groups that copy brings ([#506], [#520]). Check that every animator loads, with the Legacy
+      pack too.
+- [ ] With that release, `mobends:cape` (`standard/kumo/CapeDriver`) says what it writes, as
+      `main`'s does since [#473] (`writes(slot, true, false)`, then `requireWritten`), so a cape
+      `@smoothing` that names another bone is refused here too.
+- [ ] Take `animation-lab/tools/gen_animators.ts` from the same `main` commit (it isn't a shared
+      asset, but generates the player, biped and spider animators), and check that `./gradlew
+      generateAnimators` leaves `git status` clean. Otherwise the next run brings back the smoothing
+      the new `core` refuses.
+- [ ] Copy the passages of `misc/kumo-format.md` that say so from `main`: the `enterPose` sentences
+      under *Nodes*, the `@smoothing` and `@vectorModes` rows, and the paragraph after *The renderer
+      applies*. Mention the load errors in CHANGELOG.md under *Changed*, and the `enterPose` and clip
+      offset fixes under *Fixed*.
+- [ ] Check that the animation lab passes without re-recording anything for these two (what moves
+      comes from [#506]), and in the game that players, zombies and skeletons jump, a player who jumps
+      off the top of a ladder eases back, the player swims and whirls the sword, the spider jumps and
+      the creeper hunches as before.
+
+[#457]: https://github.com/mobends/MoBends/pull/457
+[#463]: https://github.com/mobends/MoBends/pull/463
+[#473]: https://github.com/mobends/MoBends/pull/473
+[#506]: https://github.com/mobends/MoBends/pull/506
+[#518]: https://github.com/mobends/MoBends/pull/518
+[#520]: https://github.com/mobends/MoBends/pull/520
+
 ### #520 Switches per Mo' Bends type
 
 The next shared asset copy splits cave spiders out of `mobends:spider`. 1.8.9 already maps
