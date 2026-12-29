@@ -1,9 +1,9 @@
 package goblinbob.mobends.mixin;
 
 //? if >=26.1 {
-/*import goblinbob.mobends.core.client.BendsRenderer;
+/*import com.mojang.blaze3d.vertex.PoseStack;
+import goblinbob.mobends.core.client.BendsRenderer;
 import goblinbob.mobends.core.client.BentRenderState;
-import goblinbob.mobends.standard.compat.pal.PalOperations;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -48,8 +48,21 @@ public abstract class EntityRendererMixin {
             model = adult;
         }
         EntityModel<?> posed = model;
-        ((BentRenderState) state).mobends$setBent(
-                BendsRenderer.beforeRender(living, model, partialTicks, () -> mobends$poseVanilla(living, posed, state)), model);
+        ((BentRenderState) state).mobends$setBent(BendsRenderer.beforeRender(living, model, partialTicks, args ->
+                new BendsRenderer.VanillaModel(() -> mobends$poseVanilla(posed, state),
+                        poseStack -> mobends$turn((LivingEntityRendererInvoker) renderer, state, poseStack), state.bodyRot)), model);
+    }
+
+    /^*
+     * Turns {@code poseStack} as the renderer's {@code submit} will turn the entity's frame: its
+     * {@code setupRotations}, the flip, its {@code scale} and the shift down to the model's origin.
+     ^/
+    @Unique
+    private static void mobends$turn(LivingEntityRendererInvoker renderer, LivingEntityRenderState state, PoseStack poseStack) {
+        renderer.mobends$setupRotations(state, poseStack, state.bodyRot, state.scale);
+        poseStack.scale(-1.0F, -1.0F, 1.0F);
+        renderer.mobends$scale(state, poseStack);
+        poseStack.translate(0.0F, -1.501F, 0.0F);
     }
 
     /^*
@@ -59,8 +72,7 @@ public abstract class EntityRendererMixin {
      ^/
     @Unique
     @SuppressWarnings("unchecked")
-    private static void mobends$poseVanilla(LivingEntity entity, EntityModel<?> model, LivingEntityRenderState state) {
-        PalOperations.beforeVanillaPose(entity);
+    private static void mobends$poseVanilla(EntityModel<?> model, LivingEntityRenderState state) {
         ((EntityModel<LivingEntityRenderState>) model).setupAnim(state);
     }
 }

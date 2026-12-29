@@ -1,0 +1,10 @@
+{
+  "formatVersion": 2,
+  "id": "mobends_pal:player",
+  "type": "mobends:player",
+  "@when": {"and": [
+    {"core:minecraft_version": [">=", "26.1"]},
+    {"core:mod_loaded": ["player_animation_library"]}
+  ]},
+  "animator": "mobends_pal:bends/animators/player.json"
+}
