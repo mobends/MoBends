@@ -67,8 +67,8 @@ builds:
 
 A definition also declares its *components* (the sword trail, held-item orientations, the cape's
 ripple), the renderer *layers* that replace vanilla's unanimated ones (armour, held items, head,
-cape, elytra), renderer settings (the sneak offset, the bones at rest in first person) and its
-attack combo window (see `misc/kumo-format.md`, *Model definitions*).
+cape, elytra), and renderer settings (the sneak offset, the bones at rest in first person; see
+`misc/kumo-format.md`, *Model definitions*).
 
 Render layers that draw their own copy of the model (the sheep's wool, a charged creeper's
 armour) are replaced by `AnimatedCopyLayer`s (`mobends:sheep_wool`, `mobends:creeper_charge`),

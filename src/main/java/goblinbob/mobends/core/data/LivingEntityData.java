@@ -23,8 +23,6 @@ public abstract class LivingEntityData<E extends LivingEntity> extends EntityDat
     protected float ticksInAir;
     protected float ticksAfterTouchdown;
     protected float ticksAfterAttack;
-    /** See {@link #setAttackComboTicks}. */
-    protected float attackComboTicks;
     protected float ticksFalling;
     protected float climbingCycle = 0F;
     protected float prevClimbingCycle = 0F;
@@ -246,24 +244,9 @@ public abstract class LivingEntityData<E extends LivingEntity> extends EntityDat
         this.ticksInAir = 0.0F;
     }
 
-    /**
-     * Counts a swing: {@code entityTicksAfterAttack} goes back to 0, unless the swing continues a
-     * combo (see {@link #attackComboTicks}).
-     */
+    /** Counts a swing: {@code entityTicksAfterAttack} goes back to 0. */
     public void onAttack() {
-        if (attackComboTicks > 0 && ticksAfterAttack <= attackComboTicks && !entity.getMainHandItem().isEmpty()) {
-            return;
-        }
         this.ticksAfterAttack = 0.0F;
-    }
-
-    /**
-     * A swing within this many ticks of the last counted one, while the main hand holds an item,
-     * isn't counted: it continues the combo instead of starting a new one (the animator reacts to
-     * {@code entityTicksAfterAttack} going back to 0). Punches always count; 0 counts every swing.
-     */
-    public void setAttackComboTicks(float attackComboTicks) {
-        this.attackComboTicks = attackComboTicks;
     }
 
     public float getClimbingRotation() {
