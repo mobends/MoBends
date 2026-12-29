@@ -783,13 +783,11 @@ operation, or a definition of the mob's model definition (see *Model definitions
 Values left out are added when something needs them; adding a built-in never breaks a file.
 
 **`entityTicksAfterAttack`** counts swings for every entity: once per game tick it checks
-vanilla's `isSwingInProgress`, counts a swing when one starts, and again whenever more than 5
-ticks have passed while it keeps going (holding attack, mining). The counter goes back to 0 on a
+vanilla's `isSwingInProgress`, counts a swing when one starts, and again whenever vanilla starts it
+over while it keeps going (holding attack, mining). The counter goes back to 0 on a
 counted swing and grows by `ticksPerFrame` every frame. `{"decreased": ["entityTicksAfterAttack"]}`
 is the edge of a counted swing (`{"rose": ["entityIsSwinging"]}` would miss the re-counts of a
-swing that keeps going). A model definition's `attackComboTicks` leaves a swing uncounted within
-that many ticks of the last counted one while the main hand holds an item, so a sword combo isn't
-restarted (the player's is 6).
+swing that keeps going).
 
 **Values specific to a mob** are its model definition's (`entity.flightPitch`, see *Model
 definitions*) or registered operations. **A bare name is only a built-in**: one that isn't is an
@@ -1100,7 +1098,6 @@ The chicken's definition also declares the values its animator reads, over the e
 | `bones[].split` | cuts the part's boxes along `axis` at the `at` fractions; each cut adds a bone named in `names`, a child of the previous segment pivoting at the cut, with the matching strip of the texture. Knees, elbows, tail and tentacle joints. `hinge` puts the joints on an edge of the cut instead of its middle: `front` / `back` (-Z / +Z) or `top` / `bottom` (-Y / +Y). A joint hinges on the side opposite to where it bends (a knee at the front, an elbow at the back), so the segments stay joined when it bends. `caps: true` draws the faces at the cuts, closing each segment (a bent knee shows no gap). What vanilla attaches to the bone (`postRender`) follows every segment: a held item follows the forearm. |
 | `components` | what the entity's data carries besides its bones, name to kind: `core:orientation` (a smoothed rotation animators pose as a bone, such as `rightHeldItem`), `mobends:sword_trail` (`swordTrail`), `mobends:cape_wave` (`capeWave`), `mobends:spider_legs` (`legs`: where the spider's feet are planted, which its leg drivers share). Layers and drivers find them by these names. A component can't have a bone's name |
 | `layers` | the renderer layers the model draws with, id to options: `mobends:armor`, `mobends:held_item`, `mobends:custom_head` (`{"bone": "head"}`), `mobends:cape`, `mobends:elytra` replace vanilla's (which draw their own unanimated copies of the model); `mobends:creeper_charge` and `mobends:sheep_wool` replace the layers that draw their own copy of the model (a charged creeper's armour, the sheep's wool): the copy is mutated by the same definition and posed from the entity's data before the vanilla layer draws it; `mobends:accessories` and `mobends:wolf_misc` (the wolf's mouth and tongue, hung from its `head`, `nose`, `mouth` and `tongue` bones) are added. Armour follows the bones named as a biped's (`body`, `head`, `leftArm`, `leftForeArm`, ...), the held item `rightHeldItem` / `leftHeldItem`, the cape `body` and `cape`. A vanilla layer no entry replaces is kept |
-| `attackComboTicks` | a swing within this many ticks of the last counted one, while the main hand holds an item, isn't counted: it continues a sword combo (see `entityTicksAfterAttack`); 0, the default, counts every swing |
 | `smoothing` | a bone's base smoothing (ticks), what it gets in a frame where nothing in the animator smooths it (otherwise 0, at once), by name: a bone, a component, `root` or `center`. A number smooths both the rotation and the position; `{"rotation": 0.5, "position": [3, 1.7, 3]}` gives them apart (the position one number or one per axis; a part left out keeps its own). A part's position has none by default, applied as is. The player's animator is tuned for `root` at 0.5 |
 | `center` | where the renderer turns the `center` bone about: `{"pivot": [x, y, z]}`, in model units from the entity's feet (+Y up), scaled with the model on a baby; half the entity's height without it. A bone can't be named `root` or `center` |
 | `renderer` | how the model is drawn: `sneakOffset` (model units the model is raised while the entity sneaks: vanilla lowers a sneaking player, and the bent sneak pose needs it higher), `flyingSneakOffset` (the same while a player flies; default `sneakOffset`), `undoVanillaRock` (the renderer turns the model back from the rock vanilla gives a walking iron golem, so the animator has the whole model to itself). The first-person hand is never bent: it's vanilla's, posed as vanilla poses it |
