@@ -42,6 +42,24 @@ request on `main` that makes such a change comes with a pull request here that a
 under the `main` PR's number (see CONTRIBUTING.md, *Branches*). Steps that need a new `core` wait for
 its release; the others can be done right away. Once a group is done and merged here, delete it.
 
+### [#457]: A clip's bone with no keyframes doesn't count as written
+
+A snapping clip that listed `head` with no keyframes snapped the head's rotation from the items before
+it. Since [#457] such a bone (an empty list, or none given: `{"head": {}}`, which failed to load) doesn't
+count as written by the clip item, so its `@snap` and `@smoothing` leave it alone. All of it is in
+`core`; no asset changes. [#473] builds on it: naming such a bone in the item's `@smoothing` is a load
+error.
+
+Needs the first `core` release after 2.0.0-alpha.4.
+
+- [ ] Bump `core_version` (gradle.properties) to that release.
+- [ ] Copy the sentence `misc/kumo-format.md` adds on `main` after "Keyframes straddling the ±180°
+      wrap interpolate the short way.", and mention the fix in CHANGELOG.md.
+- [ ] Run the animation lab. Its goldens shouldn't change for this one (`main`'s didn't).
+
+[#457]: https://github.com/mobends/MoBends/pull/457
+[#473]: https://github.com/mobends/MoBends/pull/473
+
 ### [#488], [#499], [#500], [#501]: `core:vanilla_pose`, a node that starts from the vanilla model's pose
 
 Better Combat and emote mods pose the vanilla model, so their animations were lost on the bent
@@ -102,6 +120,55 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
       logged.
 
+### [#473], [#518]: enterPose is posed as the node starts, clip modifiers reach part offsets, and an item smooths only what it writes
+
+- **[#473]**: a node's `enterPose` is posed as the node starts, before its `update` list and `pose`, which
+  read what its drivers write on the entry frame. Since [#463] they read it a frame late.
+- **[#473]**: a clip's `@smoothing`, `@snap` and `@vectorModes` on a part's position go to its offset, and
+  only to the channels the item writes. A one-key clip moving the head jumped instead of easing.
+- **[#473]**: an item's `@smoothing` or `@vectorModes` that names a bone the item doesn't write (one a clip
+  has no track of or no keyframes for, see [#457], or its `bones` leaves out) is a load error, as is an
+  `@vectorModes` for a bone whose position it doesn't write. They smoothed what other items wrote. An
+  item that never says what it writes (an addon's driver with its own `ItemEffects`) keeps its
+  effects as before.
+- **[#518]**: the same per channel. `{"head": {"position": 3}}` on a `core:rotate` of the head is a load
+  error too.
+
+Needs the first `core` release after 2.0.0-alpha.4, which refuses the current shared animators of most
+mobs: `biped.json` and `player.json` for the jump's `center` position ([#518]), so players, zombies,
+zombie villagers, skeletons, wither skeletons and zombie pigmen, `player.json` also for the swimming
+`body` and the sword whirl's `root`, `spider.json` for the jump's `root` and `creeper.json` for the
+hunch's `lowerBody` ([#473]). The Legacy pack's biped and player are refused too. On `main` that
+smoothing moved onto the items that write those bones, and it comes here as shared assets.
+
+- [ ] Bump `core_version` (gradle.properties) to that release, and in the same pull request copy the
+      shared assets from `main` at [#520]'s commit or later
+      (`misc/shared-assets.sh copy 0f41e1e7781438e2e27240226deddb94e4282b34`), with the steps of the
+      other groups that copy brings ([#506], [#520]). Check that every animator loads, with the Legacy
+      pack too.
+- [ ] With that release, `mobends:cape` (`standard/kumo/CapeDriver`) says what it writes, as
+      `main`'s does since [#473] (`writes(slot, true, false)`, then `requireWritten`), so a cape
+      `@smoothing` that names another bone is refused here too.
+- [ ] Take `animation-lab/tools/gen_animators.ts` from the same `main` commit (it isn't a shared
+      asset, but generates the player, biped and spider animators), and check that `./gradlew
+      generateAnimators` leaves `git status` clean. Otherwise the next run brings back the smoothing
+      the new `core` refuses.
+- [ ] Copy the passages of `misc/kumo-format.md` that say so from `main`: the `enterPose` sentences
+      under *Nodes*, the `@smoothing` and `@vectorModes` rows, and the paragraph after *The renderer
+      applies*. Mention the load errors in CHANGELOG.md under *Changed*, and the `enterPose` and clip
+      offset fixes under *Fixed*.
+- [ ] Check that the animation lab passes without re-recording anything for these two (what moves
+      comes from [#506]), and in the game that players, zombies and skeletons jump, a player who jumps
+      off the top of a ladder eases back, the player swims and whirls the sword, the spider jumps and
+      the creeper hunches as before.
+
+[#457]: https://github.com/mobends/MoBends/pull/457
+[#463]: https://github.com/mobends/MoBends/pull/463
+[#473]: https://github.com/mobends/MoBends/pull/473
+[#506]: https://github.com/mobends/MoBends/pull/506
+[#518]: https://github.com/mobends/MoBends/pull/518
+[#520]: https://github.com/mobends/MoBends/pull/520
+
 ### #520 Switches per Mo' Bends type
 
 The next shared asset copy splits cave spiders out of `mobends:spider`. 1.8.9 already maps
@@ -126,6 +193,47 @@ gives both spiders one switch. This needs no new `core` release.
       and model key in the lab. In game, turn off spiders and check that cave spiders still
       bend after a restart. Disable a pack's higher-priority type and check that the built-in
       type takes over on the same mob.
+
+### [#486]: Asking which mods are installed
+
+[#486] makes Mo' Bends follow only the player bones Player Animation Library (PAL) animates, so a
+one-arm wave keeps the walk. That part is for 26.1 and later and stays on `main`. What comes here is
+what packs can ask, so one pack can be for every version:
+
+- `core:mod_loaded` and `core:mod_version` ([#486]), which `core` has but the host has to tell what's
+  installed. Until it does, every use of them is a load error.
+- `mobends:compat_pal_animation_playing` ([#488]) and `mobends:compat_pal_bone_active` ([#486]), which
+  the mod registers. There's no PAL on 1.8.9, but an operation that isn't registered is a load error,
+  even under a condition that folds to false (a `@fallback` doesn't help).
+
+Needs the first `core` release after 2.0.0-alpha.4.
+
+- [ ] Bump `core_version` (gradle.properties) to that release.
+- [ ] In `Core.preInit`, next to `MinecraftVersion.set`, tell the core what's installed, from Forge's
+      mod list (asked when an expression is compiled, so after mod loading):
+      ```java
+      InstalledMods.set(modId -> {
+          ModContainer mod = Loader.instance().getIndexedModList().get(modId);
+          return mod == null ? null : mod.getVersion();
+      });
+      ```
+- [ ] Do the same in the lab's `LabBootstrap.ensure`, with no mods installed:
+      `InstalledMods.set(modId -> null);`.
+- [ ] Register both PAL operations in `DefaultAddon`, always false, as `PalOperations.register` on
+      `main` does before 26.1. `compat_pal_bone_active` takes one of PAL's six bone names, and any other
+      is still a load error. Leave `PalAnimations`, `PalAnimationTest` and `assets/mobends_pal` on
+      `main`: they're for 26.1 and later.
+- [ ] Document the four operations in `misc/kumo-format.md` as on `main` (the operations table under
+      *Expressions*, the paragraph after `core:minecraft_version`'s, the registered operations table,
+      the selector-safe table, and the `@variants` row), and mention them in CHANGELOG.md.
+- [ ] Check in the game, with a pack whose player extension has a layer under
+      `{"core:mod_loaded": ["mobends"]}` and one under `{"core:mod_loaded": ["bettercombat"]}`: only the
+      first plays. Then with `misc/examples/vanilla-pose-extension` from `main` (copied into
+      `resourcepacks`): it loads without an error, and the player bends as without it. The Compat+ pack
+      is empty since [#486], so there's nothing to check with it.
+
+[#486]: https://github.com/mobends/MoBends/pull/486
+[#488]: https://github.com/mobends/MoBends/pull/488
 
 ## Other tasks
 
