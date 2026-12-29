@@ -1085,7 +1085,7 @@ The chicken's definition also declares the values its animator reads, over the e
 |---|---|
 | `formatVersion` | `2` (the index, `{"formatVersion": 2, "models": [...]}`, has one too) |
 | `extends` | another model definition (`mobends:bends/models/zombie.json`) this one is, with its own on top: a bone of the same name replaces the other's where it stands and new ones come after; `@define` adds names (declaring one the other declares is an error); each `@on` list runs the other's statements first; `components`, `layers`, `childBones`, `smoothing`, `renderer` and `options` merge key by key; anything else is its own if it has it. The zombie villager and the zombie pigman extend the zombie. A chain with a resource pack's file in it is untrusted |
-| `entity` | the entity class; `model` (optional) restricts mutation to that model class and its subclasses |
+| `entity` | the entities it's for: a class (its subclasses too) or a registry id (`minecraft:cow`, the entities of that type alone), or a list of them (`["net.minecraft.entity.monster.EntitySkeleton", "minecraft:stray"]`). Names 1.8.9 doesn't know are skipped, as long as it knows one. The first one it knows names the model's key and is its preview. Ids are the later versions' (`minecraft:wither_skeleton`), as in type files. Players are named by class. `model` (optional) restricts mutation to that model class and its subclasses |
 | `animator` | the animator asset; `key` / `unlocalizedName` override the registry's |
 | `bones[].vanilla` | the vanilla part the bone takes over: `field` is the model's field by its development (MCP) name (see *Field names* below), `element` its index for array fields, `index` an optional fallback position in the model's box list (creation order). Every field or array slot that holds the part is replaced, found by identity. |
 | `bones[].parent` | renders the bone inside another one; `position` is then relative to the parent. A stand-in takes the vanilla slot: it draws nothing, but what vanilla does through the field reaches the bone (its visibility, such as a player's skin-part toggles, and `postRender`, where vanilla attaches held items and hats) |
@@ -1196,8 +1196,8 @@ Java addon is needed unless it brings its own operations or drivers.
 | `animator` | optional: the animator asset. Absent: the model's own animator |
 | `options` | optional: options the user sets in the Mo' Bends menu, which the type's animator reads as `option.x`, besides its model definition's (see *Options*) |
 
-A type applies to an entity only if its model fits the entity's class (the definition's
-`entity`, a class and its subclasses): a type never gives its model to another mob, whatever its
+A type applies to an entity only if its model is for it (the definition's `entity` names it, by
+class or by id): a type never gives its model to another mob, whatever its
 selector says. A `vanilla` type fits any entity. Which entities get a model is the selector's to
 say: a definition for `EntityZombie` accepts the husk, and Mo' Bends' zombie type names it
 (`{"core:entity_type": ["minecraft:zombie", "minecraft:husk"]}`). Another mod's subclass of a

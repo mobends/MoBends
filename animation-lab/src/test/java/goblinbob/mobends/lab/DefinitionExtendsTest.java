@@ -99,9 +99,9 @@ public class DefinitionExtendsTest
         assertEquals(skeleton.animator, wither.animator);
         assertEquals(skeleton.allBoneNames(), wither.allBoneNames());
         assertEquals(skeleton.layers.keySet(), wither.layers.keySet());
-        assertEquals("net.minecraft.entity.monster.EntityWitherSkeleton", wither.entity);
+        assertEquals(java.util.Collections.singletonList("net.minecraft.entity.monster.EntityWitherSkeleton"), wither.entity);
         // 1.8.9 has no class of its own for it: a skeleton of type 1 (EntityIds names it).
-        assertEquals("net.minecraft.entity.monster.EntitySkeleton", SharedAssets.entityClass(wither.entity));
+        assertEquals("net.minecraft.entity.monster.EntitySkeleton", SharedAssets.entityClass(wither.entity.get(0)));
         assertTrue(wither.trusted);
     }
 

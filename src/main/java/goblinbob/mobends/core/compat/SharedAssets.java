@@ -46,12 +46,12 @@ public final class SharedAssets
         return mapped != null ? mapped : name;
     }
 
-    /** Restores the variant implied by a shared definition's entity class when making its preview. */
+    /** Restores the variant implied by the entity class or id a definition names when making its preview. */
     public static void preparePreview(String name, EntityLivingBase entity)
     {
-        if ("net.minecraft.entity.monster.EntityZombieVillager".equals(name) && entity instanceof EntityZombie)
+        if (("net.minecraft.entity.monster.EntityZombieVillager".equals(name) || "minecraft:zombie_villager".equals(name)) && entity instanceof EntityZombie)
             ((EntityZombie) entity).setVillager(true);
-        else if ("net.minecraft.entity.monster.EntityWitherSkeleton".equals(name) && entity instanceof EntitySkeleton)
+        else if (("net.minecraft.entity.monster.EntityWitherSkeleton".equals(name) || "minecraft:wither_skeleton".equals(name)) && entity instanceof EntitySkeleton)
             ((EntitySkeleton) entity).setSkeletonType(1);
     }
 

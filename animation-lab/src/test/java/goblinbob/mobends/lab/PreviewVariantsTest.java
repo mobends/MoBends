@@ -44,9 +44,9 @@ class PreviewVariantsTest
         LabBootstrap.ensure();
         EntityModelDefinition definition = ModelDefinitions.INSTANCE.load(
                 new ResourceLocation("mobends", "bends/models/" + model + ".json"));
-        EntityLivingBase entity = (EntityLivingBase) Class.forName(SharedAssets.entityClass(definition.entity))
+        EntityLivingBase entity = (EntityLivingBase) Class.forName(SharedAssets.entityClass(definition.entity.get(0)))
                 .getConstructor(World.class).newInstance(new World());
-        SharedAssets.preparePreview(definition.entity, entity);
+        SharedAssets.preparePreview(definition.entity.get(0), entity);
         return entity;
     }
 }

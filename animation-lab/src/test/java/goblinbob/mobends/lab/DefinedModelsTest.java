@@ -115,7 +115,7 @@ public class DefinedModelsTest
     {
         try
         {
-            return (EntityLivingBase) Class.forName(SharedAssets.entityClass(definition.entity)).getConstructor(World.class).newInstance(world);
+            return (EntityLivingBase) Class.forName(SharedAssets.entityClass(definition.entity.get(0))).getConstructor(World.class).newInstance(world);
         }
         catch (ClassNotFoundException e)
         {
@@ -136,7 +136,7 @@ public class DefinedModelsTest
             for (Path file : files.collect(Collectors.toList()))
             {
                 String path = "bends/models/" + file.getFileName();
-                if (SharedAssets.isMissingEntityClass(ModelDefinitions.INSTANCE.load(new ResourceLocation("mobends", path)).entity))
+                if (SharedAssets.isMissingEntityClass(ModelDefinitions.INSTANCE.load(new ResourceLocation("mobends", path)).entity.get(0)))
                 {
                     // A mob 1.8.9 doesn't have (the polar bear), shipped as main has it.
                     continue;

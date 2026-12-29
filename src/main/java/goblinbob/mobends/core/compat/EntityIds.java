@@ -92,6 +92,31 @@ public final class EntityIds
         return name == null ? null : fromName(name);
     }
 
+    /** The class of the entities of type {@code id} ({@link #of}), which may have other variants too; null if 1.8.9 has no such type. */
+    @Nullable
+    public static Class<? extends Entity> classOf(ResourceLocation id)
+    {
+        if ("minecraft".equals(id.getResourceDomain()))
+        {
+            switch (id.getResourcePath())
+            {
+                case "zombie_villager": return EntityZombie.class;
+                case "wither_skeleton": return EntitySkeleton.class;
+                case "elder_guardian": return EntityGuardian.class;
+                case "donkey":
+                case "mule":
+                case "zombie_horse":
+                case "skeleton_horse": return EntityHorse.class;
+                default: break;
+            }
+        }
+        for (Class<? extends Entity> type : EntityList.classToStringMapping.keySet())
+        {
+            if (id.equals(ofClass(type))) return type;
+        }
+        return null;
+    }
+
     /** The id of a 1.8.9 EntityList name ({@code PigZombie}, or {@code modid.Name} for a mod's entity). */
     public static ResourceLocation fromName(String name)
     {

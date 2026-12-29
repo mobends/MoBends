@@ -110,6 +110,12 @@ public abstract class EntityBender<T extends EntityLivingBase>
 		return this.dataFactory;
 	}
 
+	/** Whether its model is made for the entity. */
+	public boolean animates(EntityLivingBase entity)
+	{
+		return this.entityClass.isInstance(entity);
+	}
+
 	public String getKey()
 	{
 		return this.key;
