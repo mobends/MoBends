@@ -43,6 +43,7 @@ public class EntityInputs
 
     /** True on the tick an arm swing (attack) starts. */
     public boolean attack = false;
+    public int swingDuration = 6;
     /** A left-handed entity (the attack bits mirror on it). */
     public boolean leftHanded = false;
     /** The hand the item in use is held in. */
@@ -88,6 +89,7 @@ public class EntityInputs
         this.ridingLiving = fresh.ridingLiving;
         this.elytraTicks = fresh.elytraTicks;
         this.attack = fresh.attack;
+        this.swingDuration = fresh.swingDuration;
         this.useItemRemaining = fresh.useItemRemaining;
         this.ticksUsingItem = fresh.ticksUsingItem;
         this.mainHand = fresh.mainHand;
