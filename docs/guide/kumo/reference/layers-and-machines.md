@@ -90,6 +90,9 @@ each bone its own space:
 }
 ```
 
+A layer's smoothing stays in that layer: see
+[Smoothing](pose-items.md#a-layers-smoothing-stays-in-that-layer).
+
 `mode` and `additiveSpace` are no longer layer keys; writing either is an error.
 
 Poses are declarative: what a frame shows depends only on what the layers write in that frame.
@@ -127,6 +130,8 @@ rotation, or that axis of its offset, position or scale.
 - **The fade** is against the layers below, as a transition fades a bone one side doesn't pose.
   While the layer fades out its nodes keep running, and smoothing and snapping follow what is
   fading in (the layers below).
+- **While it fades in**, the layer smooths as it does itself from the first frame, so a bone it
+  doesn't smooth follows the fade at once rather than easing after it.
 
 ## Trust
 

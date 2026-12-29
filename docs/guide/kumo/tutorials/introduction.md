@@ -8,7 +8,7 @@ devOnly: true
 
 ## What is KUMO?
 
-KUMO is the animation engine inside Mo' Bends. Every animated entity, from the player to a chicken,
+KUMO is the animation engine inside Mo' Bends. Every animated entity, from the player to a spider,
 is driven by an **animator**: a JSON file that says, every frame, where each bone of the model
 should be. There is no hand-written animation code per mob. Everything you see in game is data
 that you can read, copy and change.
@@ -70,10 +70,10 @@ my-bends-pack/
 
 You don't need to restart the game to see changes:
 
-- Press **G** to open the Mo' Bends menu, and click **Refresh** in its bottom-left corner to
+- Press **G** to open the Mo' Bends menu, and click **Refresh Animations** in its bottom-left corner to
   reload every animation (types, extensions, animators, clips and model definitions). Edit a
   file, save it, refresh, look.
-- The same menu turns animation on or off per entity, orders types and extensions, and sets
+- The menu's **Settings** turn each type of mob on or off, order types and extensions, and set
   options (see [Client configuration](../../configuration/client.md)).
 
 In singleplayer, resource packs can do anything. On a multiplayer server, the server decides how

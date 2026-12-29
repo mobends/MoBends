@@ -124,7 +124,7 @@ A selector branch and a connection have a list of their own, **`do`**, run when 
 3. Then, layer by layer, after the layer has chosen its node and before it is posed:
    1. the layer's `update` list;
    2. its machines', from the outermost in;
-   3. the node fading out;
+   3. the nodes fading out, oldest first;
    4. the current node.
 
 When several statements write one state in a frame, the last write wins: later layers see it this

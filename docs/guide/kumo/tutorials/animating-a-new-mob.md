@@ -22,30 +22,29 @@ Create `assets/mypack/bends/models/ocelot.json`:
 ```json
 {
   "formatVersion": 2,
-  "entity": "net.minecraft.entity.passive.EntityOcelot",
-  "model": "net.minecraft.client.model.ModelOcelot",
+  "entity": "minecraft:ocelot",
   "animator": "mypack:bends/animators/ocelot.json",
   "childScale": 0.5,
   "bones": [
-    { "name": "head", "vanilla": { "field": "ocelotHead" } },
+    { "name": "head", "vanilla": { "part": "head" } },
     {
       "name": "body",
-      "vanilla": { "field": "ocelotBody" },
+      "vanilla": { "part": "body" },
       "restRotation": [90, 0, 0]
     },
     {
       "name": "tail",
-      "vanilla": { "field": "ocelotTail" },
+      "vanilla": { "part": "tail1" },
       "restRotation": [51.6, 0, 0]
     },
     {
       "name": "tailTip",
-      "vanilla": { "field": "ocelotTail2" },
+      "vanilla": { "part": "tail2" },
       "restRotation": [99, 0, 0]
     },
     {
       "name": "leg1",
-      "vanilla": { "field": "ocelotBackLeftLeg" },
+      "vanilla": { "part": "left_hind_leg" },
       "split": {
         "axis": "y",
         "at": [0.5],
@@ -56,7 +55,7 @@ Create `assets/mypack/bends/models/ocelot.json`:
     },
     {
       "name": "leg2",
-      "vanilla": { "field": "ocelotBackRightLeg" },
+      "vanilla": { "part": "right_hind_leg" },
       "split": {
         "axis": "y",
         "at": [0.5],
@@ -67,7 +66,7 @@ Create `assets/mypack/bends/models/ocelot.json`:
     },
     {
       "name": "leg3",
-      "vanilla": { "field": "ocelotFrontLeftLeg" },
+      "vanilla": { "part": "left_front_leg" },
       "split": {
         "axis": "y",
         "at": [0.5],
@@ -78,7 +77,7 @@ Create `assets/mypack/bends/models/ocelot.json`:
     },
     {
       "name": "leg4",
-      "vanilla": { "field": "ocelotFrontRightLeg" },
+      "vanilla": { "part": "right_front_leg" },
       "split": {
         "axis": "y",
         "at": [0.5],
@@ -93,21 +92,46 @@ Create `assets/mypack/bends/models/ocelot.json`:
 
 Going through it:
 
-- `entity` is the entity it's for: its Java class (with its subclasses), as 1.12 named it, or its
-  registry id (`minecraft:ocelot`, that type alone), or a list of them. Minecraft's classes are
-  named as 1.12 named them on every version, and Mo' Bends translates the names; a mob added after
-  1.12, which has no 1.12 name, is named by its id. `model` (optional) restricts this to that model
-  class and its subclasses. Mo' Bends 1.12.2 reads only a single class name.
+- `entity` is the entity it's for: its registry id (`minecraft:ocelot`, that type alone), or its Java
+  class (with its subclasses), or a list of them. Another mod's mob is named the same way
+  (`mymod:my_mob`).
 - `animator` is the animator the mob gets by default.
 - `childScale` is how big a baby is drawn.
-- Each bone takes over a **vanilla part**: `vanilla.field` is the model's field by its 1.12
-  development (MCP) name, such as `ocelotHead`, on every version. For array fields, add `element`
-  (the index in the array). On 1.20.1 and later you can name the part by its path in the model's
-  part tree instead, `{"part": "body/left_arm"}`, which works for any model, a mob added after 1.12
-  or another mod's.
-- One definition serves every Minecraft version. Where a version needs something else (another
+- Each bone takes over a **vanilla part**: `vanilla.part` is its path in the model's part tree, the
+  names the model's layer definition gives its parts, such as `head` or, for a part inside another,
+  `body/left_arm`. It works for any model, another mod's too.
+- Mo' Bends' own definitions name classes and fields instead, as Minecraft 1.12 did
+  (`"entity": "net.minecraft.entity.passive.EntityCow"`, `"vanilla": {"field": "leg1"}`, and a
+  `model` class that restricts the definition to that model). On 1.20.1 and later, those names are
+  only translated for the mobs Mo' Bends ships definitions for (see
+  [Field names](../reference/model-definitions.md#field-names)).
+- One definition serves every version from 1.20.1 on. Where a version needs something else (another
   model, an extra bone), [`@variants`](../reference/model-definitions.md#variants) merge fields
   in when `core:minecraft_version` says so.
+
+### On Minecraft 1.12.2
+
+Mo' Bends 1.12.2 reads neither ids nor part paths. There, name the entity and the model by class, and
+each part by the model's field (its development, or MCP, name). For array fields, add `element` (the
+index in the array). For the ocelot:
+
+```json
+"entity": "net.minecraft.entity.passive.EntityOcelot",
+"model": "net.minecraft.client.model.ModelOcelot",
+```
+
+| Part              | Field                 |
+| ----------------- | --------------------- |
+| `head`            | `ocelotHead`          |
+| `body`            | `ocelotBody`          |
+| `tail1`           | `ocelotTail`          |
+| `tail2`           | `ocelotTail2`         |
+| `left_hind_leg`   | `ocelotBackLeftLeg`   |
+| `right_hind_leg`  | `ocelotBackRightLeg`  |
+| `left_front_leg`  | `ocelotFrontLeftLeg`  |
+| `right_front_leg` | `ocelotFrontRightLeg` |
+
+So its head is `{"name": "head", "vanilla": {"field": "ocelotHead"}}`.
 
 ### Rest rotations
 
@@ -115,7 +139,8 @@ Vanilla models often hold parts at a constant angle in code: the ocelot's body b
 upright and turned 90° about X to lie flat, and its two tail pieces hang at about 0.9 and 1.73
 radians (51.6° and 99°). `restRotation` (X, Y, Z degrees) applies that constant before your
 animation, so to your animator a rotation of 0 means "as vanilla draws it at rest". Look at the
-vanilla model's constructor, `setLivingAnimations` and `setRotationAngles` for such constants.
+vanilla model's layer definition and `setupAnim` for such constants (on 1.12.2, its constructor,
+`setLivingAnimations` and `setRotationAngles`).
 
 The two tail pieces are separate parts in vanilla's model (the tip isn't a child of the base), so
 they're separate bones here too, each turning about its own pivot.
@@ -134,14 +159,14 @@ of texture. `[0.5]` cuts a leg in the middle: `leg1` becomes the thigh and `fore
 
 ### Other bone options
 
-| Key        | Use                                                                                                  |
-| ---------- | ---------------------------------------------------------------------------------------------------- |
-| `parent`   | draw the bone inside another one (a beak inside the head); `position` is then relative to the parent |
-| `position` | where the bone sits                                                                                  |
-| `pivot`    | where the bone turns, if not where the vanilla part does (a body that bends at the hips)             |
-| `overlay`  | a bone that lies over another (a sleeve over an arm), split and turned with it                       |
-| `inflate`  | extra box inflation, so faces that meet don't flicker                                                |
-| `boxes`    | your own boxes instead of the vanilla part's (longer legs, an extra part)                            |
+| Key        | Use                                                                                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `parent`   | draw the bone inside another one declared before it (a beak inside the head, a hand on a forearm segment); `position` is then relative to the parent |
+| `position` | where the bone sits                                                                                                                                  |
+| `pivot`    | where the bone turns, if not where the vanilla part does (a body that bends at the hips)                                                             |
+| `overlay`  | a bone that lies over another (a sleeve over an arm), split and turned with it                                                                       |
+| `inflate`  | extra box inflation, so faces that meet don't flicker                                                                                                |
+| `boxes`    | your own boxes instead of the vanilla part's (longer legs, an extra part)                                                                            |
 
 The [Model definitions reference](../reference/model-definitions.md) covers all of them, as
 well as components and renderer layers.
@@ -161,6 +186,10 @@ A model definition doesn't apply by itself. A **type** gives it to the entity. C
 ```
 
 No `animator` here: the model's own (`mypack:bends/animators/ocelot.json`) is used.
+
+For a mob that only some Minecraft versions have, add an
+[`@when`](../reference/types-and-extensions.md#when-types-for-some-versions-only), such as
+`"@when": {"core:minecraft_version": [">=", "1.14"]}` for the fox. On the others, the type is left out.
 
 ## Step 3: a first animator
 

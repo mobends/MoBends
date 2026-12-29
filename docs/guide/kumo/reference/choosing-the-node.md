@@ -116,7 +116,7 @@ The old names `ease_in`, `ease_out`, `ease_in_out` and `exponential` are refused
 Where one side of a crossfade poses a bone absolutely and the other only relatively (`pre` /
 `post`), the relative one is first resolved against the layers below, so both are
 blended as absolute values. What one side poses and the other doesn't is faded against what lies
-beneath the layer: a full rotation, offset or scale as the layers below have it (or rest), a
+beneath the layer: a full rotation, offset, position or scale as the layers below have it (or rest), a
 relative one as nothing. That is how fading into or out of a
 [`core:fallthrough`](nodes.md#corefallthrough) node shows the layers below.
 
@@ -125,9 +125,9 @@ relative one as nothing. That is how fading into or out of a
 A layer or machine is entered the same way whether the layer is starting or a branch or a
 connection leads into it:
 
-1. The conditions of its selector and connections start over (edge triggers note their current
+1. Its scope is created: its definitions take their values and its `enter` list runs.
+2. The conditions of its selector and connections start over (edge triggers note their current
    value).
-2. Its scope is created: its definitions take their values and its `enter` list runs.
 3. Its selector chooses where it goes. Where it chooses nothing, its `defaultOnEntry` does: one of
    its own nodes or machines, by default the first node it declares (its first machine if it has
    no nodes).
@@ -162,12 +162,14 @@ When a branch or a connection leads into a machine, the transition (duration and
 of the branch or the connection. What runs, in order:
 
 1. the `exit` lists of what the transition disposes of at once, innermost first: without a
-   crossfade, the nodes fading out, the node left and the machines it leaves; and a machine a
-   connection enters again;
+   crossfade, the nodes fading out, the node left and the machines it leaves; and the machines it
+   enters again (a [connection](#connections) can lead back into one the layer is in, and a node of
+   one the layer left may still fade out);
 2. the transition's own `do`;
 3. on the way in, each machine entered, from the outermost in: its definitions and `enter` list,
    then its selector, whose branch runs its `do`;
-4. last, the node entered: its definitions and `enter` list.
+4. last, the node entered: its definitions and `enter` list, then its
+   [`enterPose`](nodes.md#corepose).
 
 Each selector sees what ran before it. A node entered this frame poses this frame.
 
@@ -191,5 +193,5 @@ A layer never reads another layer's node. It reads a definition:
 | -------------------------------------------------------------------------------- | --------------------------------------------------- |
 | a node's connections, items (their `@when`s and fields), the layer's mirror rule | the node is entered                                 |
 | a machine's selector and connections                                             | the machine is entered, before its selector chooses |
-| a layer's selector and connections                                               | the layer starts (it is entered like a machine)     |
-| a layer's `@when`                                                                | the layer starts                                    |
+| a layer's selector and connections                                               | the layer is entered: when it starts, and when it comes back with its `@when` |
+| a layer's `@when`                                                                | the layer starts, on the animator's first frame. It's evaluated every frame from then on, so it keeps its memory while the layer is out |

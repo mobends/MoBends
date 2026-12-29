@@ -21,16 +21,20 @@ A clip is keyframed animation, stored in its own file and played by a `core:clip
 }
 ```
 
-| Field          | Type               | Default   | Meaning                                                                                                                                                     |
-| -------------- | ------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `animationKey` | resource location  | required  | The clip file                                                                                                                                               |
-| `frame`        | number expression  | see below | Where in the clip it is, in the clip's own units, 0 to `clipLength`                                                                                         |
-| `duration`     | number (ticks)     | none      | How long the item runs. The clip is [finished](nodes.md#nodeisfinished) once `nodeTicksElapsed` reaches it. Without one it never finishes |
-| `weight`       | number expression  | `1`       | How much of the clip is applied (below)                                                                                                                     |
-| `bones`        | list of bone names | all       | Restricts the clip to these bones. `"root.rotation"` or `"root.position"` (and the same for `center`) applies only that of one of the entity's own bones    |
+| Field          | Type               | Default   | Meaning                                                                                                                                                           |
+| -------------- | ------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `animationKey` | resource location  | required  | The clip file                                                                                                                                                     |
+| `frame`        | number expression  | see below | Where in the clip it is, in the clip's own units, 0 to `clipLength`                                                                                               |
+| `duration`     | number (ticks)     | none      | How long the item runs. The clip is [finished](nodes.md#nodeisfinished) once `nodeTicksElapsed` reaches it. Without one it never finishes                         |
+| `weight`       | number expression  | `1`       | How much of the clip is applied (below)                                                                                                                           |
+| `bones`        | list of bone names | all       | Restricts the clip to these bones. `"head.rotation"` or `"root.position"` applies only that of the bone, so what another item gives the rest of it stays as it is |
 
 Clips take every [modifier](pose-items.md#modifiers). A clip's default `@space`
 is `override`.
+
+`@snap`, `@smoothing` and `@vectorModes` go to what the clip writes: the tracks it has, as far as
+its `bones` let them through. Naming a bone it doesn't write in `@smoothing` or `@vectorModes` is a
+load error: one it has no track or no keyframes for, or one its `bones` leaves out.
 
 ### `frame`
 
@@ -71,7 +75,8 @@ Common frames:
   the offset.
 - For a bone it **replaces** (`override`), it blends from what the bone has so far this frame (from
   the layers below and the items before) to the clip, or from the rest pose where nothing has
-  written the bone yet.
+  written the bone yet. Short of 1, that blend is written on top of what is beneath, so the bone
+  smooths as it does there, unless the item gives a smoothing of its own.
 
 Weight scales angles, which is exact for rotations about one axis. A swing mixing several axes
 bends slightly at partial weights.
@@ -117,11 +122,12 @@ Clip files live in `assets/<namespace>/bends/animations/` and are JSON:
 
 A keyframe:
 
-| Key        | Meaning                                                            |
-| ---------- | ------------------------------------------------------------------ |
-| `position` | `[x, y, z]`, the bone's offset in model units. Left out: no offset |
-| `rotation` | A quaternion `[x, y, z, w]`. Left out: no rotation                 |
+| Key        | Meaning                                                                                                                                                         |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `position` | `[x, y, z]`, the bone's offset in model units. A part's is negated, so `[0, 1, 0]` lifts it; `root`'s and `center`'s are taken as they are. Left out: no offset |
+| `rotation` | A quaternion `[x, y, z, w]`. Left out: no rotation                                                                                                              |
 
+- A bone with no keyframes (an empty list, or none given) writes nothing.
 - Rotations interpolate along the short way: keyframes straddling the ±180° wrap don't spin the
   long way round.
 - Bone names are the subject's named parts (see [Bones](bones.md)), plus the

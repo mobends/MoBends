@@ -25,7 +25,8 @@ takes it (`field`, and the registered operations that declare one).
 
 A bare name is only ever a [built-in](built-ins.md). One that isn't is an error,
 so a built-in added later never collides with a file's names. Definitions are always prefixed
-(`node.`, `layer.`, `machine.`, `animator.`, `entity.`).
+(`node.`, `layer.`, `machine.`, `animator.`, `entity.`), and so are [options](options.md)
+(`option.`).
 
 Operations nest freely:
 
@@ -98,6 +99,8 @@ doubles never mix:
 | `rose`                                | one boolean: holds on the frame it turns true                                                                | boolean       |
 | `fell`                                | one boolean: holds on the frame it turns false                                                               | boolean       |
 | `core:minecraft_version`              | `[comparison, version]`: `>`, `>=`, `<`, `<=`, `==` or `!=`, and a version written out (`"1.12.2"`)          | boolean       |
+| `core:mod_loaded`                     | one or more mod ids: `["bettercombat"]`. Holds if a mod with one of these ids is installed                   | boolean       |
+| `core:mod_version`                    | `[modId, comparison, version]`: a mod id, a comparison as above, and a version written out (`"3.0"`)         | boolean       |
 
 Two more operations read the entity, and are only allowed in a model definition: `field` and
 `exists` (see [Reading the entity](registered-operations.md#reading-the-entity-field)).
@@ -118,8 +121,32 @@ so one asset, shared by every version, can say how it differs between them:
   counting as 0: `1.21` is `1.21.0`, and `1.21.1` < `1.21.10` < `26.1`.
 - It's the same for every entity and every frame, so it's computed once, when the expression loads,
   and folds with the constants around it. It's [selector-safe](types-and-extensions.md#selectors)
-  too, and the only operation a model definition's
-  [`@variants`](model-definitions.md#variants) can test.
+  too, and a model definition's [`@variants`](model-definitions.md#variants) can test it.
+
+## Telling installed mods apart
+
+`core:mod_loaded` and `core:mod_version` let an asset turn on what it has for another mod only where
+that mod is installed: a compat pack's layer, a type for a mod's mob, a variant.
+
+```json
+{"core:mod_loaded": ["bettercombat", "better_combat"]}
+{"core:mod_version": ["bettercombat", ">=", "3.0"]}
+```
+
+- **`core:mod_loaded`** holds if any of the ids is installed. Give every id the mod has on the
+  loaders and versions you target.
+- **`core:mod_version`** compares the dot-separated numbers the mod's version starts with, as
+  `core:minecraft_version` compares: `3.2.2+26.3-fabric` is `3.2.2`, and `1.12.2-14.23.5.2860` is
+  `1.12.2`. It holds for nothing, `!=` included, if the mod isn't installed or its version doesn't
+  start with a number.
+- Both are computed once, when the expression loads, fold with the constants around them, and are
+  [selector-safe](types-and-extensions.md#selectors), as `core:minecraft_version` is.
+- **They don't hide another mod's operations.** An operation that isn't registered is a load error
+  even under a condition that is always false, and a `@fallback` doesn't help. Put what names it in
+  a file that is only read where the mod is: a type or an
+  [extension](types-and-extensions.md#extensions) with an `@when`. An addon can instead register
+  its operation everywhere, holding for nothing where the mod isn't, as Mo' Bends does
+  `mobends:compat_pal_animation_playing`.
 
 ## Nothing short-circuits
 

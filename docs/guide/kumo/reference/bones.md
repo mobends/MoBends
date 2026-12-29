@@ -43,9 +43,9 @@ than at its base smoothing, write it in a `rest` node with `@snap`.
 
 Components a model declares can be posed like bones by their names:
 
-| Name                            | Kind                                                     | On                                             |
-| ------------------------------- | -------------------------------------------------------- | ---------------------------------------------- |
-| `rightHeldItem`, `leftHeldItem` | `core:orientation`: a smoothed rotation of the held item | player, zombie, skeleton (and zombie variants) |
+| Name                            | Kind                                                     | On                                                         |
+| ------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------- |
+| `rightHeldItem`, `leftHeldItem` | `core:orientation`: a smoothed rotation of the held item | player, zombie, skeleton (and the models that extend them) |
 
 The other components (`swordTrail`, `capeWave`, `legs`) are fed by drivers, not posed.
 
@@ -69,20 +69,27 @@ The other components (`swordTrail`, `capeWave`, `legs`) are fed by drivers, not 
 
 Components: `rightHeldItem`, `leftHeldItem`, `swordTrail`, `capeWave`.
 Entity values: `entity.flightSpeedFactor`, `entity.flightPitch`, `entity.liftedOff`,
-`entity.sprintJumpLeg`, `entity.sprintJumpLegSwitched`.
+`entity.standingOnLeftLeg`, `entity.nextSprintJumpLeg`, `entity.sprintJumpLeg`,
+`entity.sprintJumpLegSwitched`.
 
 The mirror pairs the shipped player layers use: `leftArm`/`rightArm`, `leftForeArm`/`rightForeArm`,
 `leftLeg`/`rightLeg`, `leftForeLeg`/`rightForeLeg`.
 
 ### Zombie, skeleton
 
-| Model                           | Bones                                                                                                                                  |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `zombie`                        | `body`, `head`, `headwear`, `rightArm`, `rightForeArm`, `leftArm`, `leftForeArm`, `rightLeg`, `rightForeLeg`, `leftLeg`, `leftForeLeg` |
-| `skeleton`                      | the same                                                                                                                               |
-| `zombie_villager`, `pig_zombie` | extend `zombie`: the same bones                                                                                                        |
+| Model             | Bones                                                                                                                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `zombie`          | `body`, `head`, `headwear`, `rightArm`, `rightForeArm`, `leftArm`, `leftForeArm`, `rightLeg`, `rightForeLeg`, `leftLeg`, `leftForeLeg`                                              |
+| `skeleton`        | the same                                                                                                                                                                            |
+| `wither_skeleton` | extends `skeleton`: the same bones                                                                                                                                                  |
+| `zombie_villager` | extends `zombie`: the same bones                                                                                                                                                    |
+| `pig_zombie`      | extends `zombie`: the same bones, and after 1.12.2, where it's the zombified piglin, the player's overlays `bodywear`, `rightArmwear`, `leftArmwear`, `rightLegwear`, `leftLegwear` |
 
-Components: `rightHeldItem`, `leftHeldItem`, `swordTrail`. The zombie's entity values:
+The husk and the drowned use the `zombie` model, so they have its bones, but each has a
+[type of its own](types-and-extensions.md#mo-bends-own-types).
+
+Components: `rightHeldItem`, `leftHeldItem`, `swordTrail`. The zombie's entity values, which the models
+that extend it have too:
 `entity.animationSet`, `entity.walkingState`, `entity.ticksBeforeWalkingStateChange`.
 
 ## Other mobs
@@ -92,14 +99,19 @@ Components: `rightHeldItem`, `leftHeldItem`, `swordTrail`. The zombie's entity v
 | `cow`, `mooshroom`, `pig`, `sheep`, `polar_bear` | `head`, `body`, `leg1`…`leg4`, `foreLeg1`…`foreLeg4`                                                                       |                                                                   |
 | `chicken`                                        | `head`, `bill`, `chin`, `body`, `rightLeg`, `foreRightLeg`, `leftLeg`, `foreLeftLeg`, `rightWing`, `leftWing`              | `entity.flapWave`, `entity.flapSpeed`, `entity.wingAngle`         |
 | `creeper`                                        | `head`, `body`, `lowerBody`, `leg1`…`leg4`                                                                                 |                                                                   |
-| `iron_golem`                                     | `head`, `body`, `rightArm`, `rightForeArm`, `leftArm`, `leftForeArm`, `leftLeg`, `leftForeLeg`, `rightLeg`, `rightForeLeg` | `entity.attackTimer`, `entity.rawLimbSwingAmount`                 |
+| `iron_golem`                                     | `head`, `body`, `rightArm`, `rightForeArm`, `leftArm`, `leftForeArm`, `leftLeg`, `leftForeLeg`, `rightLeg`, `rightForeLeg` | `entity.attackTimer`                                              |
 | `villager`                                       | `head`, `nose`, `body`, `arms`, `rightLeg`, `foreRightLeg`, `leftLeg`, `foreLeftLeg`                                       |                                                                   |
 | `witch`                                          | `head`, `body`, `arms`, `rightLeg`, `foreRightLeg`, `leftLeg`, `foreLeftLeg`                                               |                                                                   |
 | `wolf`                                           | `body`, `head`, `mane`, `leg1`…`leg4`, `foreLeg1`…`foreLeg4`, `tail`, `nose`, `mouth`, `tongue`, `leftEar`, `rightEar`     |                                                                   |
 | `spider`                                         | `head`, `neck`, `body`, `leg1`…`leg8`, `foreLeg1`…`foreLeg8`                                                               | `entity.crawlYaw`                                                 |
 | `squid`                                          | `body`, `tentacle_<t>_<s>` for tentacle `t` 0–7 and section `s` 0–8 (`tentacle_0_0` at the root)                           | `entity.rotation`, `entity.rotationLow`, `entity.prevRotationLow` |
 
-The spider also has the `legs` component, shared by its leg drivers.
+The spider also has the `legs` component, shared by its leg drivers. The cave spider uses the `spider`
+model and the glow squid the `squid` model, each with a type of its own.
+
+The `cow`, `mooshroom`, `pig`, `sheep`, `polar_bear` and `chicken` definitions ship
+[without a type file](model-definitions.md#shipped-definitions): those mobs stay vanilla unless a pack
+adds one.
 
 ## Your own models
 

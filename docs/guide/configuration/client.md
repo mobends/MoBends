@@ -15,8 +15,8 @@ Mo' Bends keeps its client settings in one file:
 It holds the same settings on every version, and you rarely need to open it: everything in it can
 be changed in game, in the Mo' Bends menu (press `G`, or use the mod list's **Config** button).
 
-- **Settings**: the [per-entity settings](#per-entity-settings), including each mob's
-  [options](#options).
+- **Settings**: the [per-entity settings](#per-entity-settings), one row for each kind of mob,
+  including its [options](#options).
 - **More Settings**, in the bottom right of Settings: the [mod options](#mod-options) below. On
   1.20.1 and later it's a window of Mo' Bends' own, and each list is written on one line, its
   entries separated by commas; a changed list reloads the animation as you leave the window. On
@@ -26,8 +26,8 @@ Every change made in the menu is saved at once.
 
 On 1.20.1 and later, `mobends.json` is written with the defaults the first time the game starts.
 If it can't be read (a typo after editing it by hand), it's left alone, the problem is written to
-the log, and the defaults are used until the settings are saved again. A whole file looks like
-this:
+the log, and the defaults are used. What you change in the menu isn't saved then: fix the file and
+restart the game. A whole file looks like this:
 
 ```json
 {
@@ -147,17 +147,22 @@ configuration and skipped.
 
 ## Per-entity settings
 
-Press `G` to open the Mo' Bends menu and pick **Settings**, beside its title. Its settings are
-stored in the same file: under their own keys of `mobends.json`, or their own categories of
-`mobends.cfg` on 1.12.2.
+Press `G` to open the Mo' Bends menu and pick **Settings**, beside its title. It lists every
+**type** Mo' Bends loaded: its own, one for each mob it animates, and those of your resource packs and
+mods. Each row shows its mob moving the way that type animates it. Search by the mob's name or the
+type's id.
+
+These settings are stored in the same file: under their own keys of `mobends.json`, or their own
+categories of `mobends.cfg` on 1.12.2.
 
 ### Animated
 
-Every animated entity (the player, the zombie, the spider, ...) has an on/off switch. Turned off,
-that entity is drawn with the vanilla model and animation.
+Every type (the player's, the zombie's, the husk's, ...) has an on/off switch. Turned off, the type is
+skipped: if a pack has another type for that mob, that one takes over, and if none matches, the mob is
+drawn with the vanilla model and animation.
 
 ```json
-"animated": { "mobends:player": true, "mobends:zombie": true, "mobends:spider": false }
+"animated": { "mobends:zombie": false }
 ```
 
 ```ini
@@ -168,16 +173,25 @@ Animated {
 }
 ```
 
-Keys are the mob's _model key_ (`mobends:player`), and a mob that isn't listed is animated. On
-1.12.2, settings saved by Mo' Bends before 2.0, under the old keys, are carried over the first time
-they're read.
+Keys are type ids (`mobends:player`), and a type that isn't listed is on. On 1.20.1 and later, only the
+ones you turned off are written.
+
+Turning off `mobends:zombie` leaves the husk (`mobends:husk`) and the drowned (`mobends:drowned`)
+animated, and so it is with the cave spider (`mobends:cave_spider`) beside the spider and the glow
+squid (`mobends:glow_squid`) beside the squid. If you turned zombies off before these had switches of
+their own, only `mobends:zombie` stays off; the others start on. To keep a mob vanilla whatever your
+packs add, list it in [`keepEntityAsVanilla`](#keeping-things-vanilla) instead.
+
+On 1.12.2 the husk still shares the zombie's switch, and the cave spider the spider's. Settings saved
+there by Mo' Bends before 2.0, under the old keys, are carried over the first time they're read.
 
 ### Order
 
 Resource packs and mods can give one entity several **types**: a different animation for a
-player named `Dinnerbone`, say. When more than one applies, Mo' Bends picks the most specific one, and
-the menu shows an **Order** button next to the entity so you can choose yourself. Move types up
-and down like resource packs; the top one wins. **Reset** goes back to the automatic order.
+player named `Dinnerbone`, say. When more than one applies, Mo' Bends picks the most specific one that
+isn't switched off, and the menu shows an **Order** button on each of their rows so you can choose
+yourself. Move types up and down like resource packs; the top one wins. **Reset** goes back to the
+automatic order.
 
 ```json
 "typeRanks": { "mobends:player": 0, "yourpack:dinnerbone_zombie_arms": 1 }
@@ -195,8 +209,9 @@ A higher rank wins. A type that isn't listed has rank 0.
 ### Extensions
 
 An **extension** adds animation on top of an entity's own (a wave, a dance) instead of replacing
-it, and several can apply at once. When an entity has more than one, the menu shows an
-**Extensions** button: the extension at the top of the list is drawn on top of the others.
+it, and several can apply at once. Each one is for a single type: one for the zombie does nothing to
+the husk. When a type has more than one, the menu shows an **Extensions** button on its row: the
+extension at the top of the list is drawn on top of the others.
 
 ```json
 "extensionRanks": { "mobends_wave:wave": 1, "mobends_dance:cow": 0 }
@@ -217,7 +232,8 @@ Resource packs and mods can add options of their own.
 
 In the menu's settings, a mob with options shows an **Options** button. It lists each option,
 where it comes from (the model, a type or an extension) and its default. A change applies at once;
-**Reset** puts every option back to its default.
+**Reset** puts every option back to its default. Types that share a model, like the zombie's and the
+husk's, share that model's options.
 
 ```json
 "options": { "mobends:bends/models/player.json#spinAttack": 0.0 }
@@ -236,7 +252,7 @@ follows its default, even if a new version changes it.
 
 Animation content (types, extensions, animators, clips and model definitions) comes from mods
 and resource packs, not from the config. Enable a resource pack with Mo' Bends animation as any
-other, and press **Refresh** in the Mo' Bends menu after editing one.
+other, and press **Refresh Animations** in the Mo' Bends menu after editing one.
 
 On a multiplayer server, the server decides what resource packs may do to animation. With the
 default policy, a pack's animation is kept close to the regular one and its custom models are

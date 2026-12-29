@@ -43,7 +43,7 @@ for every bone you don't list.
 
 ## Setting smoothing on an item
 
-Any item can carry `@smoothing` for the bones it writes:
+Any item can carry `@smoothing` for the bones it writes. Naming a bone it doesn't write is an error:
 
 ```json
 {
@@ -58,7 +58,9 @@ Smoothings can be expressions, evaluated every frame:
 "@smoothing": {"rightArm": {"if": ["entityIsSprinting", 1.25, 3.33]}}
 ```
 
-A layer can also set a default with its own `smoothing`. Nodes and items override it.
+A layer can also set a default with its own `smoothing`. Nodes and items override it. A layer's
+smoothing [stays in that layer](../reference/pose-items.md#a-layers-smoothing-stays-in-that-layer): a
+bone that an upper layer writes outright doesn't take the smoothing the layers below gave it.
 
 **Smoothing holds only while the item or node applies.** In a frame where nothing smooths a bone,
 it follows its target at once, or at the base `smoothing` its
@@ -77,7 +79,8 @@ that axis at its base smoothing:
 
 Only the vertical motion of the whole model is smoothed over 1.67 ticks.
 
-`root` and `center` have a rotation too. To smooth the two differently, give them apart:
+`root` and `center` have a rotation too. To smooth the two differently on an item that writes both (a
+clip, say), give them apart:
 
 ```json
 "@smoothing": {"root": {"rotation": 0.5, "position": [3, 1.7, 3]}}
@@ -85,7 +88,8 @@ Only the vertical motion of the whole model is smoothed over 1.67 ticks.
 
 ## How vectors move: `@vectorModes`
 
-The positions of `root` and `center` can move in three ways, chosen per item with `@vectorModes`:
+The positions of `root` and `center`, and a part's offset, can move in three ways, chosen per item with
+`@vectorModes`, for the bones whose position the item writes:
 
 | Mode       | Behaviour                                     | Use it for                                                                               |
 | ---------- | --------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -156,7 +160,8 @@ alone) stops, the body eases back by itself. To put it back at once instead, giv
 
 ## Try it
 
-Make a cow's head feel heavy while it stands, and light while it walks. In a cow extension:
+Make a villager's head feel heavy while it stands, and light while it walks. In an extension of
+`mobends:villager`:
 
 ```json
 {
@@ -192,6 +197,6 @@ Make a cow's head feel heavy while it stands, and light while it walks. In a cow
 ```
 
 The nodes don't change the head's pose (a 0° `post` rotation), only how fast it follows. Watch a
-standing cow look around: its head now drifts slowly after its gaze.
+standing villager look around: its head now drifts slowly after its gaze.
 
 **Next:** [Replacing an animator](replacing-an-animator.md)

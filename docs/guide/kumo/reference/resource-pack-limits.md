@@ -22,6 +22,10 @@ What is judged:
 - **A layer** is untrusted when the file declaring it is (an animator's own layers; a parent's,
   through `extends`, are judged by the parent's file), or when any clip its nodes play is.
 - **A model definition** is untrusted when it, or any definition in its `extends` chain, is.
+- **A type or an extension** is judged by its own file.
+- **A pack signed by Mo' Bends** is trusted for the animators, clips and model definitions its
+  signature lists, as long as they weren't changed. Its type and extension files count as any
+  resource pack's.
 - **State.** An untrusted file may only set (or have its drivers write) a state an untrusted file
   declares, so it can't steer the trusted layers.
 
@@ -36,7 +40,8 @@ What is judged:
 
 ### `ALLOW`
 
-No limits. Singleplayer (and the title screen) always behaves like this, whatever its config says.
+No limits. Singleplayer (and the title screen, and the host of a world opened to LAN) always behaves
+like this, whatever its config says.
 
 ### `LIMITED`
 

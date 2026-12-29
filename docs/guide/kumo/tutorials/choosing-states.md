@@ -188,8 +188,8 @@ Layers like these are handy for variations that should apply whatever the base a
 
 ## Try it
 
-Make chickens look up at the sky while they are in the air (falling off a ledge), and look
-normal otherwise:
+Make zombies look up at the sky while they are in the air (falling off a ledge), and look normal
+otherwise:
 
 ```json
 {
@@ -230,6 +230,6 @@ normal otherwise:
 }
 ```
 
-Point an extension at it with `"type": "mobends:chicken"` and push a chicken off a cliff.
+Point an extension at it with `"type": "mobends:zombie"` and lead a zombie off a cliff.
 
 **Next:** [Remembering things](remembering-things.md)

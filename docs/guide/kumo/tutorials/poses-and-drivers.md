@@ -164,8 +164,8 @@ every frame, so on top of them `pre` and `post` add to the animation as you'd ex
 
 ## Try it
 
-Make a cow tilt its head when it stands still. Write an extension for `mobends:cow` with this
-layer:
+Make a villager tilt its head when it stands still. Write an extension for `mobends:villager` with
+this layer:
 
 ```json
 {
@@ -193,6 +193,6 @@ layer:
 }
 ```
 
-Stand next to a cow: when it stops, it cocks its head to one side.
+Stand next to a villager: when it stops, it cocks its head to one side.
 
 **Next:** [Expressions](expressions.md)

@@ -41,7 +41,7 @@ Server owners set these in the server's `mobends-server.json` (`mobends.cfg` on 
 Two things to remember:
 
 - **Singleplayer is always `ALLOW`.** What works in singleplayer may be limited on a server.
-- **A server without Mo' Bends never answers**, so its players get the defaults: `LIMITED`, 4 and 16.
+- **A server without Mo' Bends never answers**, so its players get the defaults: `LIMITED`, 4, 16 and 1.5.
 
 ## Model definitions need trust
 
@@ -55,10 +55,10 @@ ships as a mod or as the server's resource pack.
 
 Before you share your pack:
 
-1. **Load cleanly.** Press **Refresh** in the Mo' Bends menu and check the game log for Mo' Bends errors. A broken animator means
-   the entity doesn't animate; a broken extension is left out with a message.
+1. **Load cleanly.** Press **Refresh Animations** in the Mo' Bends menu and check the game log for
+   Mo' Bends errors. A broken animator means the entity doesn't animate; a broken extension is left out with a message.
 2. **Test without other packs.** Then with them, if people will combine yours with others.
-   Extensions stack: the user orders them in the Mo' Bends menu (**G** → Extensions).
+   Extensions stack: the user orders them in the Mo' Bends menu (**G** → **Settings** → **Extensions**).
 3. **Test left-handed** (Options → Skin Customization → Main Hand) if anything is side-specific.
 4. **Test baby mobs** if you animate a mob with babies.
 5. **Test on a server** with the default `LIMITED` policy if you move parts or the whole model.
@@ -71,21 +71,21 @@ Before you share your pack:
 
 KUMO's errors name the file and say what's wrong. Here's what the common ones mean:
 
-| The error is about...                                        | Usually because...                                                                                                      | Fix                                                                               |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| a missing or different `formatVersion`                       | the file has none, or was written for another version                                                                   | add `"formatVersion": 2`                                                          |
+| The error is about...                                        | Usually because...                                                                                                      | Fix                                                                          |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| a missing or different `formatVersion`                       | the file has none, or was written for another version                                                                   | add `"formatVersion": 2`                                                     |
 | a key the object doesn't take                                | a typo (`"transitonDuration"`), or a key in the wrong place (`"pose"` directly on a node instead of inside `core:pose`) | check the spelling and the [Reference](../reference/conventions.md)          |
-| an object with more than one key that doesn't start with `@` | an item with two types, or a modifier written without its `@` (`"space"` instead of `"@space"`)                         | one item per object; prefix modifiers with `@`                                    |
-| an upper-case value (`"PRE"`, `"X"`)                         | fixed values are lower case                                                                                             | `"pre"`, `"x"`                                                                    |
+| an object with more than one key that doesn't start with `@` | an item with two types, or a modifier written without its `@` (`"space"` instead of `"@space"`)                         | one item per object; prefix modifiers with `@`                               |
+| an upper-case value (`"PRE"`, `"X"`)                         | fixed values are lower case                                                                                             | `"pre"`, `"x"`                                                               |
 | an unknown name                                              | a misspelt built-in, or a definition its scope doesn't declare (`layer.combo` when only the node declares it)           | check [Built-in values](../reference/built-ins.md) and where you declared it |
-| a number where a boolean goes, or the reverse                | `"@when": "entityLimbSwing"`                                                                                            | compare: `{"gt": ["entityLimbSwing", 0]}`                                         |
-| mixing numbers and doubles                                   | `{"add": ["entityWorldX", "entityLimbSwing"]}`                                                                          | convert with `toFloat` / `toDouble`                                               |
-| an operation's argument                                      | `'core:holds_item' argument 1 (hand) must be one of main_hand, off_hand, got 'left_hand'`                               | use one of the listed values                                                      |
-| `@mirror` / `@swapSides` without a rule                      | the layer has no `mirror` rule                                                                                          | add one to the layer                                                              |
-| `field` outside a model definition                           | animators may only read `entity.` names                                                                                 | declare the value in the model definition's `@define`                             |
-| a definition that depends on itself                          | two definitions read each other in a loop                                                                               | break the loop with a `state`                                                     |
-| setting a state you may not                                  | a resource pack's file setting a trusted file's state, or a scope setting an inner scope's state                        | declare the state in your own file, in the right scope                            |
-| an extension reading an unknown `entity.` name               | the mob's model definition doesn't declare it                                                                           | only use names that mob provides                                                  |
+| a number where a boolean goes, or the reverse                | `"@when": "entityLimbSwing"`                                                                                            | compare: `{"gt": ["entityLimbSwing", 0]}`                                    |
+| mixing numbers and doubles                                   | `{"add": ["entityWorldX", "entityLimbSwing"]}`                                                                          | convert with `toFloat` / `toDouble`                                          |
+| an operation's argument                                      | `'core:holds_item' argument 1 (hand) must be one of main_hand, off_hand, got 'left_hand'`                               | use one of the listed values                                                 |
+| `@mirror` / `@swapSides` without a rule                      | the layer has no `mirror` rule                                                                                          | add one to the layer                                                         |
+| `field` outside a model definition                           | animators may only read `entity.` names                                                                                 | declare the value in the model definition's `@define`                        |
+| a definition that depends on itself                          | two definitions read each other in a loop                                                                               | break the loop with a `state`                                                |
+| setting a state you may not                                  | a resource pack's file setting a trusted file's state, or a scope setting an inner scope's state                        | declare the state in your own file, in the right scope                       |
+| an extension reading an unknown `entity.` name               | the mob's model definition doesn't declare it                                                                           | only use names that mob provides                                             |
 
 ## Where to go from here
 

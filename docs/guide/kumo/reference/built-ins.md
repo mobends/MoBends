@@ -72,8 +72,8 @@ or an `entity.` name of the mob's [model definition](model-definitions.md).
 | `entityId`                                                                                            |                    | Vanilla's entity id: a number to vary entities by                                                                                                |
 | `entityTicksExisted`                                                                                  |                    | Vanilla's age in ticks, going on by `partialTicks`                                                                                               |
 | `entityTicksElytraFlying`                                                                             |                    | Vanilla's glide time, going on by `partialTicks` while gliding                                                                                   |
-| `entityItemUseTicks`                                                                                  |                    | Ticks the item in use has been used so far (`getItemInUseMaxCount`), going on by `partialTicks`                                                  |
-| `entityItemUseTicksLeft`                                                                              |                    | Ticks left (`getItemInUseCount`)                                                                                                                 |
+| `entityItemUseTicks`                                                                                  |                    | Ticks the item in use has been used so far (`getItemInUseMaxCount`), going on by `partialTicks`; 0 with no item in use                           |
+| `entityItemUseTicksLeft`                                                                              |                    | Ticks left (`getItemInUseCount`), going on by `partialTicks`; 0 with no item in use                                                              |
 | `entityIsDrawingBow`                                                                                  |                    | The entity draws a bow                                                                                                                           |
 | `entityIsRidingLiving`                                                                                |                    | What it rides is living                                                                                                                          |
 | `entityHeight`                                                                                        |                    | Its height in blocks (vanilla's `height`)                                                                                                        |
@@ -93,23 +93,23 @@ or an `entity.` name of the mob's [model definition](model-definitions.md).
 | `entityIsUnderwater`        | In water, with water still two blocks above its feet: deep, not wading                          |
 | `entityLedgeHeight`         | Where the ladder or vine it climbs ends, relative to it: the ledge it climbs over               |
 | `entityClimbingRotation`    | The horizontal angle of the ladder or vine it climbs, degrees                                   |
-| `entityIsStandingStill`     | Not moving, by measured motion                                                                  |
+| `entityIsStandingStill`     | Not moving horizontally, by measured motion (under 0.05 blocks a tick)                          |
 | `entityIsStrafing`          | Moving 30° to 150° off the way it looks, to either side                                         |
 | `entityDistanceMoved`       | Blocks moved, summed tick by tick and interpolated by `partialTicks` (the spider's crawl cycle) |
 
 ### Motion
 
 Measured from position changes each tick, so they work for every entity (vanilla's motion fields
-read 0 for entities the server moves). Except for the tick values, they are interpolated by
-`partialTicks`, so they change every frame.
+read 0 for entities the server moves). A rider's include what carries it. Except for the tick values,
+they are interpolated by `partialTicks`, so they change every frame.
 
-| Built-in                                          | Value                                                                     |
-| ------------------------------------------------- | ------------------------------------------------------------------------- |
-| `entityMotionX`, `entityMotionY`, `entityMotionZ` | Blocks per tick along each axis, interpolated                             |
-| `entitySpeed`                                     | Speed, interpolated. A rider's includes what carries it                   |
-| `entityXZSpeed`                                   | Horizontal speed, interpolated. A rider's includes what carries it        |
-| `entityForwardMomentum`                           | Horizontal motion along the way it looks, blocks per tick; 0 while still  |
-| `entitySidewaysMomentum`                          | Horizontal motion across the way it looks, blocks per tick; 0 while still |
+| Built-in                                          | Value                                                                                                     |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `entityMotionX`, `entityMotionY`, `entityMotionZ` | Blocks per tick along each axis, interpolated                                                             |
+| `entitySpeed`                                     | Speed, blocks per tick, interpolated                                                                      |
+| `entityXZSpeed`                                   | Horizontal speed, blocks per tick, interpolated                                                           |
+| `entityForwardMomentum`                           | Horizontal motion along the way it looks, blocks per tick; 0 while still                                  |
+| `entitySidewaysMomentum`                          | Horizontal motion to the right of the way it looks, blocks per tick (negative to the left); 0 while still |
 
 The tick values are the same motion, not interpolated. They change once a tick, so they are for
 catching what happens from one tick to the next, not for posing:

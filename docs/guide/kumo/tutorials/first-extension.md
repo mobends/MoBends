@@ -27,8 +27,11 @@ Create `assets/mypack/bends/extensions/wave.json`:
 ```
 
 - `id` names your extension. Use your namespace, then any name.
-- `type` is the entity type you are extending. Every mob Mo' Bends animates has a type file named
-  after it: `mobends:player`, `mobends:zombie`, `mobends:cow`, ...
+- `type` is the entity type you are extending, by its exact id. Every mob Mo' Bends animates has a
+  type of its own: `mobends:player`, `mobends:zombie`, `mobends:husk`, `mobends:creeper`, ... (see
+  [all of them](../reference/types-and-extensions.md#mo-bends-own-types)). An extension of the zombie
+  doesn't reach the husk; to cover both, write a second extension file, with its own `id`, for the
+  same animator.
 - `animator` points at the file whose layers will be added. Its form is
   `<namespace>:<path inside assets/<namespace>/>`.
 
@@ -53,8 +56,8 @@ An animator is a list of **layers**. Each layer is in exactly one **node** at a 
 node decides what the layer poses. This layer has one node, `through`, of type
 `core:fallthrough`, which poses nothing. The player's own animation shows through it unchanged.
 
-Reload with the menu's **Refresh** button. Nothing changes, which is what you want: the file loads, and the extension is in
-place.
+Reload with the menu's **Refresh Animations** button. Nothing changes, which is what you want: the
+file loads, and the extension is in place.
 
 ## Step 3: a node that poses the arm
 

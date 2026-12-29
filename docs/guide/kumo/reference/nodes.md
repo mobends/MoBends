@@ -1,6 +1,6 @@
 ---
 title: Nodes
-description: The three node types, their fields, and the clocks and phases every node has.
+description: The four node types, their fields, and the clocks and phases every node has.
 section: kumo-reference
 order: 4
 devOnly: true
@@ -27,7 +27,7 @@ scope every node has.
 
 | Key                                               | Meaning                                                                                                                            |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `core:pose` / `core:fallthrough` / `core:vanilla` | Its type, exactly one (below)                                                                                                      |
+| `core:pose` / `core:fallthrough` / `core:vanilla` / `core:vanilla_pose` | Its type, exactly one (below)                                                                                                      |
 | `@define`                                         | The node's definitions, read as `node.<name>` inside it ([Definitions](definitions-and-statements.md))           |
 | `@on`                                             | What runs when the node is entered (`enter`), every frame it is posed (`update`, fading out included) and when it is left (`exit`) |
 | `@connections`                                    | The node's own [ways out](choosing-the-node.md#connections)                                                      |
@@ -42,9 +42,9 @@ Poses the bones with a stack of items.
 | Field         | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pose`        | The [pose stack](pose-items.md): clips and drivers, later items composing over earlier ones                                                                                                                                                                                                                                                                                                                                                               |
-| `enterPose`   | Items evaluated once, when the node is entered. The bones they write snap to that pose before this frame's regular target applies, so the node then smooths away from it (a jump that starts crouched). What it poses relatively (`pre`, `post`) builds on the layers below, as `pose` does, and an axis an `override` translate or scale leaves out starts from the layers below. A scale in it holds for the frame the node is entered, unless `pose` scales the part too |
+| `enterPose`   | Items evaluated once, as the node is entered, at its first tick: after its `enter` list, and before its `update` list and its `pose`, so those read what its drivers write on that frame. The bones start from there and smooth towards the node's own targets (a jump that starts crouched). It's posed on top of the layers below, as `pose` is: what it writes relatively (`pre`, `post`), an axis an `override` in it leaves out and a weighted clip build on them, and on its items before. A scale in it holds for the frame the node is entered, unless `pose` scales the part too |
 | `snapOnEnter` | Bones that jump straight to the node's target on the frame it is entered                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `smoothing`   | Smoothing per bone while the node is active, a [smoothing map](pose-items.md#smoothing). Unlisted bones get their base smoothing                                                                                                                                                                                                                                                                                                                          |
+| `smoothing`   | Smoothing per bone for what the node writes, a [smoothing map](pose-items.md#smoothing). What it leaves out gets the layer's `smoothing`                                                                                                                                                                                                                                                                                                                  |
 
 A `core:pose` node with no items is [finished](#nodeisfinished) at once.
 
@@ -59,7 +59,7 @@ and statement lists like any node. Giving it `smoothing`, `snapOnEnter` or `ente
 
 A transition into or out of a fallthrough node fades between the layer's pose and the one below.
 What one side poses and the other doesn't is blended against the layers below: a full rotation,
-offset or vector as they have it; a `pre` / `post` rotation or offset as nothing.
+offset, position or scale as they have it (or rest); a `pre` / `post` one as nothing.
 
 It is how an extension lets the animation it extends show until it has something to add, but any
 layer can use it.
@@ -94,6 +94,90 @@ first-person hand is vanilla too. It takes `{}` and poses nothing (`smoothing`, 
 }
 ```
 
+The mod's repository has this one as an example pack, `misc/examples/vanilla-swim-extension`.
+
+## `core:vanilla_pose`
+
+```json
+"theirs": {"core:vanilla_pose": {"pose": [
+  {"core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": -25}}
+]}}
+```
+
+A `core:pose` node whose stack starts with the pose the entity's own vanilla model has this frame:
+what vanilla's animation gives its parts, with whatever other mods add to it. Player Animation
+Library, which Better Combat and emote mods animate the player with, poses the vanilla model, so
+this is how to follow it.
+
+Unlike with `core:vanilla`, the entity is still drawn bent. The node's own items and the layers above
+build on that pose (elbows, knees, the body's twist), and transitions and a layer's `@fade` blend
+into and out of it like any pose.
+
+It takes every field of [`core:pose`](#corepose), and:
+
+| Field   | Default                                                                      | Meaning                                                                |
+| ------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `bones` | every bone the animator names, in any layer, its extensions' layers included | The bones it takes from the vanilla pose, `root` and `center` included |
+
+For the shipped animators, the default is every bone that moves. List bones to follow only a part of
+the pose: the built-in `mobends_pal:player` extension (26.x) has one layer per part Player Animation
+Library animates, so the legs keep walking during a wave. This is its right arm's layer:
+
+```json
+{
+  "@when": {"mobends:compat_pal_bone_active": ["right_arm"], "@fallback": false},
+  "@fade": 2,
+  "nodes": {
+    "follow": {"core:vanilla_pose": {"bones": ["rightArm", "rightForeArm"]}}
+  }
+}
+```
+
+The example pack `misc/examples/vanilla-pose-extension` in the mod's repository follows the whole pose
+instead, and bends the elbows and knees on top of it.
+
+### What each bone gets
+
+| Bone                                                                                                                                                                                          | What the node writes                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| one that takes over a vanilla part (its definition's [`vanilla`](model-definitions.md#bones))                                                                                                 | Its rotation, offset and scale, as `override`: it's drawn where, and as large as, vanilla draws the part |
+| one vanilla draws as a piece of an ancestor's part: a split bone's further segments (forearms, shins), a bone with boxes of its own and no part under one that has (the wolf's nose and ears) | Rest: it stays straight with that part                                                                   |
+| a `core:orientation` [component](bones.md#components) (`rightHeldItem`, `leftHeldItem`)                                                                                                       | Rest, as vanilla holds the item                                                                          |
+| any other bone that stands for no vanilla part (the cape, the wolf's tongue)                                                                                                                  | Nothing: the layers below decide it                                                                      |
+| `root`, `center`                                                                                                                                                                              | The entity's frame as vanilla draws it ([below](#root-and-center-in-a-vanilla-pose))                     |
+
+- **Parents are accounted for.** A body that bends at the hips, a head that doesn't turn with it and
+  arms that hang from the body all end up where vanilla's (unparented) parts are.
+- **At rest**, a bone keeps its own pivot, and the quarter turns its boxes are modelled by (the wolf's
+  body lies along Z, vanilla's stands up and is turned down). Any other angle between the bone and its
+  part at rest shows as vanilla's: vanilla's wolf tail tilts back, the definition's hangs straight.
+- **A part's scale** counts from its scale at rest, and applies to the boxes and the pivot. Scale
+  inherited from the parent is taken out, so stretching the arm stretches the forearm only once. Under
+  a parent that is scaled unevenly and turned by anything but quarter turns, the scale is approximate.
+- **With no vanilla pose to read** (in the animation lab, say), the node writes nothing and the layers
+  below show through.
+- **What a mod moves after the renderer turns the entity**, such as Player Animation Library's `body`
+  transform, isn't part of the pose.
+
+### `root` and `center` in a vanilla pose
+
+The node replaces what the layers below move the entity by. The wolf's sitting lowers `root`, for
+example, which would move the pose twice.
+
+- `center` is written at rest.
+- `root` turns and moves the entity as vanilla does wherever Mo' Bends draws it otherwise: a player's
+  swimming tilt and shift, an iron golem's walking rock (with `undoVanillaRock`), and sneaking without
+  the definition's `sneakOffset` (see [`renderer`](model-definitions.md#renderer)). Dying, sleeping
+  and gliding are vanilla's under any node.
+- `root` blends like any bone. While a layer's `@fade` or a transition goes into or out of the node, a
+  swimming player turns from the animator's pose to vanilla's tilt by the same weight as its arms.
+- It's smoothed as `root` is: by its base smoothing, unless the node's `smoothing` says otherwise.
+  `{"root": 0}` follows vanilla's frame as it is.
+- Mo' Bends' sword trail fades out while the node has the entity's frame.
+- Leave `root` and `center` out of `bones`, and the animator keeps the entity's frame. With
+  `"bones": ["root"]` the node takes just the whole-body turn and shift, and leaves the limbs to the
+  layers below.
+
 ## Clocks and phases
 
 These built-ins describe the node being evaluated and its layer.
@@ -112,8 +196,10 @@ These built-ins describe the node being evaluated and its layer.
   `nodeIsFadingIn` or `nodeIsActive`.
 - How much of a node is shown is `nodeFadeProgress` fading in, and `1 − nodeFadeProgress` fading
   out.
-- Outside any node (an animator's or layer's statement lists, selectors), the clocks read 0,
-  `nodeFadeProgress` reads 1 and the phases don't hold.
+- An animator's statement lists (and a model definition's) are outside any node: there the clocks
+  read 0, `nodeFadeProgress` reads 1, and the phases and `nodeIsFinished` don't hold.
+- A layer's or a machine's statement lists, selectors and connections read them of the layer's
+  current node.
 - The node and layer clocks advance by the ticks the frame lasted, **after** the frame is posed. A
   layer faded out with its `@when` has none: it starts over when it comes back.
 - A node fading out still runs its `update` list, so a statement there can opt out with
@@ -125,7 +211,9 @@ Holds from the frame every clip of the node that has a `duration` has run it
 (`nodeTicksElapsed >= duration`), on every frame after, until the node is left.
 
 - It is not an edge. The frame it becomes true is `{"rose": ["nodeIsFinished"]}`.
-- A node with no items is finished at once. A node whose items are all untimed never is.
+- A node with no items is finished at once, and so is a `core:fallthrough` or `core:vanilla` one. A
+  node whose items are all untimed never is. The pose a `core:vanilla_pose` node starts from counts as
+  an untimed item.
 
 ```json
 "sit_down": {

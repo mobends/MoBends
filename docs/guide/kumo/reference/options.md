@@ -28,10 +28,14 @@ several mobs or extensions never makes them share a setting.
 | `step`       | no           | What a number moves by, and the values it can take (counted from `min`). Absent: a twentieth of its range                  |
 | `label`      | no           | A language key; packs can ship their own `.lang` files. Absent or not translated, the menu shows the key, or else the name |
 
+An option's name has no dot in it. A `min`, `max` or `step` on a boolean is a load error, and so is any
+key not listed here (except `@comment`).
+
 ## Who reads what
 
 - **A type's animator** reads the options of its model definition and of its type file. Mo' Bends'
-  own types declare none, so their animators read their model definitions'. The two can't declare the same name.
+  own types declare none, so their animators read their model definitions'. The two can't declare
+  the same name. Types that share a model share its options: the zombie, the husk and the drowned, say.
 - **An extension's animator** reads only its extension file's options.
 - **Reading an option nothing declares** is an error when the animator loads, as for an `entity.`
   name.

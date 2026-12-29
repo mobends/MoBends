@@ -32,12 +32,13 @@ different animator:
 }
 ```
 
-| Field      | Meaning                                                                                                                |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `id`       | names the type. The user's ordering is stored by it                                                                    |
-| `selector` | a condition on the entity: which entities this type is for. Left out, every entity                                     |
-| `animator` | optional: the animator. Left out, the model's own                                                                      |
-| `model`    | a model key (`mobends:player`), a model definition file, or `vanilla` (the entity stays vanilla). Every type names one |
+| Field      | Meaning                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`       | names the type. The user's ordering is stored by it                                                                                                |
+| `selector` | a condition on the entity: which entities this type is for. Left out, every entity                                                                 |
+| `animator` | optional: the animator. Left out, the model's own                                                                                                  |
+| `model`    | a model key (`mobends:player`), a model definition file, or `vanilla` (the entity stays vanilla). Every type names one                             |
+| `@when`    | optional: a condition known when the file loads, such as `{"core:minecraft_version": [">=", "1.10"]}`. While it doesn't hold, the type is left out |
 
 ## Selectors
 
@@ -148,7 +149,7 @@ run before yours.
 ## Which type wins?
 
 More than one type can match an entity: Mo' Bends' own `mobends:player` type matches every player,
-and so does yours for `BendyTester`. Exactly one applies, chosen by:
+and so does yours for `BendyTester`. Exactly one of those that are switched on applies, chosen by:
 
 1. **Rank**, higher first. Every type starts at 0, and only the user changes ranks.
 2. **Number of conditions**, more first. Your selector has two (`core:entity_type` and
@@ -162,9 +163,10 @@ type without a selector counts 0.
 
 ## Letting the user choose
 
-In the Mo' Bends menu (**G**), every entity with more than one matching type gets an **Order**
-button. It lists the types in precedence order, and the user moves them up and down like resource
-packs. That sets ranks, stored in the client config (see
+The **Settings** of the Mo' Bends menu (**G**) list every type, yours included, each with a switch of
+its own. A type that's switched off is skipped, so the next one that matches takes over. Types that
+share a mob get an **Order** button. It lists them in precedence order, and the user moves them up and
+down like resource packs. That sets ranks, stored in the client config (see
 [Client configuration](../../configuration/client.md)). **Reset** puts them back to 0.
 
 ## Extensions follow types
@@ -187,6 +189,7 @@ Make every player with a slim skin use your zombie-arms animator, unless the use
       { "mobends:skin_variant": ["slim"] }
     ]
   },
+  "model": "mobends:player",
   "animator": "mypack:bends/animators/zombie_arms.json"
 }
 ```

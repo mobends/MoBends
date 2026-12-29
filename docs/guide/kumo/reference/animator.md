@@ -56,8 +56,8 @@ each item composes by its own `@space`, so an `override` item replaces what it w
 - On a server limiting resource packs, a layer is judged by the file that declares it: a parent's
   layers by the parent's file (see [Resource pack limits](resource-pack-limits.md)).
 
-The shipped player, zombie, skeleton and pig zombie animators all extend `biped.json`; `cow.json`
-extends `quadruped.json`.
+The shipped zombie, skeleton and pig zombie animators extend `biped.json`; `zombie_villager.json`
+extends `zombie.json`, and `cow.json` extends `quadruped.json`.
 
 ## Extensions are separate animators
 
@@ -77,7 +77,7 @@ the other extensions still animate.
 
 | Animator                                                                                 | Used by                                         |
 | ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `biped.json`                                                                             | Parent of the humanoid animators                |
+| `biped.json`                                                                             | Parent of the humanoid mobs' animators          |
 | `player.json`, `zombie.json`, `skeleton.json`, `pig_zombie.json`, `zombie_villager.json` | Players and humanoid mobs                       |
 | `quadruped.json`                                                                         | Pigs, sheep, polar bears (and the cow's parent) |
 | `cow.json`                                                                               | Cows and mooshrooms                             |
@@ -85,4 +85,5 @@ the other extensions still animate.
 | `creeper.json`, `iron_golem.json`, `spider.json`, `squid.json`, `wolf.json`              | Their mobs                                      |
 
 All are under `mobends:bends/animators/`, and make good reading for what large animators look
-like.
+like. `mobends_pal:bends/animators/player.json`, a built-in extension's, is a small one: it follows
+[the vanilla model's pose](nodes.md#corevanilla_pose) while Player Animation Library moves a player.

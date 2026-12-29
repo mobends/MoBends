@@ -58,6 +58,12 @@ is posed.
 A resource pack's file may only write state declared by a resource pack's file
 (see [Who may set what](definitions-and-statements.md#who-may-set-what)).
 
+On `core:rotate`, `core:translate` and `mobends:cape`, the item's `@smoothing`, `@snap` and
+`@vectorModes` go to what the driver writes: the bone's rotation, or its position. Naming another
+bone there, or the `position` of one it only rotates (`{"head": {"position": 3}}` on a `core:rotate`
+of the head), is a load error. `core:scale` refuses the three, and on every other driver they do
+nothing.
+
 Points and directions are written `{"x": ..., "y": ..., "z": ...}`, each axis an expression.
 
 ## Bones and values
@@ -254,25 +260,25 @@ smoothing, turned by the body's yaw.
 }
 ```
 
-| Field                      | Type                                   | Default            | Meaning                                                                                                                                                             |
-| -------------------------- | -------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `segments`                 | list                                   | required           | The chain's bones (two or three), from the one nearest the body                                                                                                     |
-| `segments[].bone`          | bone name                              |                    | The bone                                                                                                                                                            |
-| `segments[].pivot`         | `[x, y, z]` model units                |                    | Where it turns at rest: the first's in the model (or in its last parent), the others' from the one before                                                           |
-| `segments[].bend`          | `1` / `-1`                             | `1`                | Not the first. The sign the joint bends by about X: `1` brings the end round to +Z (a knee), `-1` to −Z (an elbow). It never bends the other way past its rest pose |
-| `segments[].bendDirection` | `{x, y, z}` number expressions, world  | as posed           | Not the first. Where the joint points, the side it sticks out to. Left out, or along the line to the target, it points the way it is posed so far                   |
-| `end`                      | `[x, y, z]` model units                | required           | The point that reaches, from the last segment's pivot, at rest                                                                                                      |
-| `target`                   | `{x, y, z}` double expressions, blocks | required           | The point in the world to reach                                                                                                                                     |
-| `weight`                   | number expression, 0..1                | `1`                | Blends in from what lies beneath. At 1 the bones snap to it, so the end doesn't slide; at 0 it writes nothing (and still reports `stretch`)                         |
-| `parents`                  | list of `{bone, pivot}`                | none               | The bones the chain hangs from, outermost first (a player's arms hang from its body). Pivots: the first's in the model, the others' in the one before               |
-| `out.stretch`              | number state                           |                    | How many blocks the end falls short of the target                                                                                                                   |
-| `x`, `y`, `z`              | double expressions                     | `entityWorldX/Y/Z` | The entity's position, as the renderer has it                                                                                                                       |
-| `yaw`                      | number expression                      | `entityBodyYaw`    | The body's yaw                                                                                                                                                      |
-| `rootBone`                 | bone                                   | `root`             | The bone the whole model hangs from, applied first in the body's frame                                                                                              |
-| `centerBone`               | bone                                   | `center`           | The bone the model hangs from inside `rootBone`, turned about `centerPivot`                                                                                         |
-| `centerPivot`              | `{x, y, z}` number expressions, blocks | the entity's own   | Where `centerBone` turns, from the feet (`centerPivotX/Y/Z`)                                                                                                        |
-| `unitsPerBlock`            | number                                 | `16`               | Model units per block                                                                                                                                               |
-| `modelScale`               | number                                 | `1`                | The renderer's scale of the model (vanilla draws the player at 0.9375)                                                                                              |
+| Field                      | Type                                   | Default            | Meaning                                                                                                                                                                                                                                                |
+| -------------------------- | -------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `segments`                 | list                                   | required           | The chain's bones (two or three), from the one nearest the body                                                                                                                                                                                        |
+| `segments[].bone`          | bone name                              |                    | The bone                                                                                                                                                                                                                                               |
+| `segments[].pivot`         | `[x, y, z]` model units                |                    | Where it turns at rest: the first's in the model (or in its last parent), the others' from the one before                                                                                                                                              |
+| `segments[].bend`          | `1` / `-1`                             | `1`                | Not the first. The sign the joint bends by about X: `1` brings the end round to +Z (a knee), `-1` to −Z (an elbow). It never bends the other way past its rest pose                                                                                    |
+| `segments[].bendDirection` | `{x, y, z}` number expressions, world  | as posed           | Not the first. Where the joint points, the side it sticks out to. Left out, or along the line to the target, it points the way it is posed so far                                                                                                      |
+| `end`                      | `[x, y, z]` model units                | required           | The point that reaches, from the last segment's pivot, at rest                                                                                                                                                                                         |
+| `target`                   | `{x, y, z}` double expressions, blocks | required           | The point in the world to reach                                                                                                                                                                                                                        |
+| `weight`                   | number expression, 0..1                | `1`                | Blends in from what lies beneath. At 1 the bones snap to it, so the end doesn't slide; at 0 it writes nothing (and still reports `stretch`). In between, the bones blend on top of what lies beneath, so they smooth as the layers beneath smooth them |
+| `parents`                  | list of `{bone, pivot}`                | none               | The bones the chain hangs from, outermost first (a player's arms hang from its body). Pivots: the first's in the model, the others' in the one before                                                                                                  |
+| `out.stretch`              | number state                           |                    | How many blocks the end falls short of the target                                                                                                                                                                                                      |
+| `x`, `y`, `z`              | double expressions                     | `entityWorldX/Y/Z` | The entity's position, as the renderer has it                                                                                                                                                                                                          |
+| `yaw`                      | number expression                      | `entityBodyYaw`    | The body's yaw                                                                                                                                                                                                                                         |
+| `rootBone`                 | bone                                   | `root`             | The bone the whole model hangs from, applied first in the body's frame                                                                                                                                                                                 |
+| `centerBone`               | bone                                   | `center`           | The bone the model hangs from inside `rootBone`, turned about `centerPivot`                                                                                                                                                                            |
+| `centerPivot`              | `{x, y, z}` number expressions, blocks | the entity's own   | Where `centerBone` turns, from the feet (`centerPivotX/Y/Z`)                                                                                                                                                                                           |
+| `unitsPerBlock`            | number                                 | `16`               | Model units per block                                                                                                                                                                                                                                  |
+| `modelScale`               | number                                 | `1`                | The renderer's scale of the model (vanilla draws the player at 0.9375)                                                                                                                                                                                 |
 
 - A joint is a hinge about the X axis of the segment before it, as a split's joints are, so the
   segments stay joined. Pivots are at rest, +Y down, −Z forward; a split's joint sits on its cut,
@@ -323,17 +329,17 @@ them.
 
 **Inputs and outputs**
 
-| Field           | Type                    | Default                        | Meaning                                                                                                                |
-| --------------- | ----------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `weight`        | number expression, 0..1 | `1`                            | Blends the driver in. At 0 it writes nothing, and the feet are placed anew under the body when it goes up again        |
-| `legs`          | list                    | required                       | The legs (below)                                                                                                       |
-| `yaw`           | number expression       | `entityBodyYaw`                | The yaw the body is to face                                                                                            |
-| `x`, `z`        | double expressions      | `entityWorldX`, `entityWorldZ` | The entity's position                                                                                                  |
-| `rotationBone`  | bone                    | `root`                         | Turns the whole model; the counter-rotation is put before what lies beneath                                            |
-| `offsetBone`    | bone                    | `center`                       | Its position moves the whole model in the shown body's frame: the hips' dip and weight shift                           |
-| `unitsPerBlock` | number                  | `16`                           | Model units per block                                                                                                  |
-| `placeFromPose` | boolean                 | `false`                        | Plant a foot where the pose beneath puts it when the weight goes up from 0, rather than at rest under the body (below) |
-| `out`           | map                     |                                | `turnLag`, `turnSpeed`, `stepLift`, `stepImpact`, `stride` (below)                                                     |
+| Field           | Type                    | Default                        | Meaning                                                                                                                                                                                                                   |
+| --------------- | ----------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `weight`        | number expression, 0..1 | `1`                            | Blends the driver in. At 0 it writes nothing, and the feet are placed anew under the body when it goes up again. In between, the legs blend on top of what lies beneath, so they smooth as the layers beneath smooth them |
+| `legs`          | list                    | required                       | The legs (below)                                                                                                                                                                                                          |
+| `yaw`           | number expression       | `entityBodyYaw`                | The yaw the body is to face                                                                                                                                                                                               |
+| `x`, `z`        | double expressions      | `entityWorldX`, `entityWorldZ` | The entity's position                                                                                                                                                                                                     |
+| `rotationBone`  | bone                    | `root`                         | Turns the whole model; the counter-rotation is put before what lies beneath                                                                                                                                               |
+| `offsetBone`    | bone                    | `center`                       | Its position moves the whole model in the shown body's frame: the hips' dip and weight shift                                                                                                                              |
+| `unitsPerBlock` | number                  | `16`                           | Model units per block                                                                                                                                                                                                     |
+| `placeFromPose` | boolean                 | `false`                        | Plant a foot where the legs are drawn with it when the weight goes up from 0, rather than at rest under the body (below)                                                                                                  |
+| `out`           | map                     |                                | `turnLag`, `turnSpeed`, `stepLift`, `stepImpact`, `stride` (below)                                                                                                                                                        |
 
 **A leg** (`legs[]`): two segments.
 
@@ -384,15 +390,26 @@ them.
 
 **The hips**
 
-| Field         | Default | Meaning                                                                                |
-| ------------- | ------- | -------------------------------------------------------------------------------------- |
-| `crouch`      | `0.5`   | Model units the hips are lowered by while standing, so the legs have bend to work with |
-| `walkCrouch`  | `1`     | Further lowering while walking, for reach                                              |
-| `crouchDrop`  | `1`     | Ticks over which the hips ease down into the walking crouch (they ease back up over 6) |
-| `impactDepth` | `1.5`   | How far the hips dip when a foot lands, model units                                    |
-| `impactTime`  | `2.5`   | Ticks after landing at which the dip is deepest                                        |
-| `weightShift` | `1`     | Model units the hips shift over the planted feet while one is up                       |
-| `weightRoll`  | `0`     | Degrees the whole model rolls over the planted feet while one is up                    |
+| Field         | Default | Meaning                                                                                                                              |
+| ------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `crouch`      | `0.5`   | Model units the hips are lowered by while standing, so the legs have bend to work with                                               |
+| `walkCrouch`  | `1`     | Further lowering while walking, for reach, or as far as feet planted apart need                                                      |
+| `crouchDrop`  | `1`     | Ticks over which the hips ease down into the walking crouch (they ease back up over 6)                                               |
+| `impactDepth` | `1.5`   | How far the hips dip when a foot lands, model units                                                                                  |
+| `impactTime`  | `2.5`   | Ticks after landing at which the dip is deepest                                                                                      |
+| `weightShift` | `1`     | Model units the hips shift over the planted feet while one is up                                                                     |
+| `weightRoll`  | `0`     | Degrees the whole model rolls over the planted feet while one is up, about the entity's origin on the ground, through `rotationBone` |
+
+**The stance**
+
+| Field              | Type              | Default | Meaning                                                                                                           |
+| ------------------ | ----------------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| `spread`           | number expression | `0`     | Model units each foot stands out from under its hip at rest, read every frame                                     |
+| `stagger`          | number expression | `0`     | Model units the +X feet stand ahead (towards −Z) and the −X feet behind, read every frame; negative the other way |
+| `followRoot`       | boolean           | `false` | The legs reach as far down as `rootBone` lowers the whole model, so the feet stay on the ground (below)           |
+| `rootBone`         | bone              | `root`  | The bone `followRoot` reads: `root` or `center`                                                                   |
+| `rootTicks`        | number            | `0`     | Ticks over which that lowering is eased in, to match the root's own smoothing; 0 is at once                       |
+| `beneathTurnTicks` | number            | `0`     | Ticks over which a turn of the whole model beneath the driver is eased in (below); 0 takes it as it is            |
 
 **Outputs** (all scaled by the weight):
 
@@ -418,22 +435,34 @@ them.
   the shorter the steps and pauses, so a foot travels at most `strideLength` a step; a step in the
   air hurries when a planted foot is about to leave its leg's reach.
 - **Running** (at `runSpeed` or faster). The body turns the way it goes instead of waiting for its
-  feet, on the stiffer `run*` spring; steps lengthen to `runStrideLength` with no pause. Only one
-  foot is up at a time. A hurried step never takes less than 60% of `minStepDuration`: faster than
-  that, the planted foot drags rather than the feet flickering.
+  feet, on the stiffer `run*` spring; steps lengthen to `runStrideLength` with no pause and lift
+  `runStepHeight`. Only one foot is up at a time, so there is no moment with both off the ground.
+  The speed is smoothed apart from the direction, so a mob swinging round keeps running. A hurried
+  step never takes less than 60% of `minStepDuration`: faster than that, the planted foot drags
+  rather than the feet flickering.
 - **The IK** turns the leg to where its foot points, then swings it onto the foot; the bones snap
   to it at full weight. It assumes the legs have no `restRotation`.
 - **The hips** are lowered by `crouch`, dip by `impactDepth` after a landing, and shift
-  `weightShift` over the planted feet, through `offsetBone`. The offset is written turned back by
-  whatever lies beneath in the rotation bone, so a counter-rotation there doesn't carry the hips
-  off.
-- **`placeFromPose`.** A foot is planted where the pose beneath puts it when the weight goes up
+  `weightShift` over the planted feet, through `offsetBone`; the legs keep the feet on the ground.
+  The offset is written turned back by whatever lies beneath in the rotation bone, so a
+  counter-rotation there doesn't carry the hips off.
+- **A stance.** As `spread` and `stagger` change, the feet step to their new places once they are
+  far enough off: the player's sword stance stands wider. With `followRoot`, a lowered stance or a
+  landing's dip keeps the feet on the ground. It reads the root as the layers before the driver put
+  it, so an extension after it doesn't steer the legs. A stance that turns the whole model side-on
+  beneath the driver, in `rotationBone`, is followed too: the feet stay planted as it turns, and
+  `beneathTurnTicks` eases the turn in from where the model is drawn when the driver comes in.
+- **`placeFromPose`.** A foot is planted where the legs are drawn with it when the weight goes up
   from 0, and the feet step back under the body as after a landing: a mob that walks by a clip and
-  stands on its feet settles from wherever the walk left its legs. It reads the pose beneath
-  before smoothing, so the walk has to go on beneath while the driver comes in (a clip weighted by
-  `entityLimbSwingAmount` winds down over the ticks after the mob stops).
+  stands on its feet (the villager) settles from wherever the walk left its legs. It reads the legs
+  as they are drawn (smoothed, as of the last frame), so whatever poses them as the mob stops, a
+  stand node say, doesn't matter. It takes them to hang from hips `crouch` lower, as they do from
+  then on, so a walk that lowers the whole mob by as much (the leaning zombie's) is taken over
+  without a jump.
 - **Usage.** Run it in its own layer with an accumulator that goes up while the mob is on the
-  ground, so a jump shows beneath it and the body turns back to vanilla's yaw while it plays.
+  ground, so a jump shows beneath it and the body turns back to vanilla's yaw while it plays. The
+  items after it can read its outputs to make the upper body react: `iron_golem.json` does it with
+  springs.
 
 ## Querying the world
 
@@ -536,7 +565,8 @@ height of the feet is the step; one whose ground is gone first (a drop) ends the
 counts if it is one block up, with `height` blocks of room on it and room above the entity's head
 to rise. `faceX` / `faceZ` is the way into the step's near face (one is ±1, the other 0), the face
 the search went through, so walking into a ledge at an angle it is still the ledge's face. **Where
-it finds none it writes only `found`**, so the others keep the last step found.
+it finds none it writes only `found`**, so the others keep the last step found. The iron golem
+looks ahead with it as it walks, and climbs when it jumps close to the last step it found.
 
 ### Debug drawing
 
@@ -567,7 +597,7 @@ it can't climb, grey where it found nothing. A paused game keeps the last frame'
 
 Vanilla's chasing-position cape physics, written as the cape's rotation, for any player. Its ripple
 is the entity's `capeWave` component. The cape follows over 2 ticks, unless the item's
-`@smoothing`, `@snap` or `@vectorModes` say otherwise.
+`@smoothing` or `@snap` say otherwise.
 
 ### `mobends:sword_trail`
 

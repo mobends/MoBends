@@ -39,8 +39,9 @@ all of them are at **2**.
 { "formatVersion": 2, ... }
 ```
 
-A file written for another version of its format is refused with a message saying so. An
-animator's `extends` parent, and a model definition's, are checked too.
+A file written for another version of its format is refused with a message saying so (there is no
+older version to upgrade a file from yet). An animator's `extends` parent, and a model
+definition's, are checked too.
 
 ## One key names what it is
 
@@ -61,12 +62,14 @@ Every other key starts with `@`. These are a closed set, owned by the engine:
 | Key                                                                      | Where                                                     | Meaning                                                                                |
 | ------------------------------------------------------------------------ | --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `@comment`                                                               | any object                                                | A string the engine ignores                                                            |
-| `@when`                                                                  | layers, pose items, statements, the mirror rule           | A condition                                                                            |
+| `@when`                                                                  | layers, pose items, statements, the mirror rule, a definition's `@variants`, type and extension files | A condition                                                                            |
+| `@fade`                                                                  | layers                                                                                                | [Fading with `@when`](layers-and-machines.md#layer-when)                               |
 | `@space`, `@smoothing`, `@vectorModes`, `@snap`, `@mirror`, `@swapSides` | pose items                                                | [Item modifiers](pose-items.md#modifiers)                            |
 | `@define`                                                                | entity (model definition), animator, layer, machine, node | [Definitions](definitions-and-statements.md)                         |
 | `@on`                                                                    | the same scopes                                           | [Statement lists](definitions-and-statements.md#statement-lists)     |
 | `@functions`                                                             | animator, layer, machine                                  | [Functions](definitions-and-statements.md#functions)                 |
 | `@connections`                                                           | layer, machine, node                                      | [Connections](choosing-the-node.md#connections)                      |
+| `@variants`                                                              | model definition                                          | [Values by version or installed mod](model-definitions.md#variants)  |
 | `@fallback`                                                              | `field` and the registered operations that take one       | [Fallback values](registered-operations.md#reading-the-entity-field) |
 
 Because the `@` keys are a closed set, an addon's driver or node type can have any field of its
