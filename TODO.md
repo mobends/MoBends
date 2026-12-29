@@ -130,6 +130,86 @@ the lab's `layer.start(context)` still works. The lab's goldens didn't move on `
       player, the biped mobs and the iron golem still enter their nodes as before, and that the
       player swims and whirls the sword, the spider jumps and the creeper hunches as before.
 
+### [#518]: An item's smoothing given apart names only the channel it writes
+
+The follow-up to [#473]: `{"head": {"position": 3}}` on a `core:rotate` of the head is a load error too,
+as it smoothed what another item wrote there. The biped's and player's jump (and the Legacy pack's)
+relied on it: the jump clip only turns `center`, but eased its position back after the ladder. Without
+these steps the first `core` release after 2.0.0-alpha.4 refuses `biped.json` and `player.json`, and
+players, zombies, zombie villagers, skeletons and zombie pigmen all stop bending.
+
+- [ ] Right away (the lab's goldens don't move on 2.0.0-alpha.4), or with the copy in [#506]'s steps
+      below: in the jump node of `player.json` and `biped.json`, and the Legacy pack's `player.json` and
+      `legacy/biped.json`, leave `"center": {"rotation": 1.43}` on the jump clip and add an item after it:
+      `{"core:translate": {"bone": "center", "x": 0, "y": 0, "z": 0}, "@space": "override", "@smoothing": {"center": 3.33}}`.
+      Make the same change to `jump` in `animation-lab/tools/gen_animators.ts`.
+- [ ] Copy the `@smoothing` row and the paragraph after *The renderer applies* of `misc/kumo-format.md`
+      from `main`, as [#518] left them (they have [#473]'s changes too), and mention the load error in
+      CHANGELOG.md.
+- [ ] Check in the game that a player and a zombie jump, and that a player who jumps off the top of a
+      ladder eases back.
+
+[#473]: https://github.com/mobends/MoBends/pull/473
+[#506]: https://github.com/mobends/MoBends/pull/506
+[#518]: https://github.com/mobends/MoBends/pull/518
+
+### [#503], [#504], [#506]: A layer's smoothing stays in that layer
+
+Three changes to which smoothing a bone gets, all in `core`:
+
+- **[#503]**: a smoothed `root` or `center` position glides over a layer below that writes it without
+  smoothing. It jumped to its target every frame.
+- **[#504]**: a `root` or `center` position nothing smooths gets the model definition's base smoothing.
+  It was applied as is, so keyframed root motion couldn't be eased that way.
+- **[#506]**: a rotation, part offset or `root`/`center` position a layer writes outright gets that layer's
+  smoothing (an item's, the node's or the layer's) or the bone's base smoothing, not what the layers
+  beneath smoothed it by. An upper layer used to ease at its neighbours' values: the arm of
+  `core:vanilla_pose` ([#488]) eased by the walk below it. A relative write, an axis an `override` leaves
+  out and a layer fading out still smooth as the layers below do, and so do `core:step_turn`, the IK
+  drivers and an `override` clip while their `weight` blends them in. A node's or layer's `smoothing`
+  only reaches the channels the node writes, a number or `@default` too.
+
+The built-in animators' upper layers relied on what they took from below, so in [#506] each such node
+gives those bones the rotation smoothing it used to take.
+
+Needs the first `core` release after 2.0.0-alpha.4.
+
+- [ ] Bump `core_version` (gradle.properties) to that release.
+- [ ] In the same pull request, copy `assets/mobends/bends/animators/`, the Legacy pack's `animators/`
+      and `animation-lab/tools/gen_animators.ts` from `main`, at [#520]'s commit (`0f41e1e7`) or later. This
+      branch's are still `main`'s as of [#483], so there's nothing to port by hand, and the copy brings
+      [#473]'s and [#518]'s animator changes with [#506]'s. If they've changed here by then, port the
+      changes instead (`NODE_SMOOTHING` and `addNodeSmoothing` for [#506]). Check that `./gradlew
+      generateAnimators` leaves `git status` clean, or the next run undoes them.
+- [ ] Port the lab scenarios [#506] added (`Scenarios.java`, *Upper layers over a moving body*:
+      `sword_combo_walking` and `sprint_jump_sneak_hits` for the player and the skeleton,
+      `shield_and_eat` and its left-handed one for both, the skeleton's `punch_and_tool`, and the
+      villager's `jump_stand_walk` with a `VILLAGER` entity kind), and `CompareKumo`'s `--legacy`. Record
+      their goldens after the bump and the copy.
+- [ ] Copy from `misc/kumo-format.md` on `main`: the *A layer's smoothing stays in that layer*
+      bullet ([#506]) and the reworded offset vector bullet after it ([#503]'s "isn't a snap" sentence)
+      under *Semantics worth knowing*, and the `weight` bullets of `core:step_turn` and the IK drivers
+      and the clip's `weight` paragraph ([#506]). [#504]'s own sentence is gone from `main`: [#506]'s
+      bullet covers it. Mention all three in CHANGELOG.md, with what a pack has to change: a layer that
+      relied on the layers below to ease its bones needs a `smoothing` of its own.
+- [ ] Run the animation lab and re-record the goldens that move (`./gradlew record`), saying why in
+      the commit. With `main`'s `core` and animators as of [#486], only the player's `sword_combo` and
+      `sword_combo_left_handed` (9.3° on the whirl's first frame), `bow_and_eat` (2°) and
+      `right_handed_torch_offhand` (1.6°) moved, and the same four of the Legacy pack's (5.5° at most).
+      If another one does, find out why first.
+- [ ] Check in the game that the player's sword, bow, torch and riding, and the planted feet of the
+      walking mobs, look as before. [#506] wasn't checked in the game on `main`.
+
+[#473]: https://github.com/mobends/MoBends/pull/473
+[#483]: https://github.com/mobends/MoBends/pull/483
+[#486]: https://github.com/mobends/MoBends/pull/486
+[#488]: https://github.com/mobends/MoBends/pull/488
+[#503]: https://github.com/mobends/MoBends/pull/503
+[#504]: https://github.com/mobends/MoBends/pull/504
+[#506]: https://github.com/mobends/MoBends/pull/506
+[#518]: https://github.com/mobends/MoBends/pull/518
+[#520]: https://github.com/mobends/MoBends/pull/520
+
 ### #457: A clip's bone with no keyframes doesn't count as written
 
 Needs the first `core` release after 2.0.0-alpha.4. On `main` a clip's bone with no keyframes (an
