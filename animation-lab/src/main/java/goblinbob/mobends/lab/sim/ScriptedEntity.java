@@ -20,7 +20,6 @@ public class ScriptedEntity
     private static final double GRAVITY = 0.08D;
     private static final double DRAG = 0.98D;
     private static final double JUMP_IMPULSE = 0.42D;
-    private static final int SWING_DURATION = 6;
 
     public final EntityLivingBase entity;
     public final World world;
@@ -133,17 +132,20 @@ public class ScriptedEntity
         {
             swingTicks++;
             e.isSwingInProgress = true;
-            e.swingProgress = (float) swingTicks / (float) SWING_DURATION;
-            if (swingTicks >= SWING_DURATION)
+            e.swingProgressInt = swingTicks;
+            e.swingProgress = (float) swingTicks / (float) in.swingDuration;
+            if (swingTicks >= in.swingDuration)
             {
                 swingTicks = -1;
                 e.isSwingInProgress = false;
+                e.swingProgressInt = 0;
                 e.swingProgress = 0.0F;
             }
         }
         else
         {
             e.isSwingInProgress = false;
+            e.swingProgressInt = 0;
             e.swingProgress = 0.0F;
         }
 
