@@ -13,6 +13,11 @@
   they are: `core:mod_loaded` and `core:mod_version` (see `misc/kumo-format.md`).
 - Packs can check whether Player Animation Library controls a specific player bone with
   `mobends:compat_pal_bone_active`.
+- `core:vanilla_pose`, a node that starts from the pose the entity's vanilla model has this frame,
+  with what other mods add to it (Player Animation Library, which Better Combat and emote mods
+  animate the player with). The entity is still drawn bent, so the node's own items and the layers
+  above can bend that pose further, and it fades in and out like any other pose. On 1.20.1, 1.21.1
+  and 26.3.
 
 ### Changed
 
