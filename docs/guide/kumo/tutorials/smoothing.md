@@ -130,9 +130,9 @@ smoothing:
 }
 ```
 
-(`animator.bounce` here is a live definition, `{"abs": [{"sin": [...]}]}`, as in the dancing-mobs
-example pack.) Use it for motion that is already smooth (driven by a sine, say), where smoothing would only add
-lag.
+(`animator.bounce` here is a live definition, `{"abs": [{"sin": [...]}]}`, as in the
+[`dance-extension` example pack](../reference/types-and-extensions.md#example-packs).) Use it for motion
+that is already smooth (driven by a sine, say), where smoothing would only add lag.
 
 On a node, `enterPose` and `snapOnEnter` snap bones once, on entry (see
 [Playing clips](playing-clips.md)).
@@ -145,7 +145,7 @@ never on last frame's result, so nothing drifts or spins away.
 
 So when an extension that moves the whole body (`root`, which a mob's own animator usually leaves
 alone) stops, the body eases back by itself. To put it back at once instead, give the extension a
-"rest" node that writes it with `@snap`, as the dancing-mobs example pack does:
+"rest" node that writes it with `@snap`, as `dance-extension` does:
 
 ```json
 "rest": {

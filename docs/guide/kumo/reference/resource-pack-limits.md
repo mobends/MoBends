@@ -1,21 +1,18 @@
 ---
 title: Resource pack limits
-description: Trusted and untrusted content, and exactly what each server policy does to it.
+description: How each file and layer is judged, and exactly what a server's policy does to a resource pack's animation.
 section: kumo-reference
 order: 16
 devOnly: true
 ---
 
-Types, extensions, animators and clips can come from anyone's resource pack, and a model drawn far
-from its hitbox, or given invisible or giant geometry, is an advantage on a server. So a server
-decides what resource packs may do, and sends it to every client with Mo' Bends when they join. The
-server-side settings are described in [Server configuration](../../configuration/server.md).
+A server decides what players' resource packs may do to animation. [Server
+configuration](../../configuration/server.md) says why, which content is
+[trusted](../../configuration/server.md#trusted-and-untrusted-content), what the settings are, and when
+they [reach the players](../../configuration/server.md#how-players-get-the-rules). This page has the
+exact rules, for writing files.
 
 ## Trust
-
-| Trusted                                                                                            | Untrusted                                                                                                                                                  |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mo' Bends, other mods, vanilla, the server's own resource pack, resource packs signed by Mo' Bends | anything a resource pack the player enabled supplies, including a pack's version of a trusted file (an animator, a clip or a model definition it replaces) |
 
 What is judged:
 
@@ -29,21 +26,7 @@ What is judged:
 - **State.** An untrusted file may only set (or have its drivers write) a state an untrusted file
   declares, so it can't steer the trusted layers.
 
-## Policies
-
-| Setting                 | Default   | Meaning                                                                                                                                               |
-| ----------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resourcePackAnimation` | `LIMITED` | `ALLOW`, `LIMITED` or `DENY`                                                                                                                          |
-| `maxPartOffset`         | `4`       | `LIMITED`: how far untrusted animation may move one part from where the trusted animation puts it, model units (1/16 block)                           |
-| `maxBodyOffset`         | `16`      | `LIMITED`: the same for the positions of `root` and `center`                                                                                          |
-| `maxPartScale`          | `1.5`     | `LIMITED`: by what factor, at most, untrusted animation may scale one part, up or down, from the scale the trusted animation gives it (1: not at all) |
-
-### `ALLOW`
-
-No limits. Singleplayer (and the title screen, and the host of a world opened to LAN) always behaves
-like this, whatever its config says.
-
-### `LIMITED`
+## `LIMITED`
 
 - Every untrusted layer is limited.
 - After the trusted layers, the pose is noted. After the untrusted ones, every part's offset and the
@@ -64,18 +47,10 @@ like this, whatever its config says.
   runs on a model it wasn't made for), and a resource pack's version of a trusted definition is
   skipped for the trusted one.
 
-### `DENY`
+## `DENY`
 
 Untrusted types and extensions are ignored, and for every animator, clip and model definition the
 trusted version is loaded. If there is none, it fails to load, with a warning.
-
-## When the policy changes
-
-- On joining a world, the client falls back to the defaults (`LIMITED`, 4, 16, 1.5) until the server
-  answers. A server without Mo' Bends never answers.
-- Changing server, or the server's answer arriving, reloads the types, extensions, animators and
-  model definitions when the **policy** differs from the one they were loaded under.
-- The three **limits** are read every frame, so changing them needs no reload.
 
 ## Writing for limited servers
 

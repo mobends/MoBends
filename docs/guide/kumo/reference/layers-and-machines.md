@@ -41,14 +41,14 @@ A layer is the outermost machine, with a few extra keys.
 | ------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@when`                        | always         | A condition. The layer is posed while it holds; when it stops, the layer fades out and is left, and when it holds again it starts over ([below](#layer-when)) |
 | `@fade`                        | `0`            | Ticks the layer takes to fade in and out with its `@when`, eased in and out. 0: at once                                                                       |
-| `smoothing`                    | none           | Default [smoothing](pose-items.md#smoothing) for the bones the layer writes. Nodes and items override it. Numbers only, no expressions      |
+| `smoothing`                    | none           | Default [smoothing](pose-items.md#smoothing) for the bones the layer writes. Nodes and items override it. Numbers only, no expressions                        |
 | `mask`                         | all bones      | Which bones the layer may write (below)                                                                                                                       |
-| `mirror`                       | none           | The [mirror rule](pose-items.md#mirroring) its `@mirror` / `@swapSides` items follow                                                        |
-| `@define`, `@on`, `@functions` |                | The layer's scope: `layer.` names, its statement lists and functions ([Definitions & statements](definitions-and-statements.md))            |
-| `nodes`                        |                | The layer's nodes, a map by name ([Nodes](nodes.md))                                                                                        |
+| `mirror`                       | none           | The [mirror rule](pose-items.md#mirroring) its `@mirror` / `@swapSides` items follow                                                                          |
+| `@define`, `@on`, `@functions` |                | The layer's scope: `layer.` names, its statement lists and functions ([Definitions & statements](definitions-and-statements.md))                              |
+| `nodes`                        |                | The layer's nodes, a map by name ([Nodes](nodes.md))                                                                                                          |
 | `machines`                     |                | The layer's machines, a map by name                                                                                                                           |
-| `select`                       |                | The [selector](choosing-the-node.md#selectors)                                                                                              |
-| `@connections`                 |                | [Connections](choosing-the-node.md#connections) out of any of its nodes                                                                     |
+| `select`                       |                | The [selector](choosing-the-node.md#selectors)                                                                                                                |
+| `@connections`                 |                | [Connections](choosing-the-node.md#connections) out of any of its nodes                                                                                       |
 | `defaultOnEntry`               | the first node | Where the layer goes when it is entered and its selector chooses nothing                                                                                      |
 
 ## Machine keys
@@ -81,14 +81,7 @@ How layers and machines pick their node is covered in
 A layer has no compositing mode of its own: each item it poses composes with what the layers
 before produced by its own [`@space`](pose-items.md#spaces). An `override` item
 replaces the bone; a `pre` or `post` one adds to it. A clip, which writes many bones, can give
-each bone its own space:
-
-```json
-{
-  "core:clip": { "animationKey": "mobends:bends/animations/zombie/lean.json" },
-  "@space": { "@default": "pre", "body": "post", "root": "override" }
-}
-```
+each bone its own space.
 
 A layer's smoothing stays in that layer: see
 [Smoothing](pose-items.md#a-layers-smoothing-stays-in-that-layer).

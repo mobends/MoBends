@@ -6,48 +6,30 @@ order: 14
 devOnly: true
 ---
 
-## Trusted and untrusted content
-
-Anyone can install a resource pack, and an animation can be a cheat: a model drawn far from its
-hitbox, or made invisible or giant. So Mo' Bends sorts content into two kinds:
-
-- **Trusted**: Mo' Bends itself, other mods, vanilla, the **server's own** resource pack, and
-  resource packs signed by Mo' Bends (such as the Legacy Mo' Bends pack).
-- **Untrusted**: anything a resource pack the player enabled supplies, including its version of
-  a trusted file (if your pack replaces `mobends:bends/animators/player.json`, that copy is
-  untrusted).
-
 ## What servers allow
 
-A server with Mo' Bends decides what untrusted content may do, and tells each player when they join:
+An animation can be a cheat: a model drawn far from its hitbox, or made invisible or giant. So a
+server decides what the resource packs its players enable may do. By default (`LIMITED`):
 
-| Policy                  | What your resource pack can do                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| `ALLOW`                 | everything, as freely as a mod                                                                       |
-| `LIMITED` (the default) | animate, but offsets stay close to the trusted animation's, and custom model definitions are refused |
-| `DENY`                  | nothing: untrusted types and extensions are ignored, trusted versions of files are used              |
+- rotations are free;
+- offsets and scales are held close to what Mo' Bends' own animation gives each part;
+- custom model definitions are refused.
 
-Under `LIMITED`, after the trusted layers have posed, Mo' Bends notes the pose. After the untrusted
-layers (an extension's, say), it brings every part's offset back within **4 model units**
-(`maxPartOffset`) and the whole model's offset within **16 model units** (`maxBodyOffset`) of
-where the trusted animation put them, and every part's scale within a factor of **1.5**
-(`maxPartScale`). Rotations are free. So a wave extension works exactly as
-written, while a pack that tries to move a player's body three blocks away is held near where it
-should be.
-
-Server owners set these in the server's `mobends-server.json` (`mobends.cfg` on 1.12.2); see
-[Server configuration](../../configuration/server.md).
+So a wave extension works exactly as written, while a pack that tries to move a player's body three
+blocks away is held near where it should be. A server can also allow everything, or nothing.
 
 Two things to remember:
 
-- **Singleplayer is always `ALLOW`.** What works in singleplayer may be limited on a server.
-- **A server without Mo' Bends never answers**, so its players get the defaults: `LIMITED`, 4, 16 and 1.5.
+- **Singleplayer has no limits.** What works there may be limited on a server.
+- **A server without Mo' Bends uses the default**, `LIMITED`.
+
+[Server configuration](../../configuration/server.md) has the policies, the limits and what counts as
+trusted; [Resource pack limits](../reference/resource-pack-limits.md) has the exact rules.
 
 ## Model definitions need trust
 
-Custom geometry is the riskiest thing a pack can add. Under `LIMITED` and `DENY`, a type from a
-resource pack that names a model definition is ignored as a whole, and a pack's version of a
-trusted definition is skipped. If your pack adds a new mob (see
+On a server that limits resource packs, a type of yours that names your own model definition is
+ignored as a whole. If your pack adds a new mob (see
 [Animating a new mob](animating-a-new-mob.md)), it only works on servers when it
 ships as a mod or as the server's resource pack.
 

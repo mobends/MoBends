@@ -47,14 +47,14 @@ scope exists, read or not, so it never misses one; its memory is one, however ma
 **Names carry their scope.** There is no lookup through enclosing scopes and no shadowing: the
 prefix says where the value lives, and a name that scope doesn't declare is an error.
 
-| Prefix      | Scope                                                      | Declared in                                                         | Readable                                                                               |
-| ----------- | ---------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `entity.`   | the entity                                                 | its [model definition](model-definitions.md) only | by its animator and every extension                                                    |
-| `animator.` | the animator                                               | the animator's top-level `@define`                                  | by every layer of the animator (and of its `extends` children)                         |
-| `layer.`    | the layer the name is written in                           | the layer's `@define`                                               | inside that layer                                                                      |
-| `machine.`  | the innermost machine around the place the name is written | the machine's `@define`                                             | inside that machine. A layer's own nodes and selector are in no machine                |
-| `node.`     | the node the name is written in                            | the node's `@define`                                                | inside that node                                                                       |
-| `option.`   | a value the user sets in the Mo' Bends menu                | a model definition, type file or extension file's `options`         | read only, by the animators of that file (see [Options](options.md)) |
+| Prefix      | Scope                                                      | Declared in                                                 | Readable                                                                |
+| ----------- | ---------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `entity.`   | the entity                                                 | its [model definition](model-definitions.md) only           | by its animator and every extension                                     |
+| `animator.` | the animator                                               | the animator's top-level `@define`                          | by every layer of the animator (and of its `extends` children)          |
+| `layer.`    | the layer the name is written in                           | the layer's `@define`                                       | inside that layer                                                       |
+| `machine.`  | the innermost machine around the place the name is written | the machine's `@define`                                     | inside that machine. A layer's own nodes and selector are in no machine |
+| `node.`     | the node the name is written in                            | the node's `@define`                                        | inside that node                                                        |
+| `option.`   | a value the user sets in the Mo' Bends menu                | a model definition, type file or extension file's `options` | read only, by the animators of that file (see [Options](options.md))    |
 
 - A name can only be read where its scope exists.
 - What two scopes share is declared on the smallest scope around both: the layer for its machines,
@@ -68,12 +68,12 @@ prefix says where the value lives, and a name that scope doesn't declare is an e
 
 Scopes are **created when entered** and **disposed when left**:
 
-| Scope            | Created                                                         | Disposed                                                                                                      |
-| ---------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| entity, animator | on the first frame                                              | with the entity's data                                                                                        |
-| layer            | when it starts                                                  | with the animator                                                                                             |
-| machine          | on every entry into it, so its definitions start over each time | once the last of its nodes has faded out                                                                      |
-| node             | on every entry                                                  | when its crossfade out ends; at once if left without a crossfade, or if a transition cuts its crossfade short |
+| Scope            | Created                                                                                                       | Disposed                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| entity, animator | on the first frame                                                                                            | with the entity's data                                                                                        |
+| layer            | when it starts, and again each time its [`@when`](layers-and-machines.md#layer-when) holds after it faded out | once it has faded out with its `@when`; otherwise with the entity's data                                      |
+| machine          | on every entry into it, so its definitions start over each time                                               | once the last of its nodes has faded out                                                                      |
+| node             | on every entry                                                                                                | when its crossfade out ends; at once if left without a crossfade, or if a transition cuts its crossfade short |
 
 A scope created again keeps nothing of its previous entry: none of its definitions, nor what one
 remembers (an edge trigger starting from what it watches), reads a value from before, whatever

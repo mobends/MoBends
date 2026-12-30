@@ -140,10 +140,6 @@ Mods can register their own selector-safe operations, which animators can use to
   types' selectors hold is cached per entity; types whose selector holds an operation that can
   change are asked again every frame, so an entity can change type mid-life. Its data is then made
   anew by the new type.
-- **Settings.** The Mo' Bends menu shows one row per type, even if its selector matches several mobs.
-  The row's mob is the first `core:entity_type` id in the selector, not under a `not`, that this
-  Minecraft version knows, or else the first mob its model knows. It moves by that type's animator,
-  even if another type would win.
 
 ## Precedence
 
@@ -233,3 +229,16 @@ own animation and with other packs' extensions. Extensions live in
 - To extend two types with one animator, write two extension files pointing at it, each with an id of
   its own, using only bones both mobs have. An extension of `mobends:zombie` leaves the husk and the
   drowned alone: to cover them, add one for `mobends:husk` and one for `mobends:drowned`.
+
+## Example packs
+
+The mod's repository has small resource packs to start from, in
+[`misc/examples`](https://github.com/mobends/MoBends/tree/main/misc/examples):
+
+| Pack                     | Shows                                                                                                                                                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wave-extension`         | An extension: players wave while they stand still                                                                                                                                                                |
+| `dance-extension`        | One animator shared by two extensions, moving the whole body (`root`): cows and chickens dance to a beat. Mo' Bends ships no types for those mobs, so it needs the types in the repository's `misc/dev-pack` too |
+| `player-name-type`       | A type for one player name, with an animator that extends the player's                                                                                                                                           |
+| `vanilla-swim-extension` | [`core:vanilla`](nodes.md#corevanilla): players swim as in vanilla                                                                                                                                               |
+| `vanilla-pose-extension` | [`core:vanilla_pose`](nodes.md#corevanilla_pose): another mod's animation of the vanilla model, with bends on top                                                                                                |

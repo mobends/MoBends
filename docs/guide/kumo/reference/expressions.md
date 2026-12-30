@@ -158,9 +158,8 @@ inside never misses a frame.
 `decreased`, `rose` and `fell` remember their value from the previous evaluation.
 
 - **Each place one is written keeps its own memory**: two uses keep two memories.
-- **It starts over** when the scope holding the place starts, noting the value as it is then: a
-  node for its items' and connections' expressions (and its layer's mirror rule), a machine for its
-  selector and connections, a layer for its `@when`.
+- **It starts over** when what it is written on is entered, noting the value as it is then: see
+  [Edge triggers and entering](choosing-the-node.md#edge-triggers-and-entering).
 - A live definition is computed once a frame (one that remembers something, every frame its scope
   exists), so however many places read it, its memory is one.
 

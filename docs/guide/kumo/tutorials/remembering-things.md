@@ -40,12 +40,12 @@ boolean, `{"state": {"toDouble": [0]}}` a double.
 
 You read a definition by its **scoped name**:
 
-| Prefix      | Where it lives                                                                                                            |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `node.`     | the node it's written in                                                                                                  |
-| `machine.`  | the innermost machine around where it's written                                                                           |
-| `layer.`    | the layer it's written in                                                                                                 |
-| `animator.` | the whole animator, shared by every layer                                                                                 |
+| Prefix      | Where it lives                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
+| `node.`     | the node it's written in                                                                                |
+| `machine.`  | the innermost machine around where it's written                                                         |
+| `layer.`    | the layer it's written in                                                                               |
+| `animator.` | the whole animator, shared by every layer                                                               |
 | `entity.`   | the mob's model definition (read-only for most uses, see [Animating a new mob](animating-a-new-mob.md)) |
 
 There's no looking up through enclosing scopes: `layer.combo` is the layer's, period. If the layer
@@ -56,8 +56,9 @@ the layer for its nodes, the animator for its layers.
 
 A node's scope is created **every time the node is entered**, and disposed when it is left. So
 `node.startYaw` above notes the body yaw at the moment the node starts, and a node state starts
-from its initial value on each entry. A layer's scope is created when it starts and lasts. A
-machine's starts over on every entry into it.
+from its initial value on each entry. A machine's starts over on every entry into it. A layer's lasts
+as long as the layer: if it has an `@when`, the scope is disposed once the layer has faded out, and
+starts over when it comes back. What has to survive that goes on the animator.
 
 ## Statements: `@on`
 

@@ -25,13 +25,13 @@ scope every node has.
 
 ## Keys every node has
 
-| Key                                               | Meaning                                                                                                                            |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Key                                                                     | Meaning                                                                                                                            |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `core:pose` / `core:fallthrough` / `core:vanilla` / `core:vanilla_pose` | Its type, exactly one (below)                                                                                                      |
-| `@define`                                         | The node's definitions, read as `node.<name>` inside it ([Definitions](definitions-and-statements.md))           |
-| `@on`                                             | What runs when the node is entered (`enter`), every frame it is posed (`update`, fading out included) and when it is left (`exit`) |
-| `@connections`                                    | The node's own [ways out](choosing-the-node.md#connections)                                                      |
-| `@comment`                                        | A note                                                                                                                             |
+| `@define`                                                               | The node's definitions, read as `node.<name>` inside it ([Definitions](definitions-and-statements.md))                             |
+| `@on`                                                                   | What runs when the node is entered (`enter`), every frame it is posed (`update`, fading out included) and when it is left (`exit`) |
+| `@connections`                                                          | The node's own [ways out](choosing-the-node.md#connections)                                                                        |
+| `@comment`                                                              | A note                                                                                                                             |
 
 The node's name is its key in the `nodes` map.
 
@@ -39,12 +39,12 @@ The node's name is its key in the `nodes` map.
 
 Poses the bones with a stack of items.
 
-| Field         | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pose`        | The [pose stack](pose-items.md): clips and drivers, later items composing over earlier ones                                                                                                                                                                                                                                                                                                                                                               |
+| Field         | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pose`        | The [pose stack](pose-items.md): clips and drivers, later items composing over earlier ones                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `enterPose`   | Items evaluated once, as the node is entered, at its first tick: after its `enter` list, and before its `update` list and its `pose`, so those read what its drivers write on that frame. The bones start from there and smooth towards the node's own targets (a jump that starts crouched). It's posed on top of the layers below, as `pose` is: what it writes relatively (`pre`, `post`), an axis an `override` in it leaves out and a weighted clip build on them, and on its items before. A scale in it holds for the frame the node is entered, unless `pose` scales the part too |
-| `snapOnEnter` | Bones that jump straight to the node's target on the frame it is entered                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `smoothing`   | Smoothing per bone for what the node writes, a [smoothing map](pose-items.md#smoothing). What it leaves out gets the layer's `smoothing`                                                                                                                                                                                                                                                                                                                  |
+| `snapOnEnter` | Bones that jump straight to the node's target on the frame it is entered                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `smoothing`   | Smoothing per bone for what the node writes, a [smoothing map](pose-items.md#smoothing). What it leaves out gets the layer's `smoothing`                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 A `core:pose` node with no items is [finished](#nodeisfinished) at once.
 
@@ -166,11 +166,13 @@ example, which would move the pose twice.
 
 - `center` is written at rest.
 - `root` turns and moves the entity as vanilla does wherever Mo' Bends draws it otherwise: a player's
-  swimming tilt and shift, an iron golem's walking rock (with `undoVanillaRock`), and sneaking without
-  the definition's `sneakOffset` (see [`renderer`](model-definitions.md#renderer)). Dying, sleeping
-  and gliding are vanilla's under any node.
+  swimming tilt and shift, an iron golem's walking rock (with `undoVanillaRock`). What
+  Mo' Bends does in their place is left out: the drop of a swimming player, and the definition's
+  `sneakOffset` (see [`renderer`](model-definitions.md#renderer)). Dying, sleeping and
+  gliding are vanilla's under any node.
 - `root` blends like any bone. While a layer's `@fade` or a transition goes into or out of the node, a
-  swimming player turns from the animator's pose to vanilla's tilt by the same weight as its arms.
+  swimming player turns from the animator's pose to vanilla's tilt about one pivot, by the same weight as
+  its arms.
 - It's smoothed as `root` is: by its base smoothing, unless the node's `smoothing` says otherwise.
   `{"root": 0}` follows vanilla's frame as it is.
 - Mo' Bends' sword trail fades out while the node has the entity's frame.
@@ -254,5 +256,4 @@ crossfade is disposed at once, and so is one frozen into a pose (past three node
 started over).
 
 Operations with a memory (`decreased`, `rose`, `fell`) written in a node start over when it is
-entered: in its connections, everything its items compute (their `@when`s and their own fields),
-and the layer's mirror rule.
+entered: see [Edge triggers and entering](choosing-the-node.md#edge-triggers-and-entering).

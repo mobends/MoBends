@@ -24,18 +24,9 @@ frame, never by name while animating. Built-ins are added as needed; adding one 
 
 ## Nodes and layers
 
-| Built-in            | Type    | Value                                                                                     |
-| ------------------- | ------- | ----------------------------------------------------------------------------------------- |
-| `nodeTicksElapsed`  | number  | Ticks since the node was entered                                                          |
-| `layerTicksElapsed` | number  | Ticks since the layer was entered (it starts over when a layer with a `@when` comes back) |
-| `nodeFadeProgress`  | number  | The crossfade's linear progress, 0..1; 1 with no crossfade                                |
-| `nodeIsFadingIn`    | boolean | The current node, while the crossfade into it runs                                        |
-| `nodeIsActive`      | boolean | The current node, fully in                                                                |
-| `nodeIsFadingOut`   | boolean | A node the layer left, during the crossfade out of it                                     |
-| `nodeIsFinished`    | boolean | The node's timed clips are done                                                           |
-
-Details in [Nodes](nodes.md#clocks-and-phases). Outside a node, the clocks read 0,
-`nodeFadeProgress` 1 and the phases don't hold.
+`nodeTicksElapsed`, `layerTicksElapsed`, `nodeFadeProgress`, `nodeIsFadingIn`, `nodeIsActive`,
+`nodeIsFadingOut` and `nodeIsFinished` describe the node being evaluated and its layer: see
+[Clocks and phases](nodes.md#clocks-and-phases).
 
 ## Clips
 

@@ -195,9 +195,14 @@ How it plays:
 
 ## What runs, in order
 
-When a transition happens: the `exit` lists of what it leaves, the transition's own `do`, then
-each machine entered (its definitions and `enter` list, then its selector), and last the node
-entered (its definitions and `enter` list). The new node poses on the same frame, so a change shows
-immediately.
+When a transition happens: the transition's own `do`, then each machine entered (its definitions and
+`enter` list, then its selector), and last the node entered (its definitions and `enter` list). The
+new node poses on the same frame, so a change shows immediately.
+
+The `exit` lists of what it leaves run before all of that if it has no crossfade. With a
+`transitionDuration`, they run when the crossfade ends, as the old node keeps running until then. So
+don't use an `exit` list to tell other layers that something is over: set it in the next node's
+`enter` list. The full order is in
+[Choosing the node](../reference/choosing-the-node.md).
 
 **Next:** [Left and right](left-and-right.md)

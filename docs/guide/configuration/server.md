@@ -79,7 +79,8 @@ unrestricted, put it in the server resource pack.
 ### `ALLOW`
 
 No limits: resource packs animate as freely as mods. Singleplayer always behaves this way,
-whatever its config says, and so does the game of the player hosting a world opened to LAN.
+whatever its config says, and so do the title screen and the game of the player hosting a world opened
+to LAN.
 
 ### `LIMITED` (default)
 

@@ -117,16 +117,11 @@ branch; 1.8.9 maps its own names to them.
 
 ## What Resource Packs May Do
 
-Content is either *trusted* — the mod, other mods, vanilla, and the server's own resource pack —
-or *untrusted*: anything supplied by a resource pack the player enabled, including their version
-of a trusted file (`PackTrust`). The server decides what untrusted content may do with
-`resourcePackAnimation` (see [server-networking.md](server-networking.md)):
-
-| Policy | Effect |
-|--------|--------|
-| `ALLOW` | Everything is used as is. Always the case in singleplayer. |
-| `LIMITED` (default) | Untrusted animation is clamped: every part offset and both body vectors stay within `maxPartOffset` / `maxBodyOffset` of what the trusted animation gives them, and every part's scale within a factor of `maxPartScale` of the trusted one, keeping its sign (`AnimationLimits`); rotations are free. Untrusted model geometry is refused, so only trusted model definitions are served. |
-| `DENY` | Only trusted content is loaded. |
+Which content is trusted, and what each policy does to the rest, is in the guide:
+[Server configuration](guide/configuration/server.md#trusted-and-untrusted-content) and, exactly,
+[Resource pack limits](guide/kumo/reference/resource-pack-limits.md). `PackTrust` tells the two apart,
+and `AnimationLimits` does the clamping; how the rules reach the client is in
+[server-networking.md](server-networking.md).
 
 `KumoAnimatorState` knows each layer's trust (its declaring file and its clips), notes the pose
 before the first untrusted layer and clamps around it after the last. A policy change reloads the
