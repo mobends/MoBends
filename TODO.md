@@ -350,6 +350,59 @@ spiders and cave spiders. Both models can stay as they are. This needs no new `c
       and spiders. Husks and cave spiders should still bend after a restart. Turn off a
       pack's higher-priority type and check that the built-in type takes over on the same mob.
 
+### [#525], [#560]: The axe combo, the stance in a sprint jump, and the poses for later items
+
+[#525] added these on `main` and [#560] fixed them, so take both at once. What 1.12.2 gets:
+
+- An axe has a combo of three moves, for players and skeletons. Mining with it swings it as a tool.
+- The sword stays held out through a sprint jump, but not into water or an elytra flight.
+- Drinking a potion with a shield in the other hand no longer raises the arm as the shield does.
+
+The rest (trident, spear, crossbow, spyglass, horn, brush, crawling) is for things 1.12.2 doesn't
+have. Its nodes are in the same animators though, so everything they name has to be known here for the
+player's, the skeleton's, the zombie's and the zombie pigman's to load.
+
+Needs the first `core` release after 2.0.0-alpha.4: those four animators have `core:vanilla_pose`
+nodes. They can go in the same copy as [#506]'s, from the later commit.
+
+- [ ] Copy `assets/mobends/bends/`'s `animators/` and `animations/`, and
+      `animation-lab/tools/gen_animators.ts`, from `main` at [#560]'s commit or later.
+- [ ] In the same pull request, make what the animators name known. Any copy from [#524]'s commit
+      (`1f839379`) on needs the rowing ones, and from [#525]'s (`251d93cc`) on the others:
+  - `mobends:use_action` takes `trident`, `spyglass`, `horn`, `brush`, `crossbow` and `spear`
+    (`UseActionType`). No item is used that way here, unless the config says so.
+  - `mobends:attack_action` takes `axe` and `stab` (`AttackActionType`). An `ItemAxe` is `AXE`; `STAB`
+    is for the config only. `tool` holds for both too, or the Legacy pack and packs from before [#525]
+    stop swinging axes.
+  - `entityIsCrawling`, always false: in `EntityData`, and in `EntityBuiltIns`' list.
+  - `core:charged_crossbow_side` (`left` or `right`), always false, and `core:crossbow_charge_time`, a
+    number above 0.
+  - `mobends:rowing` (`any`, `boat` or `raft`), always false, and `mobends:oar_reach` (a number) and
+    `mobends:oar_grip` (a side, then an axis; a double), always 0, until [#524]'s rowing is ported.
+- [ ] `ItemActions.getBuiltInItemUseAction`: go by the item in use alone, `EnumAction.BOW` for the bow and
+      `EnumAction.BLOCK` for the shield, not by the arm poses of both hands. `armPoseOf` can go.
+- [ ] Take the rows of `misc/kumo-format.md` for these operations and `entityIsCrawling` from `main`,
+      saying which never hold here. Mention in CHANGELOG.md the axe combo, the stance, the potion and that
+      `tool` still holds for axes.
+- [ ] In the lab, add an `ItemAxe` stub and let `ScriptedEntity` start a swing over once it's halfway, as
+      mining does (`main`'s condition on `in.attack`). Port from `ItemPosesTest`
+      `theAxeComboChopsThreeWaysInTurn`, `aSprintJumpAfterASlashKeepsTheSwordHeldOut`,
+      `sprintingIntoWaterDropsTheSwordsStance` and the axe's half of
+      `miningWithAnAxeOrATridentSwingsItAsATool`, and from `LegacyPackTest` the axe's half of
+      `axesAndTridentsSwingAsTools`. Add one for a potion drunk with a shield in the other hand.
+- [ ] Run the animation lab. These two move no goldens: I tried it here with `main`'s `core` and
+      animators. Next to the ones listed under [#506], the iron golem's `climb_given_up` (6.8°) and
+      `climb_ledge` (2.7°) move too. That's [#524]'s change in `core`, and `main` re-recorded them.
+- [ ] Check in the game, right- and left-handed: hit a mob with an axe three times, hold attack on
+      obsidian with it, slash and then sprint-jump, sprint into water and glide with an elytra, and drink
+      a potion with a shield in the other hand. A skeleton with an axe has the combo too
+      (`/summon skeleton ~ ~ ~ {HandItems:[{id:"minecraft:iron_axe",Count:1b},{}]}`).
+
+[#506]: https://github.com/mobends/MoBends/pull/506
+[#524]: https://github.com/mobends/MoBends/pull/524
+[#525]: https://github.com/mobends/MoBends/pull/525
+[#560]: https://github.com/mobends/MoBends/pull/560
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
