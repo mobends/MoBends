@@ -25,12 +25,15 @@ import java.util.zip.ZipFile;
  *     <li>goblinbob/mobends/core/vanilla/VanillaEntityFields.java: every numeric field of Entity,
  *     EntityLivingBase and the living entities, and its declared type (a double or a long is a
  *     double to an animator, the others a number),</li>
+ *     <li>goblinbob/mobends/core/vanilla/vanilla_fields.txt, a resource: the production name of every other
+ *     field a path from a living entity can go through or end at (its {@code ridingEntity}, that one's
+ *     {@code onGround}), too many to have an accessor each,</li>
  *     <li>the generated section of META-INF/accesstransformer.cfg, making the non-public ones readable.</li>
  * </ul>
  *
  * The accessors read the fields directly, so the compiler checks every name and reobfuscation renames
- * them for production; no SRG name is looked up at runtime. Fields added by mods are not obfuscated
- * and are found by reflection instead (see DefinedFields).
+ * them for production. The fields without one are read by reflection, under the name the resource gives.
+ * Fields added by mods are not obfuscated and are found by reflection too (see DefinedFields).
  *
  * <p>Reads the SRG-named Forge jar (the access flags before this mod's access transformer) and the
  * SRG-to-MCP mappings from ForgeGradle's cache in build/fg_cache, so run the Gradle setup first.
@@ -57,6 +60,10 @@ public final class GenVanillaFields
         PRIMITIVES.put("S", "short");
         PRIMITIVES.put("B", "byte");
     }
+
+    /** What a boxed number or boolean is declared as. */
+    private static final Set<String> BOXED = new HashSet<>(Arrays.asList("Ljava/lang/Boolean;", "Ljava/lang/Number;", "Ljava/lang/Float;",
+            "Ljava/lang/Double;", "Ljava/lang/Integer;", "Ljava/lang/Long;", "Ljava/lang/Short;", "Ljava/lang/Byte;"));
 
     private static final class ClassInfo
     {
@@ -175,11 +182,63 @@ public final class GenVanillaFields
                 "Every numeric field of the vanilla living entities (and Entity), read directly so the names are checked at compile\n" +
                 " * time and reobfuscated for production.",
                 "java.util.function.ToDoubleFunction", true);
+        File resources = new File(project, "src/main/resources/goblinbob/mobends/core/vanilla");
+        resources.mkdirs();
+        int named = writeNames(new File(resources, "vanilla_fields.txt"), stamp, namedFields(classes, mappings, owners, numbers));
         List<Found> all = new ArrayList<>(parts);
         all.addAll(numbers);
         writeAccessTransformer(new File(project, "src/main/resources/META-INF/accesstransformer.cfg"), stamp, all);
-        System.out.println(parts.size() + " model parts, " + numbers.size() + " entity fields, "
+        System.out.println(parts.size() + " model parts, " + numbers.size() + " entity fields, " + named + " named fields, "
                 + all.stream().filter(f -> !f.isPublic).count() + " made public by the access transformer");
+    }
+
+    /**
+     * Every field a path from a living entity can go through (a field of a vanilla class) or end at (a
+     * number or a boolean), of every class it can reach, but for those that have an accessor.
+     */
+    private static List<Found> namedFields(Map<String, ClassInfo> classes, Map<String, Map<String, String>> mappings, List<String> owners, List<Found> accessors)
+    {
+        Set<String> generated = new HashSet<>();
+        accessors.forEach(field -> generated.add(field.owner + "#" + field.srg));
+        Set<String> reached = new TreeSet<>();
+        Deque<String> open = new ArrayDeque<>();
+        owners.stream().filter(owner -> extendsClass(classes, owner, LIVING)).forEach(open::add);
+        List<Found> found = new ArrayList<>();
+        while (!open.isEmpty())
+        {
+            String owner = open.remove();
+            if (!classes.containsKey(owner) || !reached.add(owner)) continue;
+            open.add(classes.get(owner).superName);
+            for (FieldInfo field : classes.get(owner).fields)
+            {
+                if ((field.access & (Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC)) == 0 && field.descriptor.startsWith("Lnet/minecraft/"))
+                    open.add(field.descriptor.substring(1, field.descriptor.length() - 1));
+            }
+        }
+        for (String owner : reached)
+        {
+            for (Found field : fieldsOf(classes, mappings, owner, d -> d.equals("Z") || NUMERIC.contains(d) || BOXED.contains(d) || d.startsWith("Lnet/minecraft/")))
+            {
+                // One Forge adds isn't renamed.
+                if (!field.mcp.equals(field.srg) && !generated.contains(field.owner + "#" + field.srg)) found.add(field);
+            }
+        }
+        return found;
+    }
+
+    /** Per class, a line with its binary name, then one per field, indented: its MCP and its SRG name. */
+    private static int writeNames(File file, String stamp, List<Found> fields) throws IOException
+    {
+        StringJoiner out = new StringJoiner("\n");
+        out.add("# Generated by generateVanillaFields (src/tools) " + stamp + ". Do not edit; regenerate instead.");
+        String owner = null;
+        for (Found field : fields)
+        {
+            if (!field.ownerName().equals(owner)) out.add(owner = field.ownerName());
+            out.add("\t" + field.mcp + " " + field.srg);
+        }
+        Files.write(file.toPath(), (out + "\n").getBytes(StandardCharsets.UTF_8));
+        return fields.size();
     }
 
     private static boolean extendsClass(Map<String, ClassInfo> classes, String name, String root)
