@@ -1,0 +1,238 @@
+{
+  "formatVersion": 2,
+  "@comment": "Swings the diamond sword as a longsword, with both hands: from low on the right, across and up to the left, where it's held on guard for a while. Anything else shows the player's own animation.",
+  "@define": {
+    "longsword": {
+      "@comment": "Which item is one. List more with an \"or\".",
+      "live": {"core:holds_item": ["main_hand", "minecraft:diamond_sword"]}
+    },
+    "handsFree": {
+      "@comment": "Not using an item (a shield, food), which takes a hand off the grip.",
+      "live": {"not": [{"or": [{"core:active_hand_side": ["right"]}, {"core:active_hand_side": ["left"]}]}]}
+    },
+    "upright": {
+      "live": {
+        "not": [
+          {
+            "or": [
+              "entityIsSleeping",
+              "entityIsCrawling",
+              "entityIsClimbing",
+              "entityIsInWater",
+              {"gt": ["entityTicksElytraFlying", 0]},
+              {"mobends:rowing": ["any"]}
+            ]
+          }
+        ]
+      }
+    },
+    "still": {"live": {"and": ["entityIsStandingStill", "entityIsOnGround", {"not": ["entityIsRiding"]}]}},
+    "attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}},
+    "swingFrame": {
+      "@comment": "Two of the clip's frames a tick: the blade is across after 4 ticks, and on guard after 11.",
+      "live": {"mul": ["entityTicksAfterAttack", 2]}
+    }
+  },
+  "layers": [
+    {
+      "@when": {"and": ["animator.longsword", "animator.handsFree", "animator.upright"]},
+      "@fade": 3,
+      "mirror": {
+        "@when": "entityIsLeftHanded",
+        "pairs": [
+          ["leftArm", "rightArm"],
+          ["leftForeArm", "rightForeArm"],
+          ["leftLeg", "rightLeg"],
+          ["leftForeLeg", "rightForeLeg"],
+          ["leftHeldItem", "rightHeldItem"]
+        ]
+      },
+      "defaultOnEntry": "through",
+      "@connections": [
+        {
+          "@comment": "From any node: an attack during a swing starts it over.",
+          "when": "animator.attacked",
+          "then": "swing",
+          "transitionDuration": 1.5
+        }
+      ],
+      "select": [
+        {
+          "when": {"and": [{"ge": ["entityTicksAfterAttack", 11]}, {"lt": ["entityTicksAfterAttack", 60]}, "animator.still"]},
+          "then": "guard"
+        },
+        {"when": {"ge": ["entityTicksAfterAttack", 11]}, "then": "through", "transitionDuration": 5}
+      ],
+      "nodes": {
+        "through": {"core:fallthrough": {}},
+        "swing": {
+          "core:pose": {
+            "pose": [
+              {"@when": {"lt": ["entityTicksAfterAttack", 7]}, "mobends:sword_trail": {"resetOnEnter": true}},
+              {
+                "core:clip": {"animationKey": "mobends:bends/animations/player/center_zero.json"},
+                "@smoothing": {"center": 3.33},
+                "@vectorModes": {"center": "slide"}
+              },
+              {
+                "core:clip": {
+                  "animationKey": "mobends_longsword:bends/animations/longsword_swing.json",
+                  "bones": ["rightArm", "rightForeArm", "leftArm", "leftForeArm"],
+                  "frame": "animator.swingFrame"
+                },
+                "@smoothing": {"rightArm": 1.11, "rightForeArm": 1.11, "leftArm": 1.11, "leftForeArm": 1.11},
+                "@mirror": true
+              },
+              {
+                "core:clip": {
+                  "animationKey": "mobends_longsword:bends/animations/longsword_swing.json",
+                  "bones": ["rightHeldItem"],
+                  "frame": "animator.swingFrame"
+                },
+                "@smoothing": {"rightHeldItem": 1.11},
+                "@mirror": true
+              },
+              {
+                "@when": "animator.still",
+                "core:clip": {
+                  "animationKey": "mobends_longsword:bends/animations/longsword_swing.json",
+                  "bones": ["body"],
+                  "frame": "animator.swingFrame"
+                },
+                "@smoothing": {"body": 1.11},
+                "@mirror": true
+              },
+              {
+                "@when": {"not": ["animator.still"]},
+                "core:clip": {
+                  "animationKey": "mobends_longsword:bends/animations/longsword_swing_moving.json",
+                  "bones": ["body"],
+                  "frame": "animator.swingFrame"
+                },
+                "@smoothing": {"body": 1.11},
+                "@mirror": true
+              },
+              {
+                "core:rotate": {"bone": "head", "axis": "x", "angle": "entityHeadPitch"},
+                "@space": "override",
+                "@smoothing": {"head": 1.11}
+              },
+              {
+                "@when": "animator.still",
+                "core:clip": {
+                  "animationKey": "mobends_longsword:bends/animations/longsword_swing.json",
+                  "bones": ["head"],
+                  "frame": "animator.swingFrame"
+                },
+                "@space": "pre",
+                "@mirror": true
+              },
+              {
+                "@when": {"not": ["animator.still"]},
+                "core:clip": {
+                  "animationKey": "mobends_longsword:bends/animations/longsword_swing_moving.json",
+                  "bones": ["head"],
+                  "frame": "animator.swingFrame"
+                },
+                "@space": "pre",
+                "@mirror": true
+              },
+              {"core:rotate": {"bone": "head", "axis": "y", "angle": "entityHeadYaw"}, "@space": "pre"},
+              {
+                "@when": "animator.still",
+                "core:clip": {
+                  "animationKey": "mobends_longsword:bends/animations/longsword_swing.json",
+                  "bones": ["rightLeg", "rightForeLeg", "leftLeg", "leftForeLeg"],
+                  "frame": "animator.swingFrame"
+                },
+                "@smoothing": {"rightLeg": 1.67, "rightForeLeg": 1.67, "leftLeg": 1.67, "leftForeLeg": 1.67},
+                "@mirror": true
+              },
+              {
+                "@when": "animator.still",
+                "core:clip": {
+                  "animationKey": "mobends_longsword:bends/animations/longsword_swing.json",
+                  "bones": ["root"],
+                  "frame": "animator.swingFrame"
+                },
+                "@smoothing": {"root": 1.11},
+                "@mirror": true
+              },
+              {
+                "@comment": "On the move the turn is in the body's track. Mo' Bends' own sword combo goes on underneath, and its fifth hit spins the whole player: this keeps them facing ahead.",
+                "@when": {"not": ["animator.still"]},
+                "core:rotate": {"bone": "root", "axis": "y", "angle": 0},
+                "@space": "override",
+                "@smoothing": {"root": 1.11}
+              }
+            ]
+          }
+        },
+        "guard": {
+          "core:pose": {
+            "pose": [
+              {
+                "core:clip": {"animationKey": "mobends:bends/animations/player/center_zero.json"},
+                "@smoothing": {"center": 3.33},
+                "@vectorModes": {"center": "slide"}
+              },
+              {
+                "core:clip": {
+                  "animationKey": "mobends_longsword:bends/animations/longsword_swing.json",
+                  "bones": ["rightArm", "rightForeArm", "leftArm", "leftForeArm"],
+                  "frame": 22
+                },
+                "@smoothing": {"rightArm": 3.33, "rightForeArm": 3.33, "leftArm": 3.33, "leftForeArm": 3.33},
+                "@mirror": true
+              },
+              {
+                "core:clip": {
+                  "animationKey": "mobends_longsword:bends/animations/longsword_swing.json",
+                  "bones": ["rightHeldItem"],
+                  "frame": 22
+                },
+                "@smoothing": {"rightHeldItem": 3.33},
+                "@mirror": true
+              },
+              {
+                "core:clip": {"animationKey": "mobends_longsword:bends/animations/longsword_swing.json", "bones": ["body"], "frame": 22},
+                "@smoothing": {"body": 3.33},
+                "@mirror": true
+              },
+              {
+                "@comment": "Breathing. The arms hang from the body, so both hands stay on the grip.",
+                "core:rotate": {"bone": "body", "axis": "x", "angle": {"mul": [{"sin": [{"mul": ["ticks", 0.12]}]}, 1.5]}},
+                "@space": "post"
+              },
+              {
+                "core:rotate": {"bone": "head", "axis": "x", "angle": "entityHeadPitch"},
+                "@space": "override",
+                "@smoothing": {"head": 1.11}
+              },
+              {
+                "core:clip": {"animationKey": "mobends_longsword:bends/animations/longsword_swing.json", "bones": ["head"], "frame": 22},
+                "@space": "pre",
+                "@mirror": true
+              },
+              {"core:rotate": {"bone": "head", "axis": "y", "angle": "entityHeadYaw"}, "@space": "pre"},
+              {
+                "core:clip": {
+                  "animationKey": "mobends_longsword:bends/animations/longsword_swing.json",
+                  "bones": ["rightLeg", "rightForeLeg", "leftLeg", "leftForeLeg"],
+                  "frame": 22
+                },
+                "@smoothing": {"rightLeg": 3.33, "rightForeLeg": 3.33, "leftLeg": 3.33, "leftForeLeg": 3.33},
+                "@mirror": true
+              },
+              {
+                "core:clip": {"animationKey": "mobends_longsword:bends/animations/longsword_swing.json", "bones": ["root"], "frame": 22},
+                "@smoothing": {"root": 1.67},
+                "@mirror": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

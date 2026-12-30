@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public class Items {
     public static final Item AIR = register("air", new Item(new Item.Properties()));
     public static final Item IRON_SWORD = register("iron_sword", new SwordItem(new Item.Properties()));
+    public static final Item DIAMOND_SWORD = register("diamond_sword", new SwordItem(new Item.Properties()));
     public static final Item IRON_PICKAXE = register("iron_pickaxe", new Item(new Item.Properties()));
     public static final Item BOW = register("bow", new BowItem(new Item.Properties()));
     public static final Item APPLE = register("apple", new Item(new Item.Properties().food()));
