@@ -10,14 +10,14 @@ import java.io.FileReader;
 import java.io.IOException;
 
 /** Reads the mod's model definitions from the source tree, resolving {@code extends} there (there is no game to load resources). */
-final class TestDefinitions
+public final class TestDefinitions
 {
 
     private TestDefinitions()
     {
     }
 
-    static EntityModelDefinition read(String name) throws Exception
+    public static EntityModelDefinition read(String name) throws Exception
     {
         return ModelDefinitions.parse(resolve("src/main/resources/assets/mobends/bends/models/" + name + ".json"));
     }

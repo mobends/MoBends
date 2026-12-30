@@ -6,6 +6,7 @@ import goblinbob.mobends.core.client.model.IModelPart;
 import goblinbob.mobends.core.client.model.ModelPartTransform;
 import goblinbob.mobends.core.data.EntityComponent;
 import goblinbob.mobends.core.data.LivingEntityData;
+import goblinbob.mobends.core.definition.DefinedEntityData;
 import goblinbob.mobends.core.math.SmoothOrientation;
 import goblinbob.mobends.core.math.Quaternion;
 import goblinbob.mobends.core.math.vector.Vec3f;
@@ -32,6 +33,8 @@ public class SwordTrail implements EntityComponent
 {
     protected final Supplier<IColorRead> baseColor;
     protected LinkedList<TrailPart> trailPartList = new LinkedList<>();
+    /** Whose trail it is, once it has one. */
+    private LivingEntityData<?> owner;
 
     public SwordTrail(Supplier<IColorRead> baseColor)
     {
@@ -89,7 +92,8 @@ public class SwordTrail implements EntityComponent
             this.position.z += this.velocityZ * ticksPerFrame;
         }
 
-        public void draw(boolean first, boolean last)
+        /** @param shown how much of the trail shows, 0..1 */
+        public void draw(boolean first, boolean last, float shown)
         {
             float alpha = ticksExisted / 5F;
             alpha = Math.min(alpha, 1F);
@@ -125,7 +129,7 @@ public class SwordTrail implements EntityComponent
                 point.add(position);
             }
 
-            GlStateManager.color(baseColor.getR(), baseColor.getG(), baseColor.getB(), alpha);
+            GlStateManager.color(baseColor.getR(), baseColor.getG(), baseColor.getB(), alpha * shown);
 
             if (!first)
             {
@@ -146,8 +150,15 @@ public class SwordTrail implements EntityComponent
         }
     }
 
+    /** How much of the trail shows, 0..1: it's Mo' Bends' own, so it fades out as far as the entity is given vanilla's frame. */
+    private float shown()
+    {
+        return owner instanceof DefinedEntityData ? 1 - ((DefinedEntityData<?>) owner).getEntityFrameVanilla() : 1;
+    }
+
     public void render()
     {
+        final float shown = shown();
         GlStateManager.depthFunc(GL11.GL_LEQUAL);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
@@ -165,7 +176,7 @@ public class SwordTrail implements EntityComponent
         while (it.hasNext())
 		{
 			final TrailPart part = it.next();
-			part.draw(first, !it.hasNext());
+			part.draw(first, !it.hasNext(), shown);
 			first = false;
 		}
         GL11.glEnd();
@@ -183,6 +194,7 @@ public class SwordTrail implements EntityComponent
      */
     public void add(LivingEntityData<?> entityData, float velocityX, float velocityY, float velocityZ)
     {
+        owner = entityData;
         final EntityLivingBase entity = entityData.getEntity();
         final EnumHandSide primaryHand = Living.getPrimaryHand(entity);
         final String side = primaryHand == EnumHandSide.RIGHT ? "right" : "left";
@@ -275,7 +287,7 @@ public class SwordTrail implements EntityComponent
     @Override
     public void renderLocal(float scale)
     {
-        if (!ModConfig.showSwordTrail)
+        if (!ModConfig.showSwordTrail || shown() <= 0)
         {
             return;
         }

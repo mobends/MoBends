@@ -33,6 +33,13 @@ then by reflection, which is how modded entities' and models' fields are found.
 Run it again after changing the Minecraft, Forge or mappings version: the build fails until you do
 (`checkVanillaFields`). Run `./gradlew compileJava` once before it, so Loom prepares the jar it reads.
 
+## Rendering
+
+- `core:vanilla_pose` reads vanilla's own parts, which the mutation took out of the model
+  (`VanillaPoseReader`). The first bone read puts them back for one `setLivingAnimations` and
+  `setRotationAngles`, before vanilla poses the model itself, so a hook another mod has there runs
+  once more. A part's scale is always 1.
+
 ## Operations that never hold
 
 Animators are shared with later versions, so what they name for things 1.8.9 doesn't have is known here
