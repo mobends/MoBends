@@ -357,6 +357,7 @@ spiders and cave spiders. Both models can stay as they are. This needs no new `c
 - An axe has a combo of three moves, for players and skeletons. Mining with it swings it as a tool.
 - The sword stays held out through a sprint jump, but not into water or an elytra flight.
 - Drinking a potion with a shield in the other hand no longer raises the arm as the shield does.
+- A shield in the other hand stays upright while drawing a bow, instead of cutting through the head.
 
 The rest (trident, spear, crossbow, spyglass, horn, brush, crawling) is for things 1.12.2 doesn't
 have. Its nodes are in the same animators though, so everything they name has to be known here for the
@@ -382,20 +383,25 @@ nodes. They can go in the same copy as [#506]'s, from the later commit.
 - [ ] `ItemActions.getBuiltInItemUseAction`: go by the item in use alone, `EnumAction.BOW` for the bow and
       `EnumAction.BLOCK` for the shield, not by the arm poses of both hands. `armPoseOf` can go.
 - [ ] Take the rows of `misc/kumo-format.md` for these operations and `entityIsCrawling` from `main`,
-      saying which never hold here. Mention in CHANGELOG.md the axe combo, the stance, the potion and that
-      `tool` still holds for axes.
+      saying which never hold here. Mention in CHANGELOG.md the axe combo, the stance, the potion, the
+      shield and that `tool` still holds for axes.
 - [ ] In the lab, add an `ItemAxe` stub and let `ScriptedEntity` start a swing over once it's halfway, as
       mining does (`main`'s condition on `in.attack`). Port from `ItemPosesTest`
       `theAxeComboChopsThreeWaysInTurn`, `aSprintJumpAfterASlashKeepsTheSwordHeldOut`,
       `sprintingIntoWaterDropsTheSwordsStance` and the axe's half of
       `miningWithAnAxeOrATridentSwingsItAsATool`, and from `LegacyPackTest` the axe's half of
-      `axesAndTridentsSwingAsTools`. Add one for a potion drunk with a shield in the other hand.
-- [ ] Run the animation lab. These two move no goldens: I tried it here with `main`'s `core` and
-      animators. Next to the ones listed under [#506], the iron golem's `climb_given_up` (6.8°) and
-      `climb_ledge` (2.7°) move too. That's [#524]'s change in `core`, and `main` re-recorded them.
+      `axesAndTridentsSwingAsTools`. From `aShieldInTheOffHandStaysClearOfTheHeadWhileDrawing`, take the
+      standing half. Add one for a potion drunk with a shield in the other hand.
+- [ ] Run the animation lab, and re-record the player's `bow_and_eat` and `ladder_bow` and the skeleton's
+      `bow_and_sword` and `bow_and_sword_left_handed`, as `main` did: [#560] turns the item in the other
+      hand while drawing a bow (44.9° on `main`), and no other bone should move.
+      Nothing else in [#525] and [#560] moves a golden: I tried them here with `main`'s `core` and
+      animators, before the bow change. Next to the ones listed under [#506], the iron golem's
+      `climb_given_up` (6.8°) and `climb_ledge` (2.7°) move too. That's [#524]'s change in `core`, and
+      `main` re-recorded them.
 - [ ] Check in the game, right- and left-handed: hit a mob with an axe three times, hold attack on
       obsidian with it, slash and then sprint-jump, sprint into water and glide with an elytra, and drink
-      a potion with a shield in the other hand. A skeleton with an axe has the combo too
+      a potion and draw a bow with a shield in the other hand. A skeleton with an axe has the combo too
       (`/summon skeleton ~ ~ ~ {HandItems:[{id:"minecraft:iron_axe",Count:1b},{}]}`).
 
 [#506]: https://github.com/mobends/MoBends/pull/506
