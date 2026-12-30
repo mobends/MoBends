@@ -65,15 +65,15 @@ is never left mutated:
   state right after mutating;
 * `RenderLivingEvent.Pre` puts the chosen bender's state in place (lowest priority, after
   anything that could cancel the render), and `Post` always puts vanilla back;
-* the first-person hand puts the local player's mutation in place for the hand.
+* the first-person hand is never bent: `RenderingEventHandler` puts vanilla back before it's drawn.
 
 Nothing demutates: refreshing drops the mutators and restores vanilla.
 
 `EntityBender<T>` owns a `Mutator` per renderer. `EntityBenderRegistry` is the singleton registry;
-`getForEntity()` walks inheritance to find the right bender. `EntityBender.applyMutation` animates
-the entity, then, if its animator is on a `core:vanilla` node (`EntityData.wantsVanilla()`),
-restores the vanilla state and reports no mutation, so vanilla draws the entity while the
-animation keeps running underneath.
+`getForEntity()` gives the bender of the model the entity's type names (see [content.md](content.md)),
+or null if the entity stays vanilla. `EntityBender.applyMutation` animates the entity, then, if its
+animator is on a `core:vanilla` node (`EntityData.wantsVanilla()`), restores the vanilla state and
+reports no mutation, so vanilla draws the entity while the animation keeps running underneath.
 
 Mobs described by model definitions use `DefinedMutator` and `DefinedRenderer`; see
 [content.md](content.md).

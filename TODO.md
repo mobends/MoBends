@@ -134,12 +134,6 @@ forge-1.8.9              1.8.9
 
 ### Other tasks
 
-- [ ] Make `field` resolve every vanilla field in production. The generated accessors
-  (`VanillaEntityFields`) cover numeric fields only, so a vanilla boolean field (`isCharging`) or a
-  step through a vanilla object field (`ridingEntity`) is found by reflection, under its
-  development name: it resolves in development only, and in the game takes its `@fallback`.
-  Generating accessors for boolean and object fields too (`GenVanillaFields.kt`) might be the
-  answer. Nothing shipped reads one yet.
 - [ ] Add a `machineTicksElapsed` built-in if machines that keep their own clock become common.
   Today a machine that needs one keeps it as `machine.` state advanced in its `update` list; the
   built-in would be named for its scope, as `nodeTicksElapsed` and `layerTicksElapsed` are, not

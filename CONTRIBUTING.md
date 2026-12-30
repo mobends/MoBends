@@ -232,8 +232,8 @@ since the last release have filled it in), merge that into `main`, and push the 
 A new node needs no change to the workflow: give its Minecraft version a `mod.mc_releases` in
 `stonecutter.properties.toml`.
 
-The uploads use the same repository variables and secrets as the 1.12.2 and 1.8.9 releases (see
-CONTRIBUTING.md on `forge-1.12` and `forge-1.8.9`), under *Settings → Secrets and variables → Actions*:
+The uploads use these repository variables and secrets, under *Settings → Secrets and variables →
+Actions*. The first four are the 1.12.2 and 1.8.9 releases' too:
 
 | Name | Kind | What |
 |---|---|---|
