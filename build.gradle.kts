@@ -178,6 +178,18 @@ val checkVanillaFields by tasks.registering {
 checkVanillaFields { mustRunAfter(generateVanillaFields) }
 tasks.compileJava { dependsOn(checkVanillaFields) }
 
+// Fails the build when the version the mod tells Mo' Bends' API isn't the one it's released as.
+val checkModVersion by tasks.registering {
+    description = "Checks that ModStatics.VERSION is mod_version."
+    doLast {
+        val source = file("src/main/java/goblinbob/mobends/core/ModStatics.java").readText()
+        val version = Regex("String VERSION = \"([^\"]*)\"").find(source)?.groupValues?.get(1)
+        if (version != mod_version)
+            throw GradleException("ModStatics.VERSION is $version, but mod_version in gradle.properties is $mod_version. Set both to the same version.")
+    }
+}
+tasks.check { dependsOn(checkModVersion) }
+
 // Loom 0.10's run task fails Gradle 8's validation of task properties, even disabled, so `runClient` runs this
 // instead (settings.gradle.kts swaps the name): the same launch, Loom's dev launcher with the launch.cfg Loom
 // writes, from a plain JavaExec.
