@@ -46,12 +46,18 @@ final class TypeFiles
 
     /**
      * Reads a type file, and makes and registers the bender of the model definition it names by
-     * path; null if the policy leaves it out.
+     * path; null if the policy or its {@code @when} leaves it out.
      */
     @Nullable
     static Read read(TypeFileDiscovery.TypeFile file, ResourcePackPolicy policy) throws Exception
     {
         EntityTypeDefinition definition = EntityTypeDefinition.parse(file.json);
+        if (!definition.applies())
+        {
+            // Its @when doesn't hold on this version: as if the file weren't there, its model not even read.
+            Core.LOG.fine("Leaving out the type " + file.source + ": its @when doesn't hold");
+            return null;
+        }
         if (definition.isModelDefinition() && !file.trusted && policy != ResourcePackPolicy.ALLOW)
         {
             // Custom geometry from a resource pack: the whole type is left out, so it can't hide a
@@ -108,10 +114,16 @@ final class TypeFiles
         return new EntityType(definition.id, read.file.source, selector, definition.specificity(), model, vanilla, animator, options);
     }
 
-    /** The extension an extension file describes, with its rank. */
+    /** The extension an extension file describes, with its rank; null if its {@code @when} leaves it out. */
+    @Nullable
     static Extension loadExtension(TypeFileDiscovery.TypeFile file, @Nullable CoreClientConfig config) throws MalformedKumoTemplateException
     {
         ExtensionDefinition definition = ExtensionDefinition.parse(file.json);
+        if (!definition.applies())
+        {
+            Core.LOG.fine("Leaving out the extension " + file.source + ": its @when doesn't hold");
+            return null;
+        }
         Extension extension = new Extension(definition.id, file.source, definition.type, new ResourceLocation(definition.animator),
                 KumoOptions.INSTANCE.declare(definition.id, definition.options));
         if (config != null)
