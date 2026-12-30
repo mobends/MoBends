@@ -13,7 +13,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** {@code core:anchor}: the entity drawn at a point in the world (misc/kumo-format.md, "Drivers"). */
+/** {@code core:anchor}: the entity drawn at a point in the world (docs/guide/kumo/reference/drivers.md). */
 class AnchorDriverTest
 {
 

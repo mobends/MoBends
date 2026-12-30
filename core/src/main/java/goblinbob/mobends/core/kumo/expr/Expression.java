@@ -49,7 +49,7 @@ public abstract class Expression
 
     /**
      * The built-in values of the node and the layer being evaluated, by name (see
-     * misc/kumo-format.md, *Nodes, transitions and time*).
+     * docs/guide/kumo/reference/built-ins.md).
      */
     private static final Map<String, Expression> BUILT_INS = new HashMap<>();
     /** The built-ins the host provides for every subject (see {@link #registerSubjectBuiltIn}): their types. */

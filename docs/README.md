@@ -17,4 +17,16 @@ branch's code is what it means.
 | [api-communication.md](api-communication.md) | Analytics, cosmetics, asset download endpoints |
 | [configuration.md](configuration.md) | Config files and their schemas |
 
-The animator and asset formats themselves are documented in [`misc/kumo-format.md`](../misc/kumo-format.md).
+The formats themselves (animators, clips, model definitions, types, extensions), and the players' and
+servers' settings, are in [guide/](guide/), which mobends.com shows as its docs. **It is the spec**: a
+pull request that changes a format or a setting changes its page there too.
+
+| Guide | Contents |
+|-------|---------|
+| [guide/kumo/reference](guide/kumo/reference/) | The KUMO formats, page by page. Start with [conventions.md](guide/kumo/reference/conventions.md) |
+| [guide/kumo/tutorials](guide/kumo/tutorials/) | For pack authors, from [a first extension](guide/kumo/tutorials/first-extension.md) on |
+| [guide/configuration](guide/configuration/) | For [players](guide/configuration/client.md) and [servers](guide/configuration/server.md) |
+
+The guide's pages start with what the site needs to list them: `title`, `description`, `section`,
+`order`, and `devOnly: true` for a page mobends.com doesn't show yet. Link between them with relative
+`.md` links, which work here and there. `.github/scripts/check-docs.py` checks the links.

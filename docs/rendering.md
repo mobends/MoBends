@@ -32,6 +32,9 @@
   same head angles and limb swing the animator uses (`BendsRenderer.RenderArguments`).
   The renderer skips both calls later in that render only if both succeeded on the same
   model.
+  A part's scale is mapped onto its bone's axes. Quarter turns map them exactly. At other angles an
+  unevenly scaled parent can shear the bone, which a bone's scale can't express: the reader matches
+  the lengths of the turned axes, and takes each axis's mirror sign from the nearest parent axis.
 
 The rest of this doc describes 1.12.2 (the `forge-1.12` branch).
 

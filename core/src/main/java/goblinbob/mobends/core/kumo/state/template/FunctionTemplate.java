@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * A function as a scope's {@code @functions} declares it: its parameters, in order, and its body,
  * an expression that reads them as {@code arg.<name>}. A call is the body written out at the call
- * site with the arguments in place (see misc/kumo-format.md, *Functions*).
+ * site with the arguments in place (see docs/guide/kumo/reference/definitions-and-statements.md, *Functions*).
  */
 public class FunctionTemplate
 {

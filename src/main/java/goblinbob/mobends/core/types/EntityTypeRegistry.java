@@ -22,7 +22,7 @@ import javax.annotation.Nullable;
 /**
  * Every entity type, one for each type file found in {@code assets/<namespace>/bends/types/} of
  * every mod and resource pack, Mo' Bends' own mobs included. Decides which type animates an entity
- * (see {@code misc/kumo-format.md}, "Entity types and selectors"), and gives each type its
+ * (see {@code docs/guide/kumo/reference/types-and-extensions.md}), and gives each type its
  * extensions ({@code bends/extensions/}).
  * <p>
  * Loaded when first asked after a resource reload, as the definitions and animators are. The

@@ -123,7 +123,7 @@ theirs too (JDK 8 on `forge-1.12`), so switching branches or worktrees switches 
 
 ### Checking a change
 
-- Before pushing: `.github/scripts/check-sources.sh` and `./gradlew build`. If `core/`, the animators
+- Before pushing: `.github/scripts/check-sources.sh`, `.github/scripts/check-docs.py` and `./gradlew build`. If `core/`, the animators
   or the animation code in `src/` change, the animation lab too.
 - **Geometry and transforms can be checked without the game.** A standalone program run against the
   built classes and the real vanilla meshes, comparing the bent parts with vanilla's at rest (every
@@ -169,6 +169,8 @@ forge-1.8.9              Mo' Bends 2.X for Minecraft 1.8.9
   not how it was done. If the PR changes or finishes something an entry there already mentions,
   update that entry instead of adding another. Only a change nobody using the mod can see (a
   refactor, the build, CI, the docs, the lab) goes without one.
+- **A pull request that changes the asset format or a setting changes [docs/guide/](docs/guide/) too**:
+  it's the format's spec, and what mobends.com shows as its docs. There is no other copy to update.
 - `forge-1.12` and `forge-1.8.9` don't merge from `main`. They share the engine by depending on a
   published, pinned release of `core` (see [TODO.md](TODO.md)): an engine fix is made in `core/` on
   `main`, released, and the dependency bumped on each of them.
