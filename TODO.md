@@ -251,6 +251,14 @@ gives both spiders one switch. This needs no new `core` release.
       bend after a restart. Disable a pack's higher-priority type and check that the built-in
       type takes over on the same mob.
 
+### #557: Model definitions without `entity`
+
+Doesn't need a new `core`. On `main` the model definitions, the legacy pack's too, no longer have an
+`entity`. This branch already ignores it, so the copies here only carry it until the next one.
+
+- [ ] Copy the shared assets from #557 or a later commit on `main` (`misc/shared-assets.sh copy`), and
+      check that the build and the lab pass.
+
 ### [#486]: Asking which mods are installed
 
 [#486] makes Mo' Bends follow only the player bones Player Animation Library (PAL) animates, so a

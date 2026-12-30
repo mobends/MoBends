@@ -99,12 +99,8 @@ public class LegacyPackTest
 
         JsonObject pigman = DefinitionMerge.merge(json(PACK.resolve("models/zombie.json")), json(PACK.resolve("models/pig_zombie.json")));
         JsonObject modPigman = DefinitionMerge.merge(json(MOD.resolve("models/zombie.json")), json(MOD.resolve("models/pig_zombie.json")));
-        for (JsonObject definition : new JsonObject[] { pigman, modPigman })
-        {
-            definition.remove("@comment");
-            // Ignored; the pack keeps it for the versions from before it was dropped.
-            definition.remove("entity");
-        }
+        pigman.remove("@comment");
+        modPigman.remove("@comment");
         assertEquals(modPigman, pigman, "With the legacy pack, the zombie pigman isn't the mod's (update misc/legacy-pack's pig_zombie.json)");
     }
 
