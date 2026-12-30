@@ -117,7 +117,7 @@ class LongswordExtensionTest
     @Test
     void attacksGoThroughTheComboAndStartItOver() throws Exception
     {
-        Run run = longsword(140, attacking(Items.DIAMOND_SWORD, 0, 20, 34, 48, 62));
+        Run run = longsword(160, attacking(Items.DIAMOND_SWORD, 0, 20, 34, 48, 68));
         assertEquals(List.of("through", "swing_1", "guard_swing_1", "swing_2", "guard_swing_2", "lunge", "guard_lunge",
                 "swing_1", "guard_swing_1", "through"), visited(run));
     }
@@ -132,7 +132,7 @@ class LongswordExtensionTest
     @Test
     void theComboStartsOverOnceOffGuard() throws Exception
     {
-        Run run = longsword(110, attacking(Items.DIAMOND_SWORD, 0, 20, 90));
+        Run run = longsword(120, attacking(Items.DIAMOND_SWORD, 0, 20, 100));
         assertEquals(List.of("through", "swing_1", "guard_swing_1", "through", "swing_1", "guard_swing_1"), visited(run));
     }
 
@@ -165,11 +165,30 @@ class LongswordExtensionTest
         }
     }
 
+    /** The body turns left with the stab, and back from there without swinging past the middle. */
+    @Test
+    void theBodyDoesNotSwayAfterTheLunge() throws Exception
+    {
+        Run run = longsword(140, attacking(Items.DIAMOND_SWORD, 0, 20, 34, 48));
+        double furthest = 0, last = 0;
+        for (int f = 48 + 7; f < run.frames.size(); f++)
+        {
+            float[] root = run.frames.get(f).bones.get("root").r, body = run.frames.get(f).bones.get("body").r;
+            // The root's yaw is the other way round from the parts'.
+            double left = 2 * Math.toDegrees(Math.atan2(root[1], root[3]) - Math.atan2(body[1], body[3]));
+            furthest = Math.max(furthest, left);
+            if (f > 48 + 9) assertTrue(left < last + 1, "the body turned back to the left on frame " + f);
+            assertTrue(left > -3, "the body swung " + -left + " degrees to the right on frame " + f);
+            last = left;
+        }
+        assertTrue(furthest > 20, "the stab turned the body only " + furthest + " degrees");
+    }
+
     /** The root turns the entity, the head the model, upside down: straight ahead, they turn by the same angle. */
     @Test
     void theHeadLooksAheadThroughTheCombo() throws Exception
     {
-        Run run = longsword(110, attacking(Items.DIAMOND_SWORD, 0, 20, 34, 48));
+        Run run = longsword(150, attacking(Items.DIAMOND_SWORD, 0, 20, 34, 48));
         for (int f = 0; f < run.frames.size(); f++)
         {
             double off = angleBetween(run.frames.get(f).bones.get("root").r, run.frames.get(f).bones.get("head").r);

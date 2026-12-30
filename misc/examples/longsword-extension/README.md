@@ -11,7 +11,7 @@ of three. Every other sword keeps Mo' Bends' own combo, so the two are easy to c
 * `assets/mobends_longsword/bends/extensions/longsword.json`: the extension.
 * `assets/mobends_longsword/bends/animators/longsword.json`: one layer. Its `combo` state says which
   swing the next attack makes. Each swing has a `guard_` node, which holds its last frame while the
-  player stands, until three seconds after the attack; then the combo starts over. `through` (a
+  player stands, until three and a half seconds after the attack; then the combo starts over. `through` (a
   `core:fallthrough`) shows the player's own animation. Using an item, swimming, climbing, crawling
   and the like turn the layer off.
 * `assets/mobends_longsword/bends/animations/longsword_swing_1.json`, `longsword_swing_2.json` and

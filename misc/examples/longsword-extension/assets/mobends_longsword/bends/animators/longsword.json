@@ -31,7 +31,8 @@
     "swingFrame": {
       "@comment": "Two of a clip's 24 frames a tick: every swing hits after 4 to 5 ticks, and is over after 12.",
       "live": {"min": [{"mul": ["entityTicksAfterAttack", 2]}, 24]}
-    }
+    },
+    "lungeFrame": {"@comment": "The lunge takes 16, to step back from.", "live": {"min": [{"mul": ["entityTicksAfterAttack", 2]}, 32]}}
   },
   "layers": [
     {
@@ -68,9 +69,14 @@
         {"when": {"and": ["animator.attacked", {"eq": ["layer.combo", 2]}]}, "then": "lunge", "do": [{"set": ["layer.combo", 0]}]}
       ],
       "select": [
-        {"when": {"lt": ["entityTicksAfterAttack", 12]}, "then": []},
         {
-          "when": {"and": [{"lt": ["entityTicksAfterAttack", 60]}, "animator.still"]},
+          "@comment": "The swing goes on until it is over: 16 ticks for the lunge, after which the combo is back at 0.",
+          "when": {"lt": ["entityTicksAfterAttack", {"if": [{"eq": ["layer.combo", 0]}, 16, 12]}]},
+          "then": []
+        },
+        {
+          "@comment": "Mo' Bends' own sword stance, underneath, relaxes at 60: by 70 it has settled, and it doesn't show.",
+          "when": {"and": [{"lt": ["entityTicksAfterAttack", 70]}, "animator.still"]},
           "then": [
             {"when": {"eq": ["layer.combo", 1]}, "then": "guard_swing_1"},
             {"when": {"eq": ["layer.combo", 2]}, "then": "guard_swing_2"},
@@ -87,7 +93,7 @@
       "nodes": {
         "through": {
           "core:fallthrough": {},
-          "@on": {"update": [{"@when": {"ge": ["entityTicksAfterAttack", 60]}, "set": ["layer.combo", 0]}]}
+          "@on": {"update": [{"@when": {"ge": ["entityTicksAfterAttack", 70]}, "set": ["layer.combo", 0]}]}
         },
         "swing_1": {
           "@comment": "Each swing: the arms from its clip, then the rest of the body from it too while the player stands. On the move the legs keep walking, the `_moving` clip has the hips' turn in the body, and the root is held straight: Mo' Bends' own sword combo goes on underneath, and its fifth hit spins it.",
@@ -219,7 +225,7 @@
                 "core:clip": {
                   "animationKey": "mobends_longsword:bends/animations/longsword_lunge.json",
                   "bones": ["rightArm", "rightForeArm", "leftArm", "leftForeArm", "rightHeldItem"],
-                  "frame": "animator.swingFrame"
+                  "frame": "animator.lungeFrame"
                 },
                 "@mirror": true
               },
@@ -228,7 +234,7 @@
                 "core:clip": {
                   "animationKey": "mobends_longsword:bends/animations/longsword_lunge.json",
                   "bones": ["body", "rightLeg", "rightForeLeg", "leftLeg", "leftForeLeg", "root"],
-                  "frame": "animator.swingFrame"
+                  "frame": "animator.lungeFrame"
                 },
                 "@mirror": true
               },
@@ -237,7 +243,7 @@
                 "core:clip": {
                   "animationKey": "mobends_longsword:bends/animations/longsword_lunge_moving.json",
                   "bones": ["body"],
-                  "frame": "animator.swingFrame"
+                  "frame": "animator.lungeFrame"
                 },
                 "@mirror": true
               },
@@ -252,7 +258,7 @@
                 "core:clip": {
                   "animationKey": "mobends_longsword:bends/animations/longsword_lunge.json",
                   "bones": ["head"],
-                  "frame": "animator.swingFrame"
+                  "frame": "animator.lungeFrame"
                 },
                 "@space": "pre",
                 "@mirror": true
@@ -347,7 +353,7 @@
                 "core:clip": {
                   "animationKey": "mobends_longsword:bends/animations/longsword_lunge.json",
                   "bones": ["rightArm", "rightForeArm", "leftArm", "leftForeArm", "rightHeldItem"],
-                  "frame": 24
+                  "frame": 32
                 },
                 "@mirror": true
               },
@@ -355,14 +361,14 @@
                 "core:clip": {
                   "animationKey": "mobends_longsword:bends/animations/longsword_lunge.json",
                   "bones": ["body", "rightLeg", "rightForeLeg", "leftLeg", "leftForeLeg", "root"],
-                  "frame": 24
+                  "frame": 32
                 },
                 "@mirror": true
               },
               {"core:rotate": {"bone": "body", "axis": "x", "angle": "layer.breath"}, "@space": "post"},
               {"core:rotate": {"bone": "head", "axis": "x", "angle": "entityHeadPitch"}, "@space": "override"},
               {
-                "core:clip": {"animationKey": "mobends_longsword:bends/animations/longsword_lunge.json", "bones": ["head"], "frame": 24},
+                "core:clip": {"animationKey": "mobends_longsword:bends/animations/longsword_lunge.json", "bones": ["head"], "frame": 32},
                 "@space": "pre",
                 "@mirror": true
               },
