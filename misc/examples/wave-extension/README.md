@@ -6,7 +6,7 @@ untouched. Unlike a type, an extension doesn't replace the player's animator, it
 top of it, so it combines with the player's own animation and with other extensions.
 
 * `assets/mobends_wave/bends/extensions/wave.json`: the extension. `type` is the id of the type it
-  extends; Mo' Bends' types' ids are their models' keys (`mobends:player`).
+  extends (`mobends:player`).
 * `assets/mobends_wave/bends/animators/wave.json`: the layer. Its selector chooses `wave` while the
   player stands still, and `through` otherwise: a `core:fallthrough` node, which poses nothing, so
   the player's own pose shows. The transitions between them fade between the waving arm and the

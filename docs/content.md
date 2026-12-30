@@ -49,7 +49,7 @@ vanilla (see [rendering.md](rendering.md)).
 
 ## Model Definitions (Mobs Without Code)
 
-A model definition names an entity, the vanilla model parts that become bones, optional parents
+A model definition names the vanilla model parts that become bones, optional parents
 and rest rotations, and *splits*: a vanilla box cut into segments along an axis, each a further
 bone with the matching strip of texture (how the quadrupeds get knees). From a definition the mod
 builds:

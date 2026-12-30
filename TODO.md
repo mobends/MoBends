@@ -116,9 +116,8 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       with versions around 1.8.9 (`["<", "1.10"]` holds here).
 - [ ] Take `misc/kumo-format.md`'s passages on it from `main`.
 - [ ] Once a shared type file for the polar bear has its `@when` on `main` and is copied here,
-      `SharedAssets.MISSING_ENTITY_CLASSES` and the polar bear's exception in `DefinedModelsTest`
-      (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
-      logged.
+      the polar bear's exception in `DefinedModelsTest` (`everyModelDefinitionIsUsed`) can go.
+      Check in the game that nothing about the polar bear is logged.
 
 ### [#473], [#518]: enterPose is posed as the node starts, clip modifiers reach part offsets, and an item smooths only what it writes
 
@@ -251,6 +250,14 @@ gives both spiders one switch. This needs no new `core` release.
       and model key in the lab. In game, turn off spiders and check that cave spiders still
       bend after a restart. Disable a pack's higher-priority type and check that the built-in
       type takes over on the same mob.
+
+### #557: Model definitions without `entity`
+
+Doesn't need a new `core`. On `main` the model definitions, the legacy pack's too, no longer have an
+`entity`. This branch already ignores it, so the copies here only carry it until the next one.
+
+- [ ] Copy the shared assets from #557 or a later commit on `main` (`misc/shared-assets.sh copy`), and
+      check that the build and the lab pass.
 
 ### [#486]: Asking which mods are installed
 

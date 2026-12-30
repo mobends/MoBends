@@ -38,9 +38,8 @@ branch (see *Shared assets* below):
   villager, a wither skeleton a skeleton of type 1, and the horses are told apart by type.
 - **Events and render state.** 1.8.9 posts ticks, input and config changes on FML's bus (`Events`
   registers a handler on both), and its render events don't carry partial ticks (`RenderPartialTicks`).
-- **Model definitions.** `SharedAssets` reads what the shared model definitions name as 1.8.9 has it:
-  `EntityZombieVillager` and `EntityWitherSkeleton` are `EntityZombie` and `EntitySkeleton` (the
-  variants `EntityIds` tells apart), and the `mobends:elytra` layer is left out.
+- **Model definitions.** `SharedAssets` reads what the shared model definitions name as 1.8.9 has it: the
+  `mobends:elytra` layer is left out.
 - **Gone.** The polar bear, the elytra, the tipped and spectral arrows, and GeckoLib (no 1.8.9 release).
   The polar bear's model ships as `main` has it, but no type file of the mod's names it.
 
