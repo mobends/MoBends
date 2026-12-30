@@ -27,9 +27,10 @@
   vanilla parts' rotations, offsets and scales, and the entity's own turn (a swimming body's tilt)
   through `root`, so that fades and smooths as `root` does. On 1.20.1, 1.21.1 and 26.3.
 - Poses for the trident, spyglass, goat horn, brush and crossbow. Drowned raise their tridents.
-- An axe combo and a stab for the trident and spear. Mining with them swings them as a tool.
-- Players, zombies and zombified piglins hold their spear out while charging with it. Zombies stab
-  with it, and with a trident.
+- An axe combo, and a stab for the trident and spear. Mining with an axe or a trident swings it as a
+  tool.
+- Players, zombies and zombified piglins hold their spear out while charging with it. Zombies attack
+  with a spear or a trident as in vanilla.
 - New use and attack actions and crossbow operations for packs. `mobends:attack_action: ["tool"]`
   still holds for axes, tridents and spears, so a pack that doesn't know `axe` and `stab` keeps
   swinging them. One that does asks for those before `tool`.
@@ -40,6 +41,8 @@
   one continued the current hit. Model definitions no longer take `attackComboTicks`, and a
   definition that still sets it loads with the key ignored.
 - Weapons stay held out while sprint-jumping, though not into water or an elytra flight.
+- The player's and the skeleton's animators now declare `attacked`, `mining`, `swingEnded` and
+  `sneakBent`. An animator that extends one of them can't declare those names itself.
 - Settings has a switch for each Mo' Bends type. Turn off a pack's type and the next matching
   type takes over. If none matches, the mob stays vanilla. Search by mob name or type id.
 - Husks, drowned, cave spiders and glow squid have their own switches, on by default. An extension
@@ -73,6 +76,7 @@
 
 - A trident, crossbow or other item used with a shield or a bow in the other hand is no longer held
   up like the shield or the bow.
+- `entityIsDrawingBow` no longer holds while another item is used with a bow in the other hand.
 - A shield in the off hand stays upright while drawing a bow, instead of cutting through the head.
 - `entityItemUseTicks` keeps counting while a crossbow is held drawn after it has loaded. It went
   back to 0 on 1.20.1 and 1.21.1.

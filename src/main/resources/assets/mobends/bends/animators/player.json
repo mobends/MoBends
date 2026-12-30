@@ -60,7 +60,10 @@
     "update": [
       {"@when": "animator.attacked", "set": ["animator.mining", {"sub": [1, "animator.swingEnded"]}]},
       {"@when": "animator.attacked", "set": ["animator.swingEnded", 0]},
-      {"@when": {"not": ["entityIsSwinging"]}, "set": ["animator.swingEnded", 1]}
+      {
+        "@when": {"or": [{"not": ["entityIsSwinging"]}, {"ge": ["entityTicksAfterAttack", 10]}]},
+        "set": ["animator.swingEnded", 1]
+      }
     ]
   },
   "layers": [

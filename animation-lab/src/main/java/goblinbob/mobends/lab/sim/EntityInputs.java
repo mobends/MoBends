@@ -52,8 +52,10 @@ public class EntityInputs
     public boolean leftHanded = false;
     /** The hand the item in use is held in. */
     public InteractionHand usedItemHand = InteractionHand.MAIN_HAND;
-    /** Ticks left of using the item (0 = not using; below 0, held past its use duration). */
+    /** Ticks left of using the item (0 = not using, unless {@link #usingItem}; below 0, held past its use duration). */
     public int useItemRemaining = 0;
+    /** Using an item, whatever {@link #useItemRemaining} says: for the tick it passes 0. */
+    public boolean usingItem = false;
     /** Ticks the item has been used so far. */
     public int ticksUsingItem = 0;
 
@@ -98,7 +100,9 @@ public class EntityInputs
         this.elytraTicks = fresh.elytraTicks;
         this.attack = fresh.attack;
         this.swingDuration = fresh.swingDuration;
+        this.usedItemHand = fresh.usedItemHand;
         this.useItemRemaining = fresh.useItemRemaining;
+        this.usingItem = fresh.usingItem;
         this.ticksUsingItem = fresh.ticksUsingItem;
         this.mainHand = fresh.mainHand;
         this.offHand = fresh.offHand;

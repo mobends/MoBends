@@ -219,11 +219,73 @@ class ItemPosesTest
     }
 
     @Test
+    void miningWithFatigueSwingsAsATool() throws Exception
+    {
+        Run run = run(80, (tick, in) -> {
+            in.mainHand = new ItemStack(Items.IRON_AXE);
+            in.swingDuration = 12;
+            in.attack = between(tick, 20, 70);
+        });
+        for (int f = 29; f < 70; f++) assertEquals("tool", run.actionNodes.get(f), "frame " + f);
+    }
+
+    /** On 26.x a spear can stab again two ticks before its last stab's swing ends. */
+    @Test
+    void aStabThatFollowsOneStillGoingIsNotMining() throws Exception
+    {
+        for (int apart : new int[] {13, 14, 15, 16})
+        {
+            Run run = run(100, (tick, in) -> {
+                in.mainHand = new ItemStack(Items.TRIDENT);
+                in.swingDuration = 15;
+                in.attack = tick >= 20 && tick < 20 + 4 * apart && (tick - 20) % apart == 0;
+            });
+            assertFalse(run.actionNodes.contains("tool"), "stabs " + apart + " ticks apart: " + run.actionNodes);
+            assertEquals("stab", run.actionNodes.get(22 + 3 * apart), "the last of the stabs " + apart + " ticks apart");
+        }
+    }
+
+    @Test
+    void anItemUsedInTheOffHandIsHeldUpByIt() throws Exception
+    {
+        for (boolean left : new boolean[] {false, true})
+        {
+            Run run = aiming(Items.BOW, (tick, in) -> {
+                in.leftHanded = left;
+                in.offHand = new ItemStack(Items.SPYGLASS);
+                in.usedItemHand = InteractionHand.OFF_HAND;
+            });
+            assertEquals(left ? "spyglass_right" : "spyglass_left", run.actionNodes.get(USE_TICKS - 1));
+        }
+    }
+
+    @Test
+    void onlyTheBowInUseCountsAsDrawingIt() throws Exception
+    {
+        for (InteractionHand used : InteractionHand.values())
+        {
+            Scenario scenario = new Scenario(EntityKind.PLAYER, "drawing", PlayerRuns.FPS, 20, (tick, in) -> {
+                in.mainHand = new ItemStack(Items.BOW);
+                in.offHand = new ItemStack(Items.SHIELD);
+                in.usedItemHand = used;
+                in.useItemRemaining = 72000 - tick;
+                in.ticksUsingItem = tick;
+            });
+            KumoSession session = new KumoSession(scenario, KumoSession.loadAnimator(Animators.forKind(EntityKind.PLAYER)));
+            for (int f = 0; f < scenario.frameCount(); f++) session.step();
+            assertEquals(used == InteractionHand.MAIN_HAND, session.data.isDrawingBow(), "using the " + used);
+        }
+    }
+
+    @Test
     void aLoadedCrossbowInTheOtherHandLeavesTheCombosAlone() throws Exception
     {
+        for (boolean left : new boolean[] {false, true})
         for (Item item : new Item[] {Items.IRON_SWORD, Items.IRON_AXE})
         {
+            String aimed = left ? "crossbow_aim_right" : "crossbow_aim_left";
             Scenario.InputScript attacks = (tick, in) -> {
+                in.leftHanded = left;
                 in.mainHand = new ItemStack(item);
                 in.attack = tick == 30 || tick == 45 || tick == 60;
             };
@@ -233,8 +295,8 @@ class ItemPosesTest
                 in.offHand = loadedCrossbow();
             });
             assertEquals(names.subList(0, 3), combo(with, names), item + " with a loaded crossbow in the other hand");
-            assertEquals("crossbow_aim_left", with.actionNodes.get(25), "before the attacks");
-            assertEquals("crossbow_aim_left", with.actionNodes.get(119), "after the combo");
+            assertEquals(aimed, with.actionNodes.get(25), "before the attacks");
+            assertEquals(aimed, with.actionNodes.get(119), "after the combo");
         }
     }
 
@@ -346,11 +408,33 @@ class ItemPosesTest
             in.mainHand = new ItemStack(Items.CROSSBOW);
             if (tick < 10) return;
             // up to 1.21.1 its use duration is 3 ticks more than the 25 it takes to load
-            in.useItemRemaining = 28 - (tick - 10) == 0 ? -1 : 28 - (tick - 10);
+            in.usingItem = true;
+            in.useItemRemaining = 28 - (tick - 10);
             in.ticksUsingItem = tick - 10;
         });
-        double moved = armTurn(run, 36, run, 59, "leftArm");
-        assertTrue(moved < 5, "the pulling arm let go by " + moved + " degrees");
+        for (int f = 37; f < 60; f++)
+        {
+            assertEquals("crossbow_right", run.actionNodes.get(f), "frame " + f);
+            double moved = armTurn(run, 36, run, f, "leftArm");
+            assertTrue(moved < 5, "the pulling arm let go by " + moved + " degrees, frame " + f);
+        }
+    }
+
+    @Test
+    void glidingDropsTheSwordsStance() throws Exception
+    {
+        Run run = run(50, (tick, in) -> {
+            in.mainHand = new ItemStack(Items.IRON_SWORD);
+            in.forwardSpeed = 0.28;
+            in.sprinting = true;
+            in.attack = tick == 5;
+            in.jump = tick == 20;
+            if (tick < 24) return;
+            in.elytraTicks = tick - 23;
+            in.noGravity = true;
+        });
+        assertEquals("stance_sprint", run.actionNodes.get(22));
+        assertEquals("sword_idle", run.actionNodes.get(34), run.actionNodes.toString());
     }
 
     @Test

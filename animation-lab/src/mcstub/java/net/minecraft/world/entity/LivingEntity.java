@@ -23,6 +23,8 @@ public class LivingEntity extends Entity {
     private InteractionHand usedItemHand = InteractionHand.MAIN_HAND;
     /** Lab: set by the script, as the game counts them down while an item is used. */
     public int useItemRemaining;
+    /** Lab: set by the script. A flag of its own, as in the game: {@link #useItemRemaining} can run down to 0 and below while the item is held in use. */
+    public boolean usingItem;
     /** Lab: set by the script (the game works it out from the item's use duration and {@link #useItemRemaining}). */
     public int ticksUsingItem;
     /** Lab: set by the script, as the game counts them while the entity glides; it glides while they count. */
@@ -104,7 +106,7 @@ public class LivingEntity extends Entity {
     }
 
     public boolean isUsingItem() {
-        return useItemRemaining != 0;
+        return usingItem;
     }
 
     /** The item being used, or nothing. */

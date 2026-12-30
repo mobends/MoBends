@@ -900,15 +900,19 @@ function prop(name: string, value: string | null = null): Obj {
 // An action bit's slideY() over a base layer that re-slides the same vector restarts every
 // frame; the core detects the conflicting write and restarts the slide, so SLIDE is exact.
 const tAA = "entityTicksAfterAttack";
-// A swing that starts while the last one is still going is mining, or something like it: vanilla
-// starts it over halfway through for as long as the button is held. An axe or a trident then swings
-// as a tool, until the next swing that starts from rest; its attack would start over every few ticks.
-// "swinging" can come true some frames before the count drops, so it is noted when the swing ends.
+// A swing that starts soon after the last one, while that is still going, is mining, or something like
+// it: vanilla starts it over halfway through (after 3 or 4 ticks, 7 with Mining Fatigue III) for as long
+// as the button is held. An axe or a trident then swings as a tool, until the next swing that starts from
+// rest; its attack would start over every few ticks. A spear's swing outlasts its cooldown (13 ticks at
+// least), so a stab can follow another that is still going: past MINING_TICKS it counts as ended.
+// "swinging" can come true some frames before the count drops, so it is noted when the swing ends. Not
+// from entitySwingProgress, which runs up to 1 in the tick a held swing starts over.
+const MINING_TICKS = 10;
 const attackDefinitions = { attacked: live({ decreased: [tAA] }), mining: variable(0), swingEnded: variable(1) };
 const attackUpdate = [
   set("animator.mining", { sub: [1, "animator.swingEnded"] }, "animator.attacked"),
   set("animator.swingEnded", 0, "animator.attacked"),
-  set("animator.swingEnded", 1, NOT(state("entityIsSwinging"))),
+  set("animator.swingEnded", 1, OR(NOT(state("entityIsSwinging")), cmp(tAA, ">=", MINING_TICKS))),
 ];
 const attacked = "animator.attacked";
 const mining = cmp("animator.mining", "==", 1);

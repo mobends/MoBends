@@ -176,6 +176,7 @@ public class ScriptedEntity
         e.setItemInHand(InteractionHand.OFF_HAND, in.offHand);
         e.setUsedItemHand(in.usedItemHand);
         e.useItemRemaining = in.useItemRemaining;
+        e.usingItem = in.useItemRemaining != 0 || in.usingItem;
         e.ticksUsingItem = in.ticksUsingItem;
         e.setHealth(in.health);
         if (in.riding)

@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LadderBlock;
@@ -315,13 +314,7 @@ public abstract class LivingEntityData<E extends LivingEntity> extends EntityDat
     }
 
     public boolean isDrawingBow() {
-        if (entity.getUseItemRemainingTicks() > 0) {
-            return isBow(entity.getMainHandItem()) || isBow(entity.getOffhandItem());
-        }
-        return false;
-    }
-
-    private static boolean isBow(ItemStack stack) {
-        return !stack.isEmpty() && stack.getUseAnimation() == UseAnim.BOW;
+        // The item in use alone: the other hand can hold a bow too.
+        return entity.isUsingItem() && entity.getUseItem().getUseAnimation() == UseAnim.BOW;
     }
 }
