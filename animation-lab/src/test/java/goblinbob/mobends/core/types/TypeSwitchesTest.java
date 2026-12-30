@@ -9,6 +9,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.Squid;
 import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.monster.Zombie;
@@ -103,6 +105,37 @@ class TypeSwitchesTest {
     }
 
     @Test
+    void theSelectorAloneDecidesWhichMobsAModelIsFor() {
+        types.add(new TypeFile("pack", JsonParser.parseString("""
+                {"formatVersion":2, "id":"pack:pig", "model":"mobends:zombie",
+                 "selector":{"core:entity_type":["minecraft:pig"]}}
+                """), true));
+        assertSame(type("pack:pig"), registry.select(new Pig(world)).type());
+        assertSame(type("mobends:zombie").getModel(), registry.select(new Pig(world)).model());
+        assertSame(type("mobends:zombie"), registry.select(new Zombie(world)).type());
+        assertNull(registry.select(new Cow(world)), "no type selects the cow");
+    }
+
+    @Test
+    void aModelsKeyIsThePathOfItsFile() {
+        assertEquals("mobends:zombie", type("mobends:zombie").getModel().key());
+        assertEquals("mobends:iron_golem", type("mobends:villager_golem").getModel().key());
+        assertSame(type("mobends:zombie_pigman").getModel(), registry.modelByKey("mobends:pig_zombie"));
+    }
+
+    @Test
+    void aTypeThatNamesNoMobIsPreviewedOnOneOfItsModels() {
+        types.add(new TypeFile("pack", JsonParser.parseString("""
+                {"formatVersion":2, "id":"a:notch", "model":"mobends:player", "selector":{"core:player_name":["Notch"]}}
+                """), false));
+        types.add(new TypeFile("pack", JsonParser.parseString("""
+                {"formatVersion":2, "id":"a:newer", "model":"mobends:zombie", "selector":{"core:entity_type":["minecraft:not_yet"]}}
+                """), false));
+        assertEquals("minecraft:player", type("a:notch").previewEntityId().toString());
+        assertNull(type("a:newer").previewEntityId(), "a mob this version doesn't have isn't shown as another");
+    }
+
+    @Test
     void aChangingSelectorCannotBringADisabledTypeBack() {
         types.add(new TypeFile("pack", JsonParser.parseString("""
                 {"formatVersion":2, "id":"pack:slim", "model":"mobends:player",
@@ -112,7 +145,7 @@ class TypeSwitchesTest {
         EntityType slim = type("pack:slim");
         EntityType normal = type("mobends:player");
         assertSame(normal, registry.select(player).type());
-        assertSame(slim, slim.selectionFor(player).type(), "the Settings preview uses its own type");
+        assertSame(slim, slim.selection().type(), "the Settings preview uses its own type");
         player.skin = new PlayerSkin(PlayerSkin.Model.SLIM);
         assertSame(slim, registry.select(player).type());
         registry.setEnabled(slim, false);

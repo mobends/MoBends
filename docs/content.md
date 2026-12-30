@@ -52,7 +52,7 @@ vanilla (see [rendering.md](rendering.md)).
 
 ## Model Definitions (Mobs Without Code)
 
-A model definition names an entity, the vanilla model parts that become bones, optional parents
+A model definition names the vanilla model parts that become bones, optional parents
 and rest rotations, and *splits*: a vanilla box cut into segments along an axis, each a further
 bone with the matching strip of texture (how the quadrupeds get knees). From a definition the mod
 builds:
@@ -79,11 +79,11 @@ which mutate the copy by the same definition and pose it as the mob is.
 Definitions name Minecraft's classes and fields as 1.12 did, on every version; `VanillaNames`
 translates them to the version's own (on Fabric, those are renamed outside development, so they're
 never looked up by name). Mods' names are their own, and loaders don't rename them, so a mod's
-entity or model is named by its full class name and its fields by their names, found by
-reflection. An entity can also be named by its registry id (`minecraft:fox`), or a list of them,
-which works for any mob, those added after 1.12 too; and a bone's part by its path in the model's
-part tree (`part`), which works for any model. So a mob 1.12 never had takes a definition with
-ids, no `model`, and parts by path. See *Field names* in `misc/kumo-format.md`.
+model is named by its full class name and its fields by their names, found by reflection. A
+bone's part can also be named by its path in the model's part tree (`part`), which works for any
+model. So a mob 1.12 never had takes a definition with no `model`, and parts by path. Which mobs
+get the model is only up to the selectors of the types that name it. See *Field names* in
+`misc/kumo-format.md`.
 
 ### One format for every version
 

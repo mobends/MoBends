@@ -41,7 +41,6 @@ public class DanceExtensionTest
     @Test
     void theExtensionsTargetTheCowAndTheChicken() throws Exception
     {
-        // A shipped mob's type id is its model's key: "mobends:" + its entity's registry name.
         assertEquals("mobends:cow", extension("cow").type);
         assertEquals("mobends:chicken", extension("chicken").type);
         assertEquals(extension("cow").animator, extension("chicken").animator, "one dance for both");

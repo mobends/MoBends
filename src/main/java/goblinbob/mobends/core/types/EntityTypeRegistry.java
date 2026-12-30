@@ -78,8 +78,8 @@ public final class EntityTypeRegistry {
             if (winner == null) {
                 return null;
             }
-            Selection selection = winner.selectionFor(entity);
-            return selection == null || selection.model() == null ? null : selection;
+            Selection selection = winner.selection();
+            return selection.model() == null ? null : selection;
         }
     }
 
@@ -103,7 +103,7 @@ public final class EntityTypeRegistry {
         List<EntityType> matched = new ArrayList<>();
         List<EntityType> unstable = new ArrayList<>();
         for (EntityType type : types.values()) {
-            if (!type.isEnabled() || type.selectionFor(entity) == null) {
+            if (!type.isEnabled()) {
                 continue;
             }
             if (!type.isStable()) {
@@ -165,17 +165,17 @@ public final class EntityTypeRegistry {
         ensureLoaded();
         List<EntityType> choices = new ArrayList<>();
         for (EntityType type : types.values()) {
-            if (type.isEnabled() && type.getModel() == defined && type.selectionFor(entity) != null) {
+            if (type.isEnabled() && type.getModel() == defined) {
                 choices.add(type);
             }
         }
         choices.sort(TypeOrder.PRECEDENCE);
         for (EntityType type : choices) {
             if (type.matches(entity)) {
-                return type.selectionFor(entity);
+                return type.selection();
             }
         }
-        return choices.isEmpty() ? null : choices.get(0).selectionFor(entity);
+        return choices.isEmpty() ? null : choices.get(0).selection();
     }
 
     /** Change the winner immediately, including for entities whose stable selector was already cached. */

@@ -1179,7 +1179,6 @@ From the definition the mod builds the data class (`DefinedEntityData`), the mut
 ```json
 {
   "formatVersion": 2,
-  "entity": "net.minecraft.entity.passive.EntityCow",
   "model": "net.minecraft.client.model.ModelQuadruped",
   "animator": "mobends:bends/animators/quadruped.json",
   "childScale": 0.5,
@@ -1206,8 +1205,9 @@ The chicken's definition also declares the values its animator reads, over the e
 |---|---|
 | `formatVersion` | `2` (the index, `{"formatVersion": 2, "models": [...]}`, has one too) |
 | `extends` | another model definition (`mobends:bends/models/zombie.json`) this one is, with its own on top: a bone of the same name replaces the other's where it stands and new ones come after; `@define` adds names (declaring one the other declares is an error); each `@on` list runs the other's statements first; `components`, `layers`, `childBones`, `smoothing`, `renderer` and `options` merge key by key; anything else is its own if it has it. The zombie villager and the zombie pigman extend the zombie, the wither skeleton the skeleton. A chain with a resource pack's file in it is untrusted |
-| `entity` | the entities it's for: a registry id (`minecraft:fox`), the entities of that type alone, or a class, those of that class and its subclasses (Minecraft's by its 1.12 name, a mod's by its full name); or a list of them (`["minecraft:zombie", "minecraft:husk"]`), any of which may name an entity. Names this version doesn't know are skipped (see *Field names*). `model` (optional) bends only models of that class and its subclasses, named as a class is |
-| `animator` | the animator asset; `key` / `unlocalizedName` override the registry's |
+| `model` | optional: only models of this class and its subclasses are bent, Minecraft's named by its 1.12 name, a mod's by its full name (see *Field names*); an entity drawn with another model stays vanilla. Without it, any model is bent |
+| `animator` | the animator asset |
+| `key`, `unlocalizedName` | optional: `key` names the model's key, in place of its file's path (see *Model keys*); `unlocalizedName` is read by 1.12.2 only |
 | `bones[].vanilla` | the model's part the bone takes over: `part` is its path in the model's part tree (`body/left_arm`), for any model; `field` is the model's field holding it, a vanilla model's by its 1.12 name, a mod's model's by its own (see *Field names* below), and `element` its index for array fields. `index` (1.12's position in the model's box list) is read but has nothing to stand for in the modern versions. |
 | `bones[].parent` | renders the bone inside another one; `position` is then relative to the parent. The parent can be a segment of a split bone (a hand hanging from `rightForeArm`), whose point is where its cut puts it. A stand-in takes the vanilla slot: it draws nothing, but what vanilla does through the field reaches the bone (its visibility, such as a player's skin-part toggles, and `postRender`, where vanilla attaches held items and hats) |
 | `bones[].inheritRotation` | `false`: the bone sits where its parent puts it, but doesn't turn with it: its rotation is relative to the model (the whole entity), not to the parent. A biped's head, which looks where the entity looks however the body bends: a `pre` rotation of it turns it about the model's axes. Only for a bone with a `parent`; default `true` |
@@ -1276,11 +1276,6 @@ has are its own, and on Fabric they are renamed outside development, so a pack w
 version's names would work in one place and not another. Mods' names are their own, and loaders
 don't rename them. So:
 
-* **an entity** (`entity`) is named by its registry id (`minecraft:fox`, `mymod:my_mob`), which
-  no version or loader changes: the way to name a mob added after 1.12, which has no 1.12 name. Or
-  by its class: Minecraft's by its 1.12 name (`net.minecraft.entity.passive.EntityCow`), which
-  `VanillaNames` translates, which covers its subclasses as 1.12's did (`EntityZombie` the husk and
-  the drowned); another mod's by its full name. Mo' Bends 1.12.2 reads only a single class name.
 * **a model** (`model`) is Minecraft's by its 1.12 name (`net.minecraft.client.model.ModelBiped`),
   which `VanillaNames` translates; another mod's by its full name
   (`com.example.mymod.client.MyMobModel`), loaded as is. A `net.minecraft.` name is never loaded as
@@ -1343,7 +1338,7 @@ Java addon is needed unless it brings its own operations or drivers.
 | `@when` | optional: a condition known when the file loads, as a model definition's variants have (see `@variants`): constants and constant operations only, such as `core:minecraft_version`. While it doesn't hold, the type is left out as if its file weren't there, and its model isn't read. For a mob some Minecraft versions don't have |
 
 A type for a mob that only some Minecraft versions have says so with `@when`, so the versions without
-it don't try to read a model of an entity class they don't have. The polar bear came in 1.10:
+it don't list it in the Mo' Bends menu. The polar bear came in 1.10:
 
 ```json
 {
@@ -1355,17 +1350,17 @@ it don't try to read a model of an entity class they don't have. The polar bear 
 }
 ```
 
-A type applies to an entity only if its model fits the entity's class (the definition's
-`entity`): a type for a class never gives its model to another mob, whatever its selector says. A
-`vanilla` type fits any entity. Which entities get a model is the selector's to say: a definition
-for `EntityZombie` accepts the husk and the drowned. The `mobends:husk` type names
-`"model": "mobends:zombie"` and selects only `{"core:entity_type": ["minecraft:husk"]}`. Another
-mod's subclass of a vanilla mob bends only if a type names it. To give a mob another model, a pack
-replaces its type (the same id) or adds one that takes precedence.
+Which entities get a model is the selector's alone to say: a model definition doesn't name the
+entities it's for. The `mobends:husk` type names `"model": "mobends:zombie"` and selects
+`{"core:entity_type": ["minecraft:husk"]}`. Another mod's subclass of a vanilla mob bends only if a
+type names it. Give a type a selector its model fits: an entity it holds for whose renderer draws
+another model than the definition's `model` stays vanilla, even if another type also holds for it,
+and one without the fields the definition's `@define` reads isn't animated (an error says so). To give
+a mob another model, a pack replaces its type (the same id) or adds one that takes precedence.
 
 **Model keys.** A model a type file names by path gets a **key**: the definition's namespace, and
-its `key` or else the entity's id (`mobends:player`, `mobends:zombie`, `mobends:cow`; an entity of
-another mod than Minecraft keeps its namespace in the path, `mobends:othermod/beast`). Another
+its `key` or else the path of its file in `bends/models/` (`mobends:bends/models/zombie.json` is
+`mobends:zombie`, `yourmod:bends/models/sea/crab.json` is `yourmod:sea/crab`). Another
 type names it by that key, whichever pack's type file named it by path, read before or after its
 own: every type file is read, and every model one names by path made, before any key is looked
 up. Types using the same model share its model options. Each type's own options, extensions,
@@ -1401,8 +1396,9 @@ again every frame, and an entity can change type mid-life. Its data is then made
 type's factory.
 
 Settings shows one row per loaded type, even if its selector matches several mobs. The menu
-uses the first known `core:entity_type` id outside a `not` for the preview, falling back to the
-model's first known mob. The preview shows that row's animator even if another type would win.
+uses the first known `core:entity_type` id outside a `not` for the preview, or, if the selector names
+no mob, one another type of the same model selects. The preview shows that row's animator even if
+another type would win.
 
 ## Precedence
 
