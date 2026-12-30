@@ -154,10 +154,10 @@ forge-1.8.9              Mo' Bends 2.X for Minecraft 1.8.9
   instead, and for 1.8.9 off `forge-1.8.9`; each one's CONTRIBUTING.md describes how its version is
   built and released.
 - Title a pull request `<type>: <summary>` (`feat`, `fix`, `docs`, …). If it targets a legacy version's
-  branch, add that Minecraft version as the scope:
+  branch, add the version from the branch name as the scope:
   - a feature targeting `main`: `feat: Foo bar`
   - a fix targeting `main`: `fix: Foo bar`
-  - a feature targeting `forge-1.12`: `feat(1.12.2): Foo bar`
+  - a feature targeting `forge-1.12`: `feat(1.12): Foo bar`
   - a fix targeting `forge-1.8.9`: `fix(1.8.9): Foo bar`
 - CI builds every node and runs the `core/` tests and the animation lab. All of them must pass.
 - Nothing goes straight to `main`: every change is a pull request. Keep its description stupidly
