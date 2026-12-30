@@ -73,6 +73,7 @@
 
 - A trident, crossbow or other item used with a shield or a bow in the other hand is no longer held
   up like the shield or the bow.
+- A shield in the off hand stays upright while drawing a bow, instead of cutting through the head.
 - `entityItemUseTicks` keeps counting while a crossbow is held drawn after it has loaded. It went
   back to 0 on 1.20.1 and 1.21.1.
 - One attack no longer plays more than once when the swing lasts longer, as on 26.x or with

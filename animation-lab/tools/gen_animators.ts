@@ -627,13 +627,15 @@ for (const side of ["right", "left"]) {
   const h = side === "right" ? 1 : -1, other = side === "right" ? "left" : "right";
   const at = (fwd: number, inward: number, up: number) => ahead(side, fwd, inward, up);
   const otherAt = (fwd: number, inward: number, up: number) => ahead(other, fwd, inward, up);
+  // what the off hand holds (a shield) lies along the flank, clear of the head and the floor
+  const alongFlank = rotations(["X", -10]);
   const clipOf = (name: string, bones: Record<string, Quaternion>) => poseClip(join(CLIPS, "player", `crawl_${name}_${side}.json`), bones);
   clipOf("eat", { ...armBones(side, { along: vmix([0.12, sideOut(side)], [0.93, FWD], [0.35, CEILING]), front: vmix([1, sideIn(side)], [0.12, FWD]), fore: -50 }),
                   [side + "HeldItem"]: rotations() });
   clipOf("bow", {
     [side + "Arm"]: mul(rotations(["Y", 50 * h], ["X", -25]), upright(rotations(["X", -90], ["Y", 3 * h]))),
     [side + "ForeArm"]: rotations(), [side + "HeldItem"]: rotations(),
-    ...armBones(other, reach(otherAt(2.1, -2.9, 1.7), otherAt(7.5, -1.2, 3))), [other + "HeldItem"]: rotations() });
+    ...heldAs(other, reach(otherAt(2.1, -2.9, 1.7), otherAt(7.5, -1.2, 3)), alongFlank) });
   const shield = upright(rotations(["X", -54], ["Y", -30 * h]));
   const shieldArm = mul(rotations(["X", -35]), shield), shieldFore = rotations(["X", -10]);
   clipOf("shield", { [side + "Arm"]: shieldArm, [side + "ForeArm"]: shieldFore, [side + "HeldItem"]: mul(conj(mul(shieldArm, shieldFore)), mul(rotations(["X", -50]), shield)) });
@@ -649,8 +651,7 @@ for (const side of ["right", "left"]) {
   const pullFrom = reach(otherAt(3.8, -0.8, 1.2), otherAt(9.5, -0.5, 1.5)), pullTo = reach(otherAt(1.5, -3.2, 2), otherAt(6.5, -1.5, 4));
   sampledClip(join(CLIPS, "player", `crawl_crossbow_${side}.json`), (t) => ({
     ...heldAs(side, loading, rotations(["X", -55.6], ["Y", -45.8 * h])),
-    ...armBones(other, { along: vmix([1 - t, pullFrom.along], [t, pullTo.along]), front: vmix([1 - t, pullFrom.front], [t, pullTo.front]), fore: pullFrom.fore + (pullTo.fore - pullFrom.fore) * t }),
-    [other + "HeldItem"]: rotations() }), 10, 1, false);
+    ...heldAs(other, { along: vmix([1 - t, pullFrom.along], [t, pullTo.along]), front: vmix([1 - t, pullFrom.front], [t, pullTo.front]), fore: pullFrom.fore + (pullTo.fore - pullFrom.fore) * t }, alongFlank) }), 10, 1, false);
 }
 
 // --- locomotion nodes shared with bipeds, plus the player's head override while attacking -----------
@@ -1110,6 +1111,7 @@ function useNodes(): Record<string, Obj> {
   for (const [side, h] of [["right", 1], ["left", -1]] as const) {
     const [arm, other] = side === "right" ? ["rightArm", "leftArm"] : ["leftArm", "rightArm"];
     const [fore, otherFore] = [arm.replace("Arm", "ForeArm"), other.replace("Arm", "ForeArm")];
+    const otherSide = side === "right" ? "left" : "right";
     const eatSamples = range(65).map((k) => k / 64);
     curveClip(join(CLIPS, "player", `eat_arm_${side}.json`), (b) => ({ [arm]: rotations(["X", b * -80], ["Z", 45 * b * h]) }), eatSamples, 1);
     cycleClip(join(CLIPS, "player", `eat_head_${side}.json`), (p) => ({ head: rotations(["X", mcCos(p) * 5], ["Y", 15 * h]) }));
@@ -1141,6 +1143,9 @@ function useNodes(): Record<string, Obj> {
       drv(other, "X", "entityHeadPitch", { offset: -90, min: -160 }),
       withSmoothing(drv(fore, "X", null, { const: 0, space: "override" }), { [fore]: 1 }),
       drv(otherFore, "X", "node.aimedBowTicks", { scale: -3, space: "override" }),
+      // what the off hand holds (a shield) stays upright, as vanilla has it: turned back by the arm's roll and the elbow's bend
+      withSmoothing(drv(`${otherSide}HeldItem`, "Y", null, { const: -80 * h, space: "override" }), { [`${otherSide}HeldItem`]: 2 }),
+      drv(`${otherSide}HeldItem`, "X", "node.aimedBowTicks", { scale: 3 }),
     ], { define: { aimedBowTicks: live({ min: ["entityItemUseTicks", 15] }) } });
     nodes[`shield_${side}`] = poseNode([
       drv(arm, "Y", "node.bringUp", { scale: -45 * h, space: "override" }),

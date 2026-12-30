@@ -2298,6 +2298,15 @@
               {
                 "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["node.aimedBowTicks", -3]}},
                 "@space": "override"
+              },
+              {
+                "core:rotate": {"bone": "leftHeldItem", "axis": "y", "angle": -80},
+                "@space": "override",
+                "@smoothing": {"leftHeldItem": 2}
+              },
+              {
+                "core:rotate": {"bone": "leftHeldItem", "axis": "x", "angle": {"mul": ["node.aimedBowTicks", 3]}},
+                "@space": "pre"
               }
             ]
           }
@@ -2683,6 +2692,15 @@
               {
                 "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"mul": ["node.aimedBowTicks", -3]}},
                 "@space": "override"
+              },
+              {
+                "core:rotate": {"bone": "rightHeldItem", "axis": "y", "angle": 80},
+                "@space": "override",
+                "@smoothing": {"rightHeldItem": 2}
+              },
+              {
+                "core:rotate": {"bone": "rightHeldItem", "axis": "x", "angle": {"mul": ["node.aimedBowTicks", 3]}},
+                "@space": "pre"
               }
             ]
           }

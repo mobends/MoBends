@@ -277,6 +277,50 @@ class ItemPosesTest
         }
     }
 
+    private static float[] about(int axis, double degrees)
+    {
+        float[] q = {0, 0, 0, (float) Math.cos(Math.toRadians(degrees) / 2)};
+        q[axis] = (float) Math.sin(Math.toRadians(degrees) / 2);
+        return q;
+    }
+
+    /** How the last frame draws what a hand holds, turned with the body and the arm. */
+    private static float[] drawnItem(Run run, String side)
+    {
+        FramePose last = run.frames.get(run.frames.size() - 1);
+        return times(times(drawnArm(run, side + "Arm"), last.bones.get(side + "ForeArm").r), last.bones.get(side + "HeldItem").r);
+    }
+
+    @Test
+    void aShieldInTheOffHandStaysClearOfTheHeadWhileDrawing() throws Exception
+    {
+        for (boolean left : new boolean[] {false, true})
+        {
+            String offSide = left ? "right" : "left";
+            Run standing = aiming(Items.BOW, (tick, in) -> {
+                in.leftHanded = left;
+                in.offHand = new ItemStack(Items.SHIELD);
+            });
+            // vanilla's off arm points ahead, turned 0.5 radians towards the bow, and holds the shield straight
+            float[] vanilla = times(about(1, Math.toDegrees(left ? -0.5 : 0.5)), about(0, -90));
+            double off = angleBetween(vanilla, drawnItem(standing, offSide));
+            assertTrue(off < 5, "standing, the shield is " + off + " degrees off vanilla's, left-handed: " + left);
+
+            for (Item item : new Item[] {Items.BOW, Items.CROSSBOW})
+            {
+                Run crawling = aiming(Items.BOW, (tick, in) -> {
+                    in.leftHanded = left;
+                    in.mainHand = new ItemStack(item);
+                    in.offHand = new ItemStack(Items.SHIELD);
+                    in.crawling = true;
+                });
+                // lying down, it's held as a lowered arm holds it standing: on its side, along the flank
+                off = angleBetween(about(0, -100), drawnItem(crawling, offSide));
+                assertTrue(off < 5, "crawling with " + item + ", the shield is " + off + " degrees off the flank, left-handed: " + left);
+            }
+        }
+    }
+
     @Test
     void sneakingKeepsTheAim() throws Exception
     {
