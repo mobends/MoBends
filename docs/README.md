@@ -30,6 +30,10 @@ directly, so reobfuscation renames them. It also writes the generated section of
 `META-INF/accesstransformer.cfg`, below a marker line. `DefinedFields` looks a field up there first,
 then by reflection, which is how modded entities' and models' fields are found.
 
+Only an entity's own numbers have accessors. The other fields a `field` path can reach (booleans, the
+objects it goes through and what those hold) are read by reflection under their SRG names, which the same
+task writes to the resource `core/vanilla/vanilla_fields.txt` (`VanillaFieldNames`).
+
 Run it again after changing the Minecraft, Forge or mappings version: the build fails until you do
 (`checkVanillaFields`). Run `./gradlew compileJava` once before it, so Loom prepares the jar it reads.
 
