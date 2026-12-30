@@ -80,7 +80,6 @@ final class TypeFiles
             {
                 EntityBenderRegistry.instance.registerTypeBender(model);
                 model.setTypeId(definition.id);
-                model.setResourcePack(file.resourcePack);
             }
         }
         return new Read(file, definition, model);
@@ -111,7 +110,7 @@ final class TypeFiles
         ISelectorCondition selector = definition.selector == null ? null : SelectorExpression.compile(definition.selector);
         ResourceLocation animator = definition.animator == null ? null : new ResourceLocation(definition.animator);
         OptionSet options = KumoOptions.INSTANCE.declare(definition.id, definition.options);
-        return new EntityType(definition.id, read.file.source, selector, definition.specificity(), model, vanilla, animator, options);
+        return new EntityType(definition.id, read.file.source, selector, definition.specificity(), model, vanilla, animator, options, read.file.resourcePack);
     }
 
     /** The extension an extension file describes, with its rank; null if its {@code @when} leaves it out. */

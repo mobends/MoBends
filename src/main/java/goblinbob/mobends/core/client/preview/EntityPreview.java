@@ -5,6 +5,8 @@ import goblinbob.mobends.core.compat.RenderPartialTicks;
 import goblinbob.mobends.core.compat.Living;
 import goblinbob.mobends.core.Core;
 import goblinbob.mobends.core.bender.EntityBender;
+import goblinbob.mobends.core.types.EntityType;
+import goblinbob.mobends.core.types.EntityTypeRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityOtherPlayerMP;
 import net.minecraft.client.renderer.GlStateManager;
@@ -24,10 +26,11 @@ import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
- * A bender's mob, animated in a frame of the Settings window: the one that stands for the bender
- * (see {@link EntityBender#getMob}; the player's own copy for players), standing in a
+ * A type's mob, animated in a frame of the Settings window: the one that stands for the type
+ * (see {@link EntityType#getMob}; the player's own copy for players), standing in a
  * {@link PreviewWorld}, drawn orthographically from three quarters above and fit to the frame by its hitbox. It idles, or walks in place while
  * {@link #tick(boolean) asked to}, and carries an arm swing through when made to swing. A mob that
  * can't be made or drawn shows its spawn egg instead.
@@ -45,7 +48,11 @@ public class EntityPreview
 
     @Nullable
     private final PreviewWorld world;
-    private final EntityBender<?> bender;
+    /** What it shows, for the log. */
+    private final String name;
+    @Nullable
+    private final ResourceLocation mob;
+    private final Function<EntityLivingBase, EntityTypeRegistry.Selection> selection;
     /** Called with the entity once it is made, before it is first drawn. */
     private final Consumer<EntityLivingBase> setUp;
 
@@ -56,17 +63,31 @@ public class EntityPreview
     @Nullable
     private ItemStack fallbackIcon;
 
-    /** @param world Where the mob stands; null to always show the fallback. */
-    public EntityPreview(@Nullable PreviewWorld world, EntityBender<?> bender)
+    /**
+     * The type's own animation, even where its selector doesn't hold for the preview (a type for one player's name).
+     *
+     * @param world Where the mob stands; null to always show the fallback.
+     */
+    public EntityPreview(@Nullable PreviewWorld world, EntityType type)
     {
-        this(world, bender, entity -> {});
+        this.world = world;
+        this.name = type.getId();
+        this.mob = type.getMob();
+        this.selection = entity -> type.selection();
+        this.setUp = entity -> {};
     }
 
-    /** @param setUp Called with the entity once it is made, before it is first drawn. */
+    /**
+     * A mob on the bender's model, animated by whichever of its types suits it.
+     *
+     * @param setUp Called with the entity once it is made, before it is first drawn.
+     */
     public EntityPreview(@Nullable PreviewWorld world, EntityBender<?> bender, Consumer<EntityLivingBase> setUp)
     {
         this.world = world;
-        this.bender = bender;
+        this.name = bender.getKey();
+        this.mob = bender.getMob();
+        this.selection = entity -> EntityTypeRegistry.INSTANCE.selectionAs(bender, entity);
         this.setUp = setUp;
     }
 
@@ -135,7 +156,7 @@ public class EntityPreview
             entity = world != null ? make(world) : null;
             if (entity == null)
             {
-                fallbackIcon = spawnEggOf(bender.getMob());
+                fallbackIcon = spawnEggOf(mob);
             }
         }
 
@@ -150,10 +171,10 @@ public class EntityPreview
             }
             catch (Throwable e)
             {
-                Core.LOG.warning("Unable to draw the preview of " + bender.getKey() + ": " + e);
+                Core.LOG.warning("Unable to draw the preview of " + name + ": " + e);
                 world.remove(entity);
                 entity = null;
-                fallbackIcon = spawnEggOf(bender.getMob());
+                fallbackIcon = spawnEggOf(mob);
                 // The render stopped halfway: what it pushed is left on the stack.
                 while (GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH) > matrixDepth)
                 {
@@ -248,20 +269,19 @@ public class EntityPreview
     {
         try
         {
-            final ResourceLocation mob = bender.getMob();
             final EntityLivingBase made = mob == null ? null : construct(world, mob);
             if (made == null)
             {
-                Core.LOG.warning("Unable to preview " + bender.getKey() + ": " + (mob == null ? "its types name no mob this version has." : "no " + mob + " can be made."));
+                Core.LOG.warning("Unable to preview " + name + ": " + (mob == null ? "it names no mob this version has." : "no " + mob + " can be made."));
                 return null;
             }
-            world.register(made, bender);
+            world.register(made, selection.apply(made));
             setUp.accept(made);
             return made;
         }
         catch (Throwable e)
         {
-            Core.LOG.warning("Unable to preview " + bender.getKey() + ": " + e);
+            Core.LOG.warning("Unable to preview " + name + ": " + e);
             return null;
         }
     }

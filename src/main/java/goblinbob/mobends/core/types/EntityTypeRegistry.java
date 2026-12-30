@@ -11,17 +11,14 @@ import goblinbob.mobends.core.compat.EntityIds;
 import goblinbob.mobends.core.network.ResourcePackPolicy;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.util.ResourceLocation;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Objects;
 import java.util.logging.Level;
 
 /**
@@ -103,6 +100,10 @@ public class EntityTypeRegistry
         List<EntityType> unstable = new ArrayList<>();
         for (EntityType type : types.values())
         {
+            if (!type.isEnabled())
+            {
+                continue;
+            }
             if (!type.isStable())
             {
                 unstable.add(type);
@@ -180,10 +181,9 @@ public class EntityTypeRegistry
         settleBenders();
         if (config != null)
         {
-            // Now that they have their mobs, which settings from before 2.0 are found by.
-            benders.applyConfiguration(config);
             for (EntityType type : types.values())
             {
+                type.setEnabled(config.isTypeEnabled(type));
                 type.setRank(config.getTypeRank(type.getId()));
             }
         }
@@ -193,9 +193,8 @@ public class EntityTypeRegistry
     }
 
     /**
-     * Gives each model the type its switch is saved under (the one that brought it, unless another
-     * type with its id took its place) and the mob that stands for it in the Settings window, and
-     * removes the models no type uses.
+     * Gives each model the type that brought it (unless another type with its id took its place)
+     * and the mob shown for the types that name none, and removes the models no type uses.
      */
     private void settleBenders()
     {
@@ -215,19 +214,9 @@ public class EntityTypeRegistry
                 continue;
             }
             bender.setTypeId(users.get(0).getId());
-            bender.setMob(users.stream().flatMap(type -> type.getEntityTypes().stream())
-                    .filter(EntityTypeRegistry::isKnownMob).findFirst().orElse(null));
+            bender.setMob(users.stream().filter(type -> !type.getEntityTypes().isEmpty()).map(EntityType::getMob)
+                    .filter(Objects::nonNull).findFirst().orElse(null));
         }
-    }
-
-    private static boolean isKnownMob(ResourceLocation id)
-    {
-        if (EntityIds.PLAYER.equals(id))
-        {
-            return true;
-        }
-        Class<? extends Entity> type = EntityIds.classOf(id);
-        return type != null && EntityLivingBase.class.isAssignableFrom(type);
     }
 
     /** Loads every extension, with its rank, and gives each type its own; returns how many there are. */
@@ -274,12 +263,7 @@ public class EntityTypeRegistry
     {
         for (EntityType type : types.values())
         {
-            List<Extension> own = new ArrayList<>();
-            for (Extension extension : extensions.values())
-            {
-                if (extension.getTypeId().equals(type.getId())) own.add(extension);
-            }
-            type.setExtensions(Extension.inLayerOrder(own));
+            type.setExtensions(Extension.inLayerOrder(extensionsOf(type)));
         }
     }
 
@@ -299,67 +283,47 @@ public class EntityTypeRegistry
         return new ArrayList<>(types.values());
     }
 
-    /**
-     * The types that can animate the entities of this bender, in precedence order: those with it as
-     * the model, and those that keep entities vanilla where they could get it: for an entity type
-     * one of its types names, or for any entity, if they name no entity type.
-     */
-    public List<EntityType> getTypesFor(EntityBender<?> bender)
+    /** The types to order together with {@code row}, itself included, in precedence order: a hint for the menu, not what picks a type. */
+    public List<EntityType> getTypesFor(EntityType row)
     {
         ensureLoaded();
         List<EntityType> found = new ArrayList<>();
-        Set<ResourceLocation> entityTypes = new HashSet<>();
         for (EntityType type : types.values())
         {
-            if (type.getModel() == bender)
-            {
-                found.add(type);
-                entityTypes.addAll(type.getEntityTypes());
-            }
-        }
-        for (EntityType type : types.values())
-        {
-            if (!type.isVanilla())
-            {
-                continue;
-            }
-            Collection<ResourceLocation> named = type.getEntityTypes();
-            if (named.isEmpty() || !Collections.disjoint(named, entityTypes))
-            {
-                found.add(type);
-            }
+            if (row.mayCompeteWith(type)) found.add(type);
         }
         found.sort(TypeOrder.PRECEDENCE);
         return found;
     }
 
     /**
-     * The selection that animates the entity with {@code bender}: of the bender's types (see
-     * {@link #getTypesFor}), the first whose selector holds for the entity, or else the first that
-     * can apply to it at all. Null if none gives it that bender. For previews, which show a bender
-     * whatever type would win for the entity.
+     * The selection that animates the entity with {@code bender}: of the enabled types with that
+     * model, the first whose selector holds for the entity, or else the first. Null if there is
+     * none. For the supporter accessories, which are shown on the player's model.
      */
     @Nullable
     public Selection selectionAs(EntityBender<?> bender, EntityLivingBase entity)
     {
-        Selection fallback = null;
-        for (EntityType type : getTypesFor(bender))
+        ensureLoaded();
+        List<EntityType> choices = new ArrayList<>();
+        for (EntityType type : types.values())
         {
-            Selection selection = type.selection();
-            if (selection.bender != bender)
-            {
-                continue;
-            }
-            if (type.matches(entity))
-            {
-                return selection;
-            }
-            if (fallback == null)
-            {
-                fallback = selection;
-            }
+            if (type.isEnabled() && type.getModel() == bender) choices.add(type);
         }
-        return fallback;
+        choices.sort(TypeOrder.PRECEDENCE);
+        for (EntityType type : choices)
+        {
+            if (type.matches(entity)) return type.selection();
+        }
+        return choices.isEmpty() ? null : choices.get(0).selection();
+    }
+
+    /** Switches a type on or off. Which type wins is decided again at once, for every entity. */
+    public void setEnabled(EntityType type, boolean enabled)
+    {
+        type.setEnabled(enabled);
+        CoreClient.getInstance().getConfiguration().setTypeEnabled(type.getId(), enabled);
+        EntityBenderRegistry.instance.clearCache();
     }
 
     /** Ranks the types so {@code order} holds (the first gets precedence) and stores the ranks in the config. */
@@ -385,20 +349,22 @@ public class EntityTypeRegistry
         EntityBenderRegistry.instance.clearCache();
     }
 
-    /** The extensions of the types that can animate this bender's entities, in precedence order (the first goes on top). */
-    public List<Extension> getExtensionsFor(EntityBender<?> bender)
+    /** The extensions of exactly this type, in precedence order (the first goes on top). */
+    public List<Extension> getExtensionsFor(EntityType type)
     {
-        Set<String> typeIds = new HashSet<>();
-        for (EntityType type : getTypesFor(bender))
-        {
-            typeIds.add(type.getId());
-        }
+        ensureLoaded();
+        List<Extension> found = extensionsOf(type);
+        found.sort(TypeOrder.PRECEDENCE);
+        return found;
+    }
+
+    private List<Extension> extensionsOf(EntityType type)
+    {
         List<Extension> found = new ArrayList<>();
         for (Extension extension : extensions.values())
         {
-            if (typeIds.contains(extension.getTypeId())) found.add(extension);
+            if (extension.getTypeId().equals(type.getId())) found.add(extension);
         }
-        found.sort(TypeOrder.PRECEDENCE);
         return found;
     }
 

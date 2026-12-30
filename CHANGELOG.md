@@ -23,7 +23,7 @@ Mo' Bends 2.X on Minecraft 1.8.9, ported from the version for 1.12.2: the first 
   the config can put any item in a weapon or use style.
 - Armour and the second skin layer bend with the body, and swords and arrows leave trails.
 - Animation layers and transitions fade into each other instead of jumping.
-- The Mo' Bends menu (G) turns animation on or off for each mob, and has the options their animations
+- The Mo' Bends menu (G) turns animation on or off for each type of mob, and has the options their animations
   offer (the player's spin attack), the order of types and extensions, and a Refresh button. Forge's
   Config button for Mo' Bends opens it.
 - Supporter accessories are drawn on players. _Supporters_ in the menu shows every one on your own
