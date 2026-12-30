@@ -18,7 +18,7 @@ different on this branch and isn't said there. Don't copy pages here: a copy goe
 | [configuration.md](https://github.com/mobends/MoBends/blob/main/docs/configuration.md#files) | *Files* on |
 | [server-networking.md](https://github.com/mobends/MoBends/blob/main/docs/server-networking.md#purpose) | *Purpose* on |
 | [api-communication.md](https://github.com/mobends/MoBends/blob/main/docs/api-communication.md#endpoints) | *Endpoints* on |
-| [overview.md](https://github.com/mobends/MoBends/blob/main/docs/overview.md#addon-extension-point) | *Addon Extension Point* |
+| [overview.md](https://github.com/mobends/MoBends/blob/main/docs/overview.md) | The whole page, but `core/` is a dependency here |
 
 ## Vanilla field names in production
 
@@ -35,7 +35,8 @@ Run it again after changing the Minecraft, Forge or mappings version: the build 
 
 ## Rendering
 
-- The first-person hand is never bent: `RenderingEventHandler` puts the vanilla model back before it's drawn.
+- The first-person hand is never bent: `RenderingEventHandler` puts the vanilla model back
+  before it's drawn. (`main`'s rendering.md still says it is.)
 
 ## The animation lab
 

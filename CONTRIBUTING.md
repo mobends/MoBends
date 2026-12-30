@@ -96,10 +96,11 @@ and `ModStatics.VERSION`, give `CHANGELOG.md` a `## <version>` section, and push
    section as its changelog. A version with `alpha` in it is released as an alpha, with `beta`, `rc`
    or `pre` as a beta, otherwise as a release.
 
-The secrets and variables it needs are the ones `main`'s release uses: see
-[*Releasing the mod*](https://github.com/mobends/MoBends/blob/main/CONTRIBUTING.md#releasing-the-mod) there. They may also go in the `release`
-environment, which can be made to wait for a reviewer's approval. If a release fails partway, re-run
-the failed jobs rather than pushing the tag again.
+The uploads need the secrets `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`, and the variables
+`MODRINTH_PROJECT_ID` and `CURSEFORGE_PROJECT_ID`, the same ones `main`'s release uses
+([what each is](https://github.com/mobends/MoBends/blob/main/CONTRIBUTING.md#releasing-the-mod)).
+The secrets may also go in the `release` environment, which can be made to wait for a reviewer's
+approval. If a release fails partway, re-run the failed jobs rather than pushing the tag again.
 
 ## Using a new `core`
 

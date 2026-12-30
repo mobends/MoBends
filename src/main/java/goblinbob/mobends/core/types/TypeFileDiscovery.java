@@ -35,7 +35,7 @@ import java.util.zip.ZipFile;
 /**
  * Finds the files of one kind ({@code assets/<namespace>/bends/<folder>/**.json}: types,
  * extensions) in every mod, enabled resource pack and the server's resource pack. The resource
- * manager of 1.12 can't list a folder, so the packs' folders and zips are read directly.
+ * manager of 1.8.9 can't list a folder, so the packs' folders and zips are read directly.
  *
  * <p>Order, lowest priority first (as the game layers them): folders on the classpath (a
  * development environment's resources), mods, the resource packs from the bottom of the list to
