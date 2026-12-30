@@ -43,6 +43,8 @@ public class EntityInputs
     public boolean rowing = false;
     public boolean paddling = false;
     public boolean raft = false;
+    /** How far the feet are above the mount's, in blocks (a villager's in a boat). A rowed boat places itself. */
+    public float ridingHeight = 0.1875F;
     public int elytraTicks = 0;
 
     /** True on the tick an arm swing (attack) starts; held, as mining does, it starts over halfway through. */
@@ -97,6 +99,7 @@ public class EntityInputs
         this.rowing = fresh.rowing;
         this.paddling = fresh.paddling;
         this.raft = fresh.raft;
+        this.ridingHeight = fresh.ridingHeight;
         this.elytraTicks = fresh.elytraTicks;
         this.attack = fresh.attack;
         this.swingDuration = fresh.swingDuration;

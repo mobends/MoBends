@@ -126,6 +126,7 @@ public abstract class EntityData<E extends Entity> implements IKumoSubject {
         registerVariable("entityWorldY", () -> Mth.lerp(DataUpdateHandler.partialTicks, entity.yo, entity.getY()));
         registerVariable("entityWorldZ", () -> Mth.lerp(DataUpdateHandler.partialTicks, entity.zo, entity.getZ()));
         registerVariable("entityHeight", entity::getBbHeight);
+        registerVariable("entityRidingHeight", this::getRidingHeight);
         // Where the renderer turns the center bone about.
         registerVariable("centerPivotX", () -> getCenterPivot(centerPivot).x);
         registerVariable("centerPivotY", () -> getCenterPivot(centerPivot).y);
@@ -380,6 +381,20 @@ public abstract class EntityData<E extends Entity> implements IKumoSubject {
         Vec3 look = entity.getViewVector(DataUpdateHandler.partialTicks);
         Vec3 lookHorizontal = new Vec3(look.x, 0, look.z).normalize();
         return lookHorizontal.x * getInterpolatedMotionX() + lookHorizontal.z * getInterpolatedMotionZ();
+    }
+
+    /**
+     * How far the entity's feet are above those of what it rides, in blocks (0 unless riding), between
+     * ticks as the renderer draws them. Where vanilla seats an entity depends on the entity, on what it
+     * rides and on the version (a villager sits lower in a minecart than a witch does).
+     */
+    public float getRidingHeight() {
+        Entity vehicle = entity.getVehicle();
+        if (vehicle == null) {
+            return 0;
+        }
+        float partialTicks = DataUpdateHandler.partialTicks;
+        return (float) (Mth.lerp(partialTicks, entity.yo, entity.getY()) - Mth.lerp(partialTicks, vehicle.yo, vehicle.getY()));
     }
 
     /** See {@link #getForwardMomentum}: the part to the entity's right. */

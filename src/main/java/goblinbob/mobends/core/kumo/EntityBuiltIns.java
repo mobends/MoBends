@@ -24,7 +24,7 @@ public final class EntityBuiltIns {
             "entityMotionX", "entityMotionY", "entityMotionZ", "entityTickMotionX", "entityTickMotionY", "entityTickMotionZ",
             "entityPrevTickMotionX", "entityPrevTickMotionY", "entityPrevTickMotionZ", "entitySpeed", "entityXZSpeed",
             "entityForwardMomentum", "entitySidewaysMomentum",
-            "entityBodyYaw", "entityRidingRelativeHeadYaw", "entityRidingRelativeYaw", "entityHeight",
+            "entityBodyYaw", "entityRidingRelativeHeadYaw", "entityRidingRelativeYaw", "entityRidingHeight", "entityHeight",
             "centerPivotX", "centerPivotY", "centerPivotZ"));
 
     public static final List<String> DOUBLES = Collections.unmodifiableList(Arrays.asList(

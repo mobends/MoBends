@@ -181,12 +181,18 @@ public class ScriptedEntity
         e.setHealth(in.health);
         if (in.riding)
         {
-            e.startRiding(in.ridingLiving ? mount : in.rowing ? boat : vehicle);
+            Entity ridden = in.ridingLiving ? mount : in.rowing ? boat : vehicle;
+            e.startRiding(ridden);
             mount.yBodyRotO = mount.yBodyRot;
             mount.yBodyRot = in.bodyYaw;
             if (!in.ridingLiving && in.rowing)
             {
                 boat.row(in.raft, in.paddling, e.getX(), e.getY(), e.getZ(), in.bodyYaw);
+            }
+            else
+            {
+                ridden.yo = e.yo - in.ridingHeight;
+                ridden.setPos(e.getX(), e.getY() - in.ridingHeight, e.getZ());
             }
         }
         else
