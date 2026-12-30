@@ -33,11 +33,6 @@ then by reflection, which is how modded entities' and models' fields are found.
 Run it again after changing the Minecraft, Forge or mappings version: the build fails until you do
 (`checkVanillaFields`). Run `./gradlew compileJava` once before it, so Loom prepares the jar it reads.
 
-## Rendering
-
-- The first-person hand is never bent: `RenderingEventHandler` puts the vanilla model back
-  before it's drawn. (`main`'s rendering.md still says it is.)
-
 ## The animation lab
 
 [Running it and adding scenarios](https://github.com/mobends/MoBends/blob/main/animation-lab/README.md) and
