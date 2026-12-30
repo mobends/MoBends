@@ -36,6 +36,8 @@
 - New use and attack actions and crossbow operations for packs. `mobends:attack_action: ["tool"]`
   still holds for axes, tridents and spears, so a pack that doesn't know `axe` and `stab` keeps
   swinging them. One that does asks for those before `tool`.
+- An example pack, `misc/examples/longsword-extension`: a diamond sword is swung with both hands, in
+  a combo of three. It shows how to add a combo of your own to the player for some items only.
 
 ### Changed
 

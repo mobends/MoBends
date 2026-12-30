@@ -5,6 +5,7 @@ import goblinbob.mobends.core.definition.DefinedEntityData;
 import goblinbob.mobends.core.definition.EntityModelDefinition;
 import goblinbob.mobends.core.definition.ModelDefinitions;
 import goblinbob.mobends.core.kumo.state.KumoAnimatorState;
+import goblinbob.mobends.core.kumo.state.template.AnimatorTemplate;
 import goblinbob.mobends.core.math.Quaternion;
 import goblinbob.mobends.lab.sim.EntityInputs;
 import goblinbob.mobends.lab.sim.EntityKind;
@@ -21,6 +22,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.function.DoubleConsumer;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
@@ -110,6 +112,12 @@ class PlantedFeetRig
      */
     PlantedFeetRig(String model, Function<ClientLevel, LivingEntity> create, boolean child, int id, double scale, Leg... legs) throws Exception
     {
+        this(List.of(), model, create, child, id, scale, legs);
+    }
+
+    /** As above, with the layers of {@code extensions} on top of the animator's. */
+    PlantedFeetRig(List<AnimatorTemplate> extensions, String model, Function<ClientLevel, LivingEntity> create, boolean child, int id, double scale, Leg... legs) throws Exception
+    {
         EntityModelDefinition definition = ModelDefinitions.INSTANCE.load(ResourceLocation.fromNamespaceAndPath("mobends", model));
         LabBootstrap.ensure();
         net.minecraft.world.entity.Entity.resetIds();
@@ -125,7 +133,7 @@ class PlantedFeetRig
         scripted = new ScriptedEntity(entity, world);
         data = EntityKind.newData(definition, entity);
         animator = new KumoAnimatorState(definition.entityScope(entity.getClass()), KumoSession.loadAnimator(definition.animator), true,
-                Collections.emptyList(), Collections.emptyList(), KumoSession.INSTANCING);
+                extensions, Collections.nCopies(extensions.size(), true), KumoSession.INSTANCING);
         this.legs = legs;
         soleY = new double[legs.length];
         soleX = new double[legs.length];

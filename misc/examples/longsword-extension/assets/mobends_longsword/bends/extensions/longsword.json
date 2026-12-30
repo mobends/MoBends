@@ -1,0 +1,6 @@
+{
+  "formatVersion": 2,
+  "id": "mobends_longsword:longsword",
+  "type": "mobends:player",
+  "animator": "mobends_longsword:bends/animators/longsword.json"
+}
