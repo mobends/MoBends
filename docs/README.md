@@ -1,14 +1,53 @@
-# Mo' Bends — Technical Docs
+# What's different on 1.12.2
 
-| Doc | Contents |
-|-----|---------|
-| [overview.md](overview.md) | Gradle modules, package layout, module system, addon extension point |
-| [animation.md](animation.md) | The KUMO runtime: subjects, animators, poses, the per-frame pipeline |
-| [content.md](content.md) | Entity types, extensions, model definitions, and what resource packs may do |
-| [rendering.md](rendering.md) | Forge event hooks, mutation model, skeleton/model parts |
-| [testing.md](testing.md) | The animation lab, golden traces, and where animators deliberately differ from them |
-| [server-networking.md](server-networking.md) | Server-enforced rules, message protocol |
-| [api-communication.md](api-communication.md) | Analytics, cosmetics, asset download endpoints |
-| [configuration.md](configuration.md) | Config files and their schemas |
+Mo' Bends is documented on `main`, for every version: [how it works](https://github.com/mobends/MoBends/tree/main/docs) and
+[the asset formats and the settings](https://github.com/mobends/MoBends/tree/main/docs/guide). This page only has what's
+different on this branch and isn't said there. Don't copy pages here: a copy goes stale.
 
-The animator and asset formats themselves are documented in [`misc/kumo-format.md`](../misc/kumo-format.md).
+`main` can be ahead of this branch. What it describes that isn't here yet is in
+[TODO.md](../TODO.md), *Keeping up with `main`*.
+
+## Where `main` describes this branch
+
+| Doc | From |
+|-----|------|
+| [rendering.md](https://github.com/mobends/MoBends/blob/main/docs/rendering.md#how-it-hooks-into-minecraft-1122) | *How It Hooks Into Minecraft (1.12.2)* on |
+| [configuration.md](https://github.com/mobends/MoBends/blob/main/docs/configuration.md#files) | *Files* on |
+| [server-networking.md](https://github.com/mobends/MoBends/blob/main/docs/server-networking.md#purpose) | *Purpose* on |
+| [api-communication.md](https://github.com/mobends/MoBends/blob/main/docs/api-communication.md#endpoints) | *Endpoints* on |
+| [overview.md](https://github.com/mobends/MoBends/blob/main/docs/overview.md#addon-extension-point) | *Addon Extension Point* |
+
+## Vanilla field names in production
+
+Model definitions and animators name vanilla fields by their development (MCP) names, which a
+production (SRG) runtime doesn't have. `./gradlew generateVanillaFields`
+([GenVanillaFields](../src/tools/java/goblinbob/mobends/tools/GenVanillaFields.java)) generates
+`core/vanilla/VanillaModelParts` and `core/vanilla/VanillaEntityFields`, which read each field
+directly, so reobfuscation renames them. It also writes the generated section of
+`META-INF/accesstransformer.cfg`, below a marker line. `DefinedFields` looks a field up there first,
+then by reflection, which is how modded entities' and models' fields are found.
+
+Run it again after changing the Minecraft, Forge or mappings version: the build fails until you do
+(`checkVanillaFields`). It reads the jar and the mappings ForgeGradle leaves in `build/fg_cache`.
+
+## Rendering
+
+- The first-person hand is never bent: `RenderingEventHandler` puts the vanilla model back before it's drawn.
+- The `mobends:stray_clothing` layer (`AnimatedCopyLayer`) bends the stray's clothes. Only this branch
+  registers it.
+
+## The animation lab
+
+[Running it and adding scenarios](https://github.com/mobends/MoBends/blob/main/animation-lab/README.md) and
+[what the goldens mean](https://github.com/mobends/MoBends/blob/main/docs/testing.md) are on `main`. Here:
+
+- It compiles the mod's animation code with `--release 8`, against the released engine
+  (`core_version` in `gradle.properties`) and stubs of 1.12.2's classes (`src/mcstub`).
+- The goldens are this branch's own. `main` has re-recorded some for how later versions behave, so
+  don't copy its goldens.
+
+## Packs in `misc/`
+
+What each one is for is in its README on `main`: [examples](https://github.com/mobends/MoBends/tree/main/misc/examples),
+[dev-pack](https://github.com/mobends/MoBends/tree/main/misc/dev-pack), [legacy-pack](https://github.com/mobends/MoBends/tree/main/misc/legacy-pack). The examples and the Legacy pack
+are here for the lab's tests. The Legacy pack players download is built and signed on `main`.

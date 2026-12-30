@@ -76,7 +76,7 @@ function chooses(branches: Obj[], target: string): Cond | null {
 
 // ---- values ----------------------------------------------------------------------------------
 // A value the procedural bits computed as a variable scaled, offset, clamped, eased and shaped, as an
-// expression ({"add": [{"mul": ["entityLimbSwing", 0.6662]}, 3.14]}, see misc/kumo-format.md),
+// expression ({"add": [{"mul": ["entityLimbSwing", 0.6662]}, 3.14]}, see docs/guide/kumo/reference/expressions.md on main),
 // keeping the order of operations these steps always had.
 type ValueOptions = { scale?: number; offset?: number; min?: number; max?: number; ease?: string; power?: number;
                       clampFirst?: boolean; fn?: string; mul?: number; add?: number };
@@ -112,12 +112,12 @@ function value(variable: string | Obj, { scale = 1, offset = 0, min, max, ease, 
   return e;
 }
 
-// ---- clip frames: where in a clip it is, in the clip's units (see misc/kumo-format.md, "Clips") ----
+// ---- clip frames: where in a clip it is, in the clip's units (see docs/guide/kumo/reference/clips.md on main) ----
 /** Wraps a frame around the clip, for the clips that loop. */
 const looped = (frame: unknown): Obj => ({ mod: [frame, "clipLength"] });
 const scaled = (variable: string, scale: number): Obj => ({ mul: [variable, scale] });
 
-// ---- pose items: one key naming what it is, its fields, then its modifiers (misc/kumo-format.md) ----
+// ---- pose items: one key naming what it is, its fields, then its modifiers (docs/guide/kumo/reference/pose-items.md on main) ----
 /** An item's modifiers, written without their "@" ({space: "pre"} is "@space"); "@when" goes first. */
 type Mods = { when?: Cond; space?: string; smoothing?: Obj; snap?: boolean; mirror?: boolean; swapSides?: boolean; vectorModes?: Obj };
 
@@ -146,7 +146,7 @@ const mirrored = (it: Obj): Obj => ({ ...it, "@mirror": true });
 const swapped = (it: Obj): Obj => ({ ...it, "@swapSides": true });
 const withSnap = (it: Obj): Obj => ({ ...it, "@snap": true });
 
-// ---- nodes and scopes: definitions, statements, connections (misc/kumo-format.md, "Definitions and statements") ----
+// ---- nodes and scopes: definitions, statements, connections (docs/guide/kumo/reference/definitions-and-statements.md on main) ----
 const live = (e: unknown): Obj => ({ live: e });
 /** A state, {@code initial} when its scope starts; statements and drivers change it. */
 const variable = (initial: unknown = 0): Obj => ({ state: initial });
@@ -431,7 +431,7 @@ const locomotionLeavesHead = NOT(elytraFlying);
 
 /**
  * The PlayerController decision tree: the first state that applies, most important first (see
- * misc/kumo-format.md, "Selectors").
+ * docs/guide/kumo/reference/choosing-the-node.md on main, "Selectors").
  */
 const playerSelect: Obj[] = [
   { when: state("entityIsSleeping"), then: "sleeping" },

@@ -1,36 +1,7 @@
 # TODO
 
-## Web animation editor
-
-The *Customize* entry of the Mo' Bends menu (`GuiBendsMenu`) is meant to open the web animation
-editor, which is in the works. It opens the `officialAnimationEditorUrl` of
-[static-api.json](https://github.com/mobends/mobends-resources/blob/master/static-api.json)
-(`WebLink.EDITOR`), currently `https://mobends.com/roadmap`, which is also the fallback.
-
-- [ ] Point `officialAnimationEditorUrl` at the web editor once it is live (no release needed).
-- [ ] Decide how animations made in the editor get into the game (a resource pack to download, or
-      something the mod fetches).
-
-## Supporters
-
-The *Supporters* entry of the Mo' Bends menu (`GuiSupportersWindow`) shows every supporter
-accessory on the player. Its *Support Mo' Bends* button opens the `supportUrl` of
-[static-api.json](https://github.com/mobends/mobends-resources/blob/master/static-api.json)
-(`WebLink.SUPPORT`). The `accountUrl` (`WebLink.ACCOUNT`) is opened by the linked account's name
-on the Mo' Bends menu (`GuiBendsMenu`) and by *Open Dashboard* on the linking screen
-(`GuiLinkAccount`). Both fall back to `https://mobends.com`.
-
-- [ ] Show the tiers (one-time collection, subscription, editor tier) once they exist.
-
-## Animations
-
-- [ ] IK for cows and sheep (feet planted on the ground), switched off while they run.
-
-## Multiple Minecraft versions and loaders
-
-The modern Minecraft versions and loaders are built on `main`, and its TODO.md tracks that plan.
-This branch shares only the engine with them: `mobends-core`, released from `core/` on `main` and
-used here at `core_version` (gradle.properties).
+What's here is only for Minecraft 1.12.2. Plans for Mo' Bends as a whole, the engine and the other versions are in
+[`main`'s TODO.md](https://github.com/mobends/MoBends/blob/main/TODO.md).
 
 ## Keeping up with `main`
 
@@ -63,9 +34,7 @@ Needs the first `core` release after 2.0.0-alpha.4. The only shipped animator th
 no shared asset or golden changes.
 
 - [ ] Build with that release (`core_version` in gradle.properties).
-- [ ] Copy the `core:vanilla_pose` passages of `misc/kumo-format.md` from `main` (the node in the list
-      of node types, and its entry under *Nodes*, without [#486]'s paragraph on `mobends_pal:player`),
-      saying that on 1.12.2 it poses nothing yet.
+- [ ] Say in docs/README.md that `core:vanilla_pose` poses nothing here yet.
 - [ ] Check that the animation lab passes without re-recording anything, and that an animator with a
       `core:vanilla_pose` node loads in the game, showing the layers below.
 - [ ] (Later) Give the entity data a vanilla pose (`IVanillaPose`) to make the node work here: the
@@ -111,8 +80,7 @@ definition names `EntitySkeleton`, which the wither skeleton isn't (both extend 
 - [ ] Add `"mobends:wither_skeleton"` to the lab's `DefinedModelsTest` (`theShippedTypesKeepTheirIds`'s
       expected ids, and next to the skeleton in `IDLE_MOVES` and `STAND_WHERE_THEY_STOPPED`), and
       `DefinitionExtendsTest`'s `theWitherSkeletonIsTheSkeletonOfItsOwnEntity`, as on `main`.
-- [ ] Mention it in `misc/kumo-format.md` (the list of model definitions, and `extends`) and in
-      CHANGELOG.md.
+- [ ] Mention it in CHANGELOG.md.
 - [ ] Check in the game (`/summon wither_skeleton`): it walks, attacks with its stone sword and stands
       on its feet as the skeleton does, at its bigger size, and the Settings menu lists it with its
       own switch. The skeleton, the stray and the wither (the boss) are unchanged.
@@ -146,9 +114,7 @@ Needs the first `core` release after 2.0.0-alpha.4.
       `main` does before 26.1. `compat_pal_bone_active` takes one of PAL's six bone names, and any other
       is still a load error. Leave `PalAnimations`, `PalAnimationTest` and `assets/mobends_pal` on
       `main`: they're for 26.1 and later.
-- [ ] Document the four operations in `misc/kumo-format.md` as on `main` (the operations table under
-      *Expressions*, the paragraph after `core:minecraft_version`'s, the registered operations table,
-      the selector-safe table, and the `@variants` row), and mention them in CHANGELOG.md.
+- [ ] Mention the four operations in CHANGELOG.md.
 - [ ] Check in the game, with a pack whose player extension has a layer under
       `{"core:mod_loaded": ["mobends"]}` and one under `{"core:mod_loaded": ["bettercombat"]}`: only the
       first plays. Then with `misc/examples/vanilla-pose-extension` from `main` (copied into
@@ -170,7 +136,6 @@ the key) but uses it whatever it says, so a file meant for other versions only w
       doesn't apply in `TypeFiles.read` and `loadExtension` (and its caller in the registry).
 - [ ] Port the lab's `aTypeWhoseWhenDoesntHoldIsLeftOut` and `anExtensionWhoseWhenDoesntHoldIsLeftOut`,
       with versions around 1.12.2 (`["<", "1.10"]` doesn't hold here).
-- [ ] Take `misc/kumo-format.md`'s passages on it from `main`.
 
 ### #473: enterPose is posed as the node starts, clip modifiers reach part offsets, and an item names only bones it writes
 
@@ -206,9 +171,6 @@ the lab's `layer.start(context)` still works. The lab's goldens didn't move on `
 - [ ] With that release, `mobends:cape` (`standard/kumo/CapeDriver`) says what it writes, as
       `main`'s does (`writes(slot, true, false)`, then `requireWritten`), so a cape `@smoothing` that
       names another bone is refused here too.
-- [ ] Copy the passages of `misc/kumo-format.md` that say so from `main`: the `enterPose` sentences
-      under *Nodes* (they replace the ones this branch has), the `@smoothing` and `@vectorModes`
-      rows, and the paragraph after *The renderer applies*.
 - [ ] Check that the animation lab passes without re-recording anything, and in the game that the
       player, the biped mobs and the iron golem still enter their nodes as before, and that the
       player swims and whirls the sword, the spider jumps and the creeper hunches as before.
@@ -226,9 +188,7 @@ players, zombies, zombie villagers, skeletons and zombie pigmen all stop bending
       `legacy/biped.json`, leave `"center": {"rotation": 1.43}` on the jump clip and add an item after it:
       `{"core:translate": {"bone": "center", "x": 0, "y": 0, "z": 0}, "@space": "override", "@smoothing": {"center": 3.33}}`.
       Make the same change to `jump` in `animation-lab/tools/gen_animators.ts`.
-- [ ] Copy the `@smoothing` row and the paragraph after *The renderer applies* of `misc/kumo-format.md`
-      from `main`, as [#518] left them (they have [#473]'s changes too), and mention the load error in
-      CHANGELOG.md.
+- [ ] Mention the load error in CHANGELOG.md.
 - [ ] Check in the game that a player and a zombie jump, and that a player who jumps off the top of a
       ladder eases back.
 
@@ -269,12 +229,8 @@ Needs the first `core` release after 2.0.0-alpha.4.
       `shield_and_eat` and its left-handed one for both, the skeleton's `punch_and_tool`, and the
       villager's `jump_stand_walk` with a `VILLAGER` entity kind), and `CompareKumo`'s `--legacy`. Record
       their goldens after the bump and the copy.
-- [ ] Copy from `misc/kumo-format.md` on `main`: the *A layer's smoothing stays in that layer*
-      bullet ([#506]) and the reworded offset vector bullet after it ([#503]'s "isn't a snap" sentence)
-      under *Semantics worth knowing*, and the `weight` bullets of `core:step_turn` and the IK drivers
-      and the clip's `weight` paragraph ([#506]). [#504]'s own sentence is gone from `main`: [#506]'s
-      bullet covers it. Mention all three in CHANGELOG.md, with what a pack has to change: a layer that
-      relied on the layers below to ease its bones needs a `smoothing` of its own.
+- [ ] Mention all three in CHANGELOG.md, with what a pack has to change: a layer that relied on the
+      layers below to ease its bones needs a `smoothing` of its own.
 - [ ] Run the animation lab and re-record the goldens that move (`./gradlew record`), saying why in
       the commit. With `main`'s `core` and animators as of [#486], only the player's `sword_combo` and
       `sword_combo_left_handed` (9.3° on the whirl's first frame), `bow_and_eat` (2°) and
@@ -302,9 +258,6 @@ listed `head` with no keyframes snapped the head's rotation from the items befor
 `core`; no asset changes.
 
 - [ ] Bump `core_version` (gradle.properties) to that release.
-- [ ] Copy the sentence `misc/kumo-format.md` adds on `main` after "Keyframes straddling the ±180°
-      wrap interpolate the short way." (this branch's copy differs elsewhere, so don't copy the whole
-      file).
 - [ ] Run the animation lab. Its goldens shouldn't change (`main`'s didn't).
 
 ### [#505]: A bone can hang from a split bone's segment
@@ -321,8 +274,7 @@ and the model can't be built. No built-in definition does it yet, but a pack's t
       segments put in (`putSegments`) as `DefinedModelBuilder` does, once their positions are known.
       The rest of [#505]'s `DefinedModelBuilder` change (`vanillaPartOfOrAbove`) has nothing to port: a
       part here takes its texture size from the model, and is drawn by its parent.
-- [ ] Port the lab's `BonePivotsTest`, and take the `bones[].parent` row of `misc/kumo-format.md`
-      from `main`.
+- [ ] Port the lab's `BonePivotsTest`.
 - [ ] Mention it in CHANGELOG.md, as `main` does under *Fixed*.
 - [ ] Check in the game a pack's model with a bone under `rightForeArm`, on a bent arm, once with
       `pivot` and once with `position`, and that the split arms and legs still sit where they did.
@@ -387,9 +339,8 @@ nodes. They can go in the same copy as [#506]'s, from the later commit.
       `EnumAction.BLOCK` for the shield, not by the arm poses of both hands. `armPoseOf` can go.
 - [ ] `LivingEntityData.isDrawingBow`: likewise the item in use alone (`getActiveItemStack()`), not
       whichever hand holds a bow.
-- [ ] Take the rows of `misc/kumo-format.md` for these operations and `entityIsCrawling` from `main`,
-      saying which never hold here. Mention in CHANGELOG.md the axe combo, the stance, the potion, the
-      shield, `entityIsDrawingBow` and that `tool` still holds for axes.
+- [ ] Say in docs/README.md which of these operations never hold here. Mention in CHANGELOG.md the axe
+      combo, the stance, the potion, the shield, `entityIsDrawingBow` and that `tool` still holds for axes.
 - [ ] In the lab, add an `ItemAxe` stub and let `ScriptedEntity` start a swing over once it's halfway, as
       mining does (`main`'s condition on `in.attack`). Port from `ItemPosesTest`
       `theAxeComboChopsThreeWaysInTurn`, `aSprintJumpAfterASlashKeepsTheSwordHeldOut`,
@@ -421,13 +372,5 @@ nodes. They can go in the same copy as [#506]'s, from the later commit.
   (`VanillaEntityFields`) cover numeric fields only, so a vanilla boolean field (`isCharging`) or a
   step through a vanilla object field (`ridingEntity`) is found by reflection, under its
   development name: it resolves in development only, and in the game takes its `@fallback`.
-  Generating accessors for boolean and object fields too (`GenVanillaFields.kt`) might be the
+  Generating accessors for boolean and object fields too (`GenVanillaFields.java`) might be the
   answer. Nothing shipped reads one yet.
-- [ ] Add a `machineTicksElapsed` built-in if machines that keep their own clock become common.
-  Today a machine that needs one keeps it as `machine.` state advanced in its `update` list; the
-  built-in would be named for its scope, as `nodeTicksElapsed` and `layerTicksElapsed` are, not
-  an operation taking the scope as an argument.
-- [ ] Consider an `@override` modifier on definitions, so an animator that `extends` another can
-  redeclare one of the parent's `animator.` names (today that is an error). A definition's other
-  `@` keys are where such per-definition rules go, as might what a type publishes to its
-  extensions.
