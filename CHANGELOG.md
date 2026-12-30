@@ -87,6 +87,8 @@
 - A trident, crossbow or other item used with a shield or a bow in the other hand is no longer held
   up like the shield or the bow.
 - `entityIsDrawingBow` no longer holds while another item is used with a bow in the other hand.
+- `core:active_hand_side` only holds while an item is in use. It kept holding for the side of the hand
+  last used, so a pack's pose for it stayed on.
 - A shield in the off hand stays upright while drawing a bow, instead of cutting through the head.
 - `entityItemUseTicks` keeps counting while a crossbow is held drawn after it has loaded. It went
   back to 0 on 1.20.1 and 1.21.1.
