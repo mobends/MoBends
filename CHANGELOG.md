@@ -4,16 +4,18 @@
 
 ### Added
 
-- Players row boats and rafts, and have crawling animations.
-- Poses for using a trident, spyglass, goat horn, brush and crossbow. Drowned raise their tridents.
-- New attacks: a combo for axes, and a stab for tridents and spears. Mining with an axe or a trident
-  swings it as a tool.
-- Players, zombies and zombified piglins hold their spear out while charging with it. Zombies attack
-  with a spear or a trident as in vanilla.
+- Players row boats and rafts, and have crawling animations (by [Sxilverr]).
+- Poses for using a trident, spyglass, goat horn, brush and crossbow. Drowned raise their tridents
+  (by [Sxilverr]).
+- New attacks: a combo for axes, and a stab for tridents and spears (by [Sxilverr]). Mining with an
+  axe or a trident swings it as a tool.
+- Players, zombies and zombified piglins hold their spear out while charging with it (by
+  [Sxilverr]). Zombies attack with a spear or a trident as in vanilla.
 - Strays, bogged (1.21.1 and up) and parched (26.3) are animated like skeletons, and the clothes of
-  strays and bogged bend with them.
+  strays and bogged bend with them (by [Sxilverr]).
 - Mobs sit when riding a mob, a boat or a minecart: zombies, husks, drowned, zombie villagers,
-  zombified piglins, skeletons, wither skeletons, strays, bogged, parched, villagers and witches.
+  zombified piglins, skeletons, wither skeletons, strays, bogged, parched, villagers and witches (by
+  [Sxilverr]).
 - On Minecraft 26.x, Mo' Bends follows the player bones that Player Animation Library animates
   (Better Combat and emote mods use it). Wave with one arm, and the other arm and the legs keep
   walking.
@@ -35,14 +37,15 @@
   on the player, and `mobends:compat_pal_bone_active` whether it controls a given player bone. Both
   only hold on 26.x.
 - `mobends:use_action` knows `trident`, `spyglass`, `horn`, `brush`, `crossbow` and `spear`, and
-  `mobends:attack_action` knows `axe` and `stab`. `["tool"]` still holds for axes, tridents and
-  spears, so existing packs keep swinging them. If your pack has moves for `axe` and `stab`, check
-  for those before `tool`.
-- `core:charged_crossbow_side` and `core:crossbow_charge_time`, for animating crossbows.
+  `mobends:attack_action` knows `axe` and `stab` (by [Sxilverr]). `["tool"]` still holds for axes,
+  tridents and spears, so existing packs keep swinging them. If your pack has moves for `axe` and
+  `stab`, check for those before `tool`.
+- `core:charged_crossbow_side` and `core:crossbow_charge_time`, for animating crossbows (by
+  [Sxilverr]).
 - For animating rowing: `mobends:rowing` tells whether the entity steers a boat or a raft,
   `mobends:oar_reach` how far forward the oar handles are, and `mobends:oar_grip` where a handle is
-  in the world.
-- `entityIsCrawling`: whether the entity crawls.
+  in the world (by [Sxilverr]).
+- `entityIsCrawling`: whether the entity crawls (by [Sxilverr]).
 - `entityRidingHeight`: how high the entity sits on what it rides.
 
 ### Changed
@@ -52,7 +55,8 @@
   type takes over. If none matches, the mob stays vanilla. You can search by mob name or type id.
 - Every sword swing starts the combo's next hit. Before, a swing within 6 ticks of the last one
   continued the current hit.
-- Weapons stay held out while sprint-jumping, though not into water or an elytra flight.
+- Weapons stay held out while sprint-jumping, though not into water or an elytra flight (by
+  [Sxilverr]).
 
 #### For pack authors: types and models
 
@@ -100,12 +104,12 @@
 ### Fixed
 
 - One attack no longer plays more than once when the swing lasts longer, as on 26.x or with Mining
-  Fatigue.
+  Fatigue (by [Sxilverr]).
 - A left-handed player spins the right way in the sword combo's last hit, head and sword included.
 - A trident, crossbow or other item used with a shield or a bow in the other hand is no longer held
   up like the shield or the bow.
 - A shield in the off hand stays upright while drawing a bow, instead of cutting through the head.
-- The iron golem no longer snaps upright when it stops climbing.
+- The iron golem no longer snaps upright when it stops climbing (by [Sxilverr]).
 - Minecraft 26.x no longer asks to confirm the Legacy Mo' Bends pack, which now has a zip of its own
   for 26.x: `Legacy-Mo-Bends-26.x-<version>.zip`.
 
@@ -118,7 +122,8 @@
   - `entityItemUseTicks` keeps counting while a loaded crossbow is held drawn. It went back to 0 on
     1.20.1 and 1.21.1.
 - Smoothing:
-  - A rotation a layer writes outright eases in even where a layer below snaps the bone.
+  - A rotation a layer writes outright eases in even where a layer below snaps the bone (by
+    [Sxilverr]).
   - A position a layer smooths glides to where it's going over a layer below that writes it without
     smoothing. It jumped straight there every frame.
   - A `root` or `center` position that nothing smooths gets the model definition's base smoothing
@@ -136,7 +141,10 @@
   `"parent": "rightForeArm"`. The model couldn't be built before.
 - When a split bone's vanilla part has several boxes, they all bend at the same joint. An outer
   layer (like the parched's arms and legs) sat out of place and flickered against the limb under it,
-  and baby chickens on 26.3 got a second pair of toes at the knee in packs that animate them.
+  and baby chickens on 26.3 got a second pair of toes at the knee in packs that animate them (by
+  [Sxilverr]).
+
+[Sxilverr]: https://github.com/Sxilverrr
 
 ## 2.0.0-alpha.4
 
