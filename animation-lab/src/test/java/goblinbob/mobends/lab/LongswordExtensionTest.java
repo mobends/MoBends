@@ -232,6 +232,35 @@ class LongswordExtensionTest
         }
     }
 
+    /**
+     * An arm reaching across the chest turns inward about its own length, by a right angle or so. Turned
+     * outward instead, it holds the grip as well but comes back to rest the wrong way round, elbow first.
+     */
+    @Test
+    void theArmsTurnTheWayShouldersDo() throws Exception
+    {
+        for (Integer[] hits : new Integer[][]{{20}, {20, 34}, {20, 34, 48}})
+        {
+            for (boolean leftHanded : new boolean[]{false, true})
+            {
+                Scenario.InputScript script = attacking(Items.DIAMOND_SWORD, 0, hits);
+                Run run = longsword(140, (tick, in) -> {
+                    script.fill(tick, in);
+                    in.leftHanded = leftHanded;
+                });
+                for (int f = 0; f < run.frames.size(); f++)
+                {
+                    for (String arm : List.of("leftArm", "rightArm"))
+                    {
+                        float[] r = run.frames.get(f).bones.get(arm).r;
+                        double inward = Math.IEEEremainder(2 * Math.toDegrees(Math.atan2(r[1], r[3])), 360) * (arm.equals("leftArm") ? 1 : -1);
+                        assertTrue(inward > -20 && inward < 100, arm + " is turned " + inward + " degrees inward on frame " + f + " after " + hits.length + " attacks");
+                    }
+                }
+            }
+        }
+    }
+
     /** The body turns left with the stab, and back from there without swinging past the middle. */
     @Test
     void theBodyDoesNotSwayAfterTheLunge() throws Exception
