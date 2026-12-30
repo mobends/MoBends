@@ -5,18 +5,13 @@ import goblinbob.mobends.core.data.IEntityDataFactory;
 import goblinbob.mobends.core.definition.DefinedEntityData;
 import goblinbob.mobends.core.definition.EntityModelDefinition;
 import goblinbob.mobends.core.definition.ModelDefinitions;
-import goblinbob.mobends.core.kumo.state.template.MalformedKumoTemplateException;
-import goblinbob.mobends.core.vanilla.VanillaNames;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * The entities Mo' Bends animates, each made from a model definition (1.12's benders) that a type
@@ -24,6 +19,9 @@ import java.util.Set;
  * ({@code core.types.EntityTypeRegistry}).
  */
 public final class DefinedEntities {
+    /** The folder of the model definitions, which their keys leave out. */
+    private static final String MODELS = "bends/models/";
+
     /** Made for the type files since the last reload, in the order they were first named. */
     private static final List<DefinedEntity> FROM_TYPES = new ArrayList<>();
 
@@ -40,7 +38,7 @@ public final class DefinedEntities {
      * the one already made under the same key (for another type), else a new one, which lives
      * until the next reload.
      *
-     * @throws Exception if the definition can't be loaded, or names no entity this version knows
+     * @throws Exception if the definition can't be loaded
      */
     public static DefinedEntity forTypeFile(ResourceLocation location) throws Exception {
         DefinedEntity made = new DefinedEntity(location.getNamespace(), location);
@@ -64,11 +62,6 @@ public final class DefinedEntities {
         return null;
     }
 
-    /** The registry id of {@code entity}'s type ({@code minecraft:fox}). */
-    public static ResourceLocation typeIdOf(LivingEntity entity) {
-        return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-    }
-
     /** Forgets the entities made for type files: they're made again, their definitions read anew (after a resource reload). */
     public static void clearCache() {
         FROM_TYPES.clear();
@@ -82,10 +75,6 @@ public final class DefinedEntities {
         private final IEntityDataFactory<LivingEntity> dataFactory;
         @Nullable
         private EntityModelDefinition definition;
-        /** The classes its definition names that this version knows, until the next reload. */
-        private List<Class<?>> classes = List.of();
-        /** The entity types its definition names by id that this version knows, until the next reload. */
-        private Set<ResourceLocation> types = Set.of();
         @Nullable
         private String key;
         /** Whether the definition failed to load (logged once), until the next reload. */
@@ -108,7 +97,7 @@ public final class DefinedEntities {
             return dataFactory;
         }
 
-        /** The definition; only called once {@link #entityClass()} or {@link #key()} has loaded it. */
+        /** The definition; only called once {@link #key()} has loaded it. */
         public EntityModelDefinition definition() {
             if (definition == null) {
                 throw new IllegalStateException("The model definition " + location + " isn't loaded.");
@@ -117,59 +106,15 @@ public final class DefinedEntities {
         }
 
         /**
-         * The first entity class the definition names by class name, or null if it names none this
-         * version has (or names its entities by id alone) or can't be loaded.
-         */
-        @Nullable
-        public Class<?> entityClass() {
-            ensureLoaded();
-            return classes.isEmpty() ? null : classes.get(0);
-        }
-
-        /**
-         * Its key, shared by all types using this model: the namespace of its
-         * definition, and the definition's {@code key}, or else one made from its first entity
-         * ({@link EntityModelDefinition#defaultKey()}: {@code mobends:zombie_pigman},
-         * {@code mobends:fox}); null if the definition can't be loaded.
+         * Its key, shared by all types using this model: the namespace of its definition, and the
+         * definition's {@code key}, or else the path of its file
+         * ({@code mobends:bends/models/zombie.json} is {@code mobends:zombie}); null if the
+         * definition can't be loaded.
          */
         @Nullable
         public String key() {
             ensureLoaded();
             return key;
-        }
-
-        /**
-         * Today's id of the first entity type its definition names that this version knows: by id,
-         * or by one of Minecraft's 1.12 classes ({@code minecraft:zombified_piglin}); null if there's
-         * none (it names another mod's classes alone) or the definition can't be loaded.
-         */
-        @Nullable
-        public ResourceLocation entityTypeId() {
-            ensureLoaded();
-            if (definition == null) {
-                return null;
-            }
-            for (String name : definition.entity) {
-                ResourceLocation id = idNamedBy(name);
-                if (id != null) {
-                    return id;
-                }
-            }
-            return null;
-        }
-
-        /** Whether it can animate {@code entity}: of a type it names by id, or an instance of a class it names. */
-        public boolean animates(LivingEntity entity) {
-            ensureLoaded();
-            if (!types.isEmpty() && types.contains(typeIdOf(entity))) {
-                return true;
-            }
-            for (Class<?> type : classes) {
-                if (type.isInstance(entity)) {
-                    return true;
-                }
-            }
-            return false;
         }
 
         /**
@@ -204,63 +149,17 @@ public final class DefinedEntities {
         }
 
         private void loadOrThrow() throws Exception {
-            EntityModelDefinition loaded = ModelDefinitions.INSTANCE.load(location);
-            List<Class<?>> knownClasses = new ArrayList<>();
-            Set<ResourceLocation> knownTypes = new HashSet<>();
-            for (String name : loaded.entity) {
-                if (EntityModelDefinition.isEntityId(name)) {
-                    ResourceLocation id = idNamedBy(name);
-                    if (id != null && BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
-                        knownTypes.add(id);
-                    }
-                } else {
-                    Class<?> type = entityClassOf(name);
-                    if (type != null) {
-                        knownClasses.add(type);
-                    }
-                }
-            }
-            if (knownClasses.isEmpty() && knownTypes.isEmpty()) {
-                throw new MalformedKumoTemplateException("its entity " + String.join(", ", loaded.entity) + " is no living entity this version knows.");
-            }
-            String name = loaded.key != null ? loaded.key : loaded.defaultKey();
-            if (name == null) {
-                throw new MalformedKumoTemplateException("it needs a 'key': its entity " + loaded.entity.get(0) + " isn't one of Minecraft's.");
-            }
-            definition = loaded;
-            classes = List.copyOf(knownClasses);
-            types = Set.copyOf(knownTypes);
-            key = namespace + ":" + name;
+            definition = ModelDefinitions.INSTANCE.load(location);
+            key = namespace + ":" + (definition.key != null ? definition.key : defaultKey(location));
         }
 
-        /**
-         * Today's id of the entity type {@code name} (one of a definition's entities) names: an id,
-         * renamed if 1.12 had it under another, or one of Minecraft's 1.12 classes; null otherwise.
-         */
-        @Nullable
-        private static ResourceLocation idNamedBy(String name) {
-            String id = EntityModelDefinition.isEntityId(name) ? name : VanillaNames.legacyEntityId(name);
-            ResourceLocation location = id == null ? null : ResourceLocation.tryParse(id);
-            return location == null ? null : VanillaNames.entityType(location);
-        }
-
-        /**
-         * The living entity class a definition's entity names: one of Minecraft's by its 1.12 name,
-         * through {@link VanillaNames}; another mod's by its own name, which loaders don't rename;
-         * null if this version has none.
-         */
-        @Nullable
-        private static Class<?> entityClassOf(String name) {
-            Class<?> type = VanillaNames.entityClass(name);
-            if (type == null && !name.startsWith("net.minecraft.")) {
-                try {
-                    // Without initialising it: a resource pack may name any class.
-                    type = Class.forName(name, false, DefinedEntities.class.getClassLoader());
-                } catch (ClassNotFoundException | LinkageError e) {
-                    type = null;
-                }
+        /** The name in the key of a definition without one: its file's path in {@code bends/models/}, without the extension. */
+        private static String defaultKey(ResourceLocation location) {
+            String path = location.getPath();
+            if (path.startsWith(MODELS)) {
+                path = path.substring(MODELS.length());
             }
-            return type != null && LivingEntity.class.isAssignableFrom(type) ? type : null;
+            return path.endsWith(".json") ? path.substring(0, path.length() - ".json".length()) : path;
         }
     }
 }

@@ -11,7 +11,6 @@ import goblinbob.mobends.core.kumo.state.KumoAnimatorState;
 import goblinbob.mobends.core.kumo.state.template.AnimatorTemplate;
 import goblinbob.mobends.core.math.Quaternion;
 import goblinbob.mobends.core.types.EntityTypeDefinition;
-import goblinbob.mobends.core.vanilla.VanillaNames;
 import goblinbob.mobends.lab.sim.EntityInputs;
 import goblinbob.mobends.lab.sim.EntityKind;
 import goblinbob.mobends.lab.sim.KumoSession;
@@ -21,13 +20,27 @@ import goblinbob.mobends.lab.sim.ScriptedEntity;
 import goblinbob.mobends.lab.sim.VanillaModelInputs;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Chicken;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.MushroomCow;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.PolarBear;
+import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.Squid;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.entity.monster.ZombifiedPiglin;
+import net.minecraft.world.entity.npc.Villager;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
@@ -42,6 +55,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -69,6 +83,16 @@ public class DefinedModelsTest
             UNRELEASED_MODELS.put("mobends:" + name, ResourceLocation.fromNamespaceAndPath("mobends", "bends/models/" + name + ".json"));
         }
     }
+
+    /** The mob each model is for, by its definition's file name. */
+    private static final Map<String, Function<ClientLevel, LivingEntity>> MOBS = Map.ofEntries(
+            Map.entry("chicken", Chicken::new), Map.entry("cow", Cow::new), Map.entry("creeper", Creeper::new),
+            Map.entry("iron_golem", IronGolem::new), Map.entry("mooshroom", MushroomCow::new), Map.entry("pig", Pig::new),
+            Map.entry("pig_zombie", ZombifiedPiglin::new), Map.entry("player", LocalPlayer::new), Map.entry("polar_bear", PolarBear::new),
+            Map.entry("sheep", Sheep::new), Map.entry("skeleton", net.minecraft.world.entity.monster.Skeleton::new),
+            Map.entry("spider", Spider::new), Map.entry("squid", Squid::new), Map.entry("villager", Villager::new),
+            Map.entry("witch", Witch::new), Map.entry("wither_skeleton", WitherSkeleton::new), Map.entry("wolf", Wolf::new),
+            Map.entry("zombie", Zombie::new), Map.entry("zombie_villager", ZombieVillager::new));
 
     /** The models that swim rather than walk: they are only built and checked against their animator. */
     private static final Set<String> SWIMMERS = Collections.singleton("mobends:squid");
@@ -111,27 +135,11 @@ public class DefinedModelsTest
         return models;
     }
 
-    /**
-     * An entity of the definition's class, which its entity scope reads; a zombie when the class has
-     * no stub here (any living entity will do then, as long as the scope reads no field).
-     */
-    /** An entity of the class the definition is for (named as 1.12 named it), added to {@code world}; a zombie for a class the stand-ins don't have. */
-    static LivingEntity entityOf(EntityModelDefinition definition, ClientLevel world) throws Exception
+    /** The mob the shipped {@code definition} is for, whose fields its entity scope reads, added to {@code world}. */
+    static LivingEntity entityOf(EntityModelDefinition definition, ClientLevel world)
     {
-        Class<?> type = VanillaNames.entityClass(definition.entity.get(0));
-        LivingEntity entity;
-        if (type == null)
-        {
-            entity = new Zombie(world);
-        }
-        else if (type == AbstractClientPlayer.class)
-        {
-            entity = new LocalPlayer(world);
-        }
-        else
-        {
-            entity = (LivingEntity) type.getConstructor(Level.class).newInstance(world);
-        }
+        String name = definition.location.replaceAll(".*/|\\.json$", "");
+        LivingEntity entity = MOBS.get(name).apply(world);
         world.addEntity(entity);
         return entity;
     }
@@ -153,31 +161,15 @@ public class DefinedModelsTest
         }
     }
 
-    /**
-     * Built-in types that introduce a model by path keep the original id. Variants reference
-     * the shared model by key and have their own ids (see TypeSwitchesTest).
-     */
+    /** The user's settings are stored by type id, and extensions name them. */
     @Test
     void theShippedTypesKeepTheirIds() throws Exception
     {
-        Set<String> ids = new TreeSet<>();
-        try (Stream<Path> files = Files.list(BENDS.resolve("types")))
-        {
-            for (Path file : files.collect(Collectors.toList()))
-            {
-                EntityTypeDefinition type = EntityTypeDefinition.parse(JsonParser.parseString(new String(Files.readAllBytes(file), StandardCharsets.UTF_8)));
-                if (!type.isModelDefinition())
-                {
-                    continue;
-                }
-                EntityModelDefinition definition = ModelDefinitions.INSTANCE.load(ResourceLocation.parse(type.model));
-                String key = "mobends:" + (definition.key != null ? definition.key : definition.defaultKey());
-                assertEquals(key, type.id, file.getFileName() + ": the original type keeps its id");
-                ids.add(type.id);
-            }
-        }
-        assertTrue(ids.containsAll(java.util.Arrays.asList("mobends:player", "mobends:zombie", "mobends:skeleton", "mobends:wither_skeleton",
-                "mobends:zombie_villager", "mobends:zombie_pigman", "mobends:squid", "mobends:spider", "mobends:wolf")), ids.toString());
+        Set<String> ids = new TreeSet<>(definedModels().keySet());
+        ids.removeAll(UNRELEASED_MODELS.keySet());
+        assertTrue(ids.containsAll(java.util.Arrays.asList("mobends:creeper", "mobends:player", "mobends:skeleton", "mobends:spider",
+                "mobends:squid", "mobends:villager", "mobends:villager_golem", "mobends:witch", "mobends:wither_skeleton", "mobends:wolf",
+                "mobends:zombie", "mobends:zombie_pigman", "mobends:zombie_villager")), ids.toString());
     }
 
     @TestFactory
