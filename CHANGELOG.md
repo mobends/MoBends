@@ -43,7 +43,8 @@ Mo' Bends 2.X on Minecraft 1.8.9, ported from the version for 1.12.2: the first 
   `{"core:mod_loaded": ["bettercombat"]}`.
 - Servers decide what resource packs may do to animation: allow it, limit how far it moves models (the
   default), or deny it. Packs signed by Mo' Bends are always trusted.
-- When an animation breaks, the chat says which one and why.
+- When an animation breaks, the chat says which one and why. Unknown keys in type files, extension files,
+  model definitions and clips are named in the log, so a misspelt one is easy to find.
 - Forge tells you when a newer version of Mo' Bends is out.
 - French, Italian, Norwegian, Polish, Brazilian Portuguese and Russian translations.
 
