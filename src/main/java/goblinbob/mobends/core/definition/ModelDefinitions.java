@@ -15,11 +15,13 @@ import goblinbob.mobends.core.kumo.state.template.StatementTemplate;
 import goblinbob.mobends.core.util.FormatVersion;
 import goblinbob.mobends.core.util.GsonResources;
 import goblinbob.mobends.core.util.Ids;
+import goblinbob.mobends.core.util.UnknownKeys;
 import net.minecraft.resources.ResourceLocation;
 
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -35,10 +37,17 @@ public class ModelDefinitions {
             .registerTypeAdapter(ExpressionTemplate.class, new ExpressionTemplate.Deserializer())
             .create();
 
+    /** What {@link ScopeSerializers} reads, which refuses unknown keys. */
+    private static final Set<Class<?>> CHECKED = Set.of(DefinitionTemplate.class, OnTemplate.class);
+
+    /** The files whose unknown keys were looked for: one is read again for each that extends it. */
+    private static final Set<ResourceLocation> checkedKeys = new HashSet<>();
+
     private final Map<ResourceLocation, EntityModelDefinition> loaded = new HashMap<>();
 
     public void clearCache() {
         loaded.clear();
+        checkedKeys.clear();
     }
 
     public static ResourceLocation locationOf(String modId, String name) {
@@ -84,10 +93,35 @@ public class ModelDefinitions {
     private static JsonObject read(ResourceLocation location) throws IOException {
         JsonElement json = GsonResources.read(location, GSON, JsonElement.class);
         try {
-            return FormatVersion.check(json, "model definition", EntityModelDefinition.FORMAT_VERSION);
+            JsonObject definition = FormatVersion.check(json, "model definition", EntityModelDefinition.FORMAT_VERSION);
+            if (checkedKeys.add(location)) {
+                GsonResources.warnAboutUnknownKeys("model definition", location, unknownKeys(definition));
+            }
+            return definition;
         } catch (JsonParseException e) {
             throw new IOException(location + ": " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * The keys of a model definition file, as written, that nothing reads (see {@link UnknownKeys}),
+     * its {@code @variants}' included, whether they hold or not.
+     */
+    public static List<String> unknownKeys(JsonObject json) {
+        List<String> found = UnknownKeys.find(json, EntityModelDefinition.class, Set.of("formatVersion", "extends", "@variants"), CHECKED);
+        JsonElement variants = json.get("@variants");
+        if (variants != null && variants.isJsonArray()) {
+            int index = 0;
+            for (JsonElement variant : variants.getAsJsonArray()) {
+                String where = "@variants[" + index++ + "].";
+                if (variant.isJsonObject()) {
+                    for (String key : UnknownKeys.find(variant.getAsJsonObject(), EntityModelDefinition.class, Set.of("@when"), CHECKED)) {
+                        found.add(where + key);
+                    }
+                }
+            }
+        }
+        return found;
     }
 
     /**

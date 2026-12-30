@@ -109,11 +109,12 @@ get the model is only up to the selectors of the types that name it. See
 
 The asset format is shared with `forge-1.12` and `forge-1.8.9`, and so are the assets
 (`src/main/resources/assets/mobends/bends/`). Don't change what an existing key means. A new key is
-fine if 1.12.2 and 1.8.9 can ignore it (their Gson skips unknown keys), like `@variants`. When an asset
-only fits some Minecraft versions, say so in the asset, not by changing a branch's copy: `@variants`
-for a model definition that differs, `@when` on a type or extension file for a mob a version doesn't
-have. Entities are named as the later versions name them (`minecraft:zombie_villager`) on every
-branch; 1.8.9 maps its own names to them.
+fine if 1.12.2 and 1.8.9 can ignore it, like `@variants`: only animators refuse an unknown key,
+every other file skips it (on `main` with a warning in the log). When an asset only fits some
+Minecraft versions, say so in the asset, not by changing a branch's copy: `@variants` for a model
+definition that differs, `@when` on a type or extension file for a mob a version doesn't have.
+Entities are named as the later versions name them (`minecraft:zombie_villager`) on every branch;
+1.8.9 maps its own names to them.
 
 ## What Resource Packs May Do
 

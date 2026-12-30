@@ -39,6 +39,8 @@
 
 ### Changed
 
+- A key Mo' Bends doesn't know in a type file, an extension file, a model definition or a clip is
+  named in the log, so a misspelt one is easy to find. It's still ignored, and the file still loads.
 - Every sword swing now starts the combo's next hit. Before, a swing within 6 ticks of the last
   one continued the current hit. Model definitions no longer take `attackComboTicks`, and a
   definition that still sets it loads with the key ignored.
