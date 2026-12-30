@@ -79,10 +79,19 @@ own without colliding with them.
 have fixed keys instead. Their own conditions are `@when` on layers and the mirror rule, and
 `when` on branches and connections, which are written `{"when": ..., "then": ...}`.
 
-## Unknown keys are errors
+## Unknown keys
 
-A key an object doesn't take is an error when the file loads, in every object of the file, so a
-misspelt key never passes silently. The one key every object takes is `@comment`.
+A key an object doesn't take never passes silently, so a misspelt one is easy to find. What happens
+depends on the file:
+
+- **In an animator** it is an error when the file loads, in every object of the file.
+- **In a type file, an extension file, a model definition or a clip** it is ignored, with a warning
+  in the log that names the file and the key (`bones[0].vanilla.prat`). The rest of the file loads, so a
+  file can use a key that an older version of Mo' Bends doesn't know.
+- **Some objects in those files are as strict as an animator's**: `options`, `@define`, `@on` and a model
+  definition's `smoothing`. An unknown key there is an error.
+
+The one key every object takes is `@comment`.
 
 By convention, put `@when` first when there is one, so a reader knows something applies
 conditionally before reading what. JSON objects are unordered, so the loader doesn't check this.

@@ -9,10 +9,13 @@ import goblinbob.mobends.core.kumo.state.template.MalformedKumoTemplateException
 import goblinbob.mobends.core.network.ResourcePackPolicy;
 import goblinbob.mobends.core.types.selector.ISelectorCondition;
 import goblinbob.mobends.core.types.selector.SelectorExpression;
+import goblinbob.mobends.core.util.GsonResources;
 import goblinbob.mobends.core.util.Ids;
+import goblinbob.mobends.core.util.UnknownKeys;
 import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
+import java.util.Collections;
 
 /**
  * Reads type and extension files (found by {@link TypeFileDiscovery}) into types and extensions, as
@@ -41,6 +44,7 @@ final class TypeFiles {
             MoBends.LOGGER.debug("Mo' Bends: leaving out the type {}: its @when doesn't hold", file.source());
             return null;
         }
+        warnAboutUnknownKeys("type file", file, EntityTypeDefinition.class);
         if (definition.isModelDefinition() && !file.trusted() && policy != ResourcePackPolicy.ALLOW) {
             // Custom geometry from a resource pack: the whole type is left out, so it can't hide a
             // trusted type with the same id, and its animator never runs on a model it wasn't made for.
@@ -83,7 +87,13 @@ final class TypeFiles {
             MoBends.LOGGER.debug("Mo' Bends: leaving out the extension {}: its @when doesn't hold", file.source());
             return null;
         }
+        warnAboutUnknownKeys("extension file", file, ExtensionDefinition.class);
         return new Extension(definition.id, file.source(), definition.type, Ids.parse(definition.animator),
                 KumoOptions.INSTANCE.declare(definition.id, definition.options));
+    }
+
+    private static void warnAboutUnknownKeys(String what, TypeFileDiscovery.TypeFile file, Class<?> type) {
+        GsonResources.warnAboutUnknownKeys(what, file.source(),
+                UnknownKeys.find(file.json().getAsJsonObject(), type, Collections.singleton("formatVersion"), Collections.emptySet()));
     }
 }
