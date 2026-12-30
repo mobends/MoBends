@@ -166,6 +166,18 @@ task checkVanillaFields {
 checkVanillaFields.mustRunAfter generateVanillaFields
 compileJava.dependsOn checkVanillaFields
 
+// Fails the build when the version the mod tells Mo' Bends' API isn't the one it's released as.
+task checkModVersion {
+    description = 'Checks that ModStatics.VERSION is mod_version.'
+    doLast {
+        def found = file('src/main/java/goblinbob/mobends/core/ModStatics.java').text =~ /String VERSION = "([^"]*)"/
+        def version = found.find() ? found.group(1) : null
+        if (version != mod_version)
+            throw new GradleException("ModStatics.VERSION is ${version}, but mod_version in gradle.properties is ${mod_version}. Set both to the same version.")
+    }
+}
+check.dependsOn checkModVersion
+
 // Mo' Bends' own resource packs, the Legacy Mo' Bends pack among them, are built and signed on
 // `main` (:core:legacyPack), for 1.12.2 too.
 
