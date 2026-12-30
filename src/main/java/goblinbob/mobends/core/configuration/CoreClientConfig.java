@@ -15,18 +15,21 @@ import java.util.Map;
 public class CoreClientConfig extends CoreConfig
 {
 
+    // The categories' names are in lower case: Configuration.get makes them so, but getCategory doesn't
+    // and would look at another, empty category.
+
     // Animated
-    private static final String CATEGORY_ANIMATED = "Animated";
+    private static final String CATEGORY_ANIMATED = "animated";
 
     // Type ranks: the order the user gave the entity types, by type id (absent means 0)
-    private static final String CATEGORY_TYPE_RANKS = "TypeRanks";
+    private static final String CATEGORY_TYPE_RANKS = "typeranks";
 
     // Extension ranks: the order the user gave the extensions, by extension id (absent means 0)
-    private static final String CATEGORY_EXTENSION_RANKS = "ExtensionRanks";
+    private static final String CATEGORY_EXTENSION_RANKS = "extensionranks";
 
     // Options: the values the user gave the options of model definitions, types and extensions, by
     // key (<owner>#<name>); absent means the option's default
-    private static final String CATEGORY_OPTIONS = "Options";
+    private static final String CATEGORY_OPTIONS = "options";
 
     public CoreClientConfig(File file)
     {
