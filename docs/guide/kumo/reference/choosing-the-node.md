@@ -37,7 +37,13 @@ connections of its own.
     { "when": "entityIsStandingStill", "then": "stand" },
     { "then": "walk", "transitionDuration": 4 }
   ],
-  "nodes": { "stand": {}, "walk": {}, "jump": {}, "flying": {}, "sleeping": {} }
+  "nodes": {
+    "stand": { "core:pose": { "pose": [] } },
+    "walk": { "core:pose": { "pose": [] } },
+    "jump": { "core:pose": { "pose": [] } },
+    "flying": { "core:pose": { "pose": [] } },
+    "sleeping": { "core:pose": { "pose": [] } }
+  }
 }
 ```
 
@@ -48,7 +54,7 @@ connections of its own.
 | Branch key           | Default                                         | Meaning                                                  |
 | -------------------- | ----------------------------------------------- | -------------------------------------------------------- |
 | `when`               | always holds                                    | A condition                                              |
-| `then`               | none                                            | A node or machine name, or a list of branches of its own |
+| `then`               | required                                        | A node or machine name, or a list of branches of its own |
 | `transitionDuration` | the enclosing branch's, else 0                  | Crossfade length in ticks                                |
 | `transitionEasing`   | the enclosing branch's, else `ease_in_out_quad` | [Easing](#transitions)                                   |
 | `do`                 | none                                            | A statement list run when the branch moves the layer     |
@@ -60,9 +66,9 @@ connections of its own.
   conditions of the branches before it, and those after it only apply when the ones before don't.
 - **Leading to where the layer already is** (the node, or the machine it is in), the layer stays.
 - **Leading somewhere else**, the layer goes there.
-- **Choosing nothing**, the layer stays too. Leave out the last `then` to let a node hold on until
-  one of the branches applies: the iron golem walks from 0.02 blocks a tick and stops under 0.01;
-  in between it keeps doing what it was doing.
+- **Choosing nothing**, the layer stays too. Give every branch a `when` to let a node hold on until one
+  of the branches applies: the iron golem walks from 0.02 blocks a tick and stops under 0.01; in
+  between it keeps doing what it was doing.
 - In a nested list, branches inside take the transition of their enclosing branches unless they
   have their own. `do` lists add up, the enclosing ones first.
 - A selector only names the members of its own machine: for a layer, its nodes and machines, not

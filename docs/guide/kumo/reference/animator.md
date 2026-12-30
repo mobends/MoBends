@@ -57,7 +57,7 @@ each item composes by its own `@space`, so an `override` item replaces what it w
   layers by the parent's file (see [Resource pack limits](resource-pack-limits.md)).
 
 The shipped zombie, skeleton and pig zombie animators extend `biped.json`; `zombie_villager.json`
-extends `zombie.json`, and `cow.json` extends `quadruped.json`.
+extends `zombie.json`, and `cow.json` extends `quadruped.json`. The player's stands alone.
 
 ## Extensions are separate animators
 
@@ -69,20 +69,19 @@ the mob's model definition.
 
 ## When something goes wrong
 
-A broken animator, or one that fails while animating, is logged once and the entity simply
-doesn't animate. A broken extension is left out with an error shown once; the type's animator and
-the other extensions still animate.
+A broken animator, or one that fails while animating, is reported once, in chat and in the log, and
+the entity simply doesn't animate. A broken extension is reported the same way and left out; the
+type's animator and the other extensions still animate.
 
 ## Shipped animators
 
-| Animator                                                                                 | Used by                                         |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `biped.json`                                                                             | Parent of the humanoid mobs' animators          |
-| `player.json`, `zombie.json`, `skeleton.json`, `pig_zombie.json`, `zombie_villager.json` | Players and humanoid mobs                       |
-| `quadruped.json`                                                                         | Pigs, sheep, polar bears (and the cow's parent) |
-| `cow.json`                                                                               | Cows and mooshrooms                             |
-| `chicken.json`, `villager.json`                                                          | Chickens; villagers and witches                 |
-| `creeper.json`, `iron_golem.json`, `spider.json`, `squid.json`, `wolf.json`              | Their mobs                                      |
+| Animator                                                                                 | Used by                                                                                                                                 |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `biped.json`                                                                             | Parent of the humanoid mobs' animators                                                                                                  |
+| `player.json`, `zombie.json`, `skeleton.json`, `pig_zombie.json`, `zombie_villager.json` | Players and humanoid mobs                                                                                                               |
+| `villager.json`                                                                          | Villagers and witches                                                                                                                   |
+| `creeper.json`, `iron_golem.json`, `spider.json`, `squid.json`, `wolf.json`              | Their mobs                                                                                                                              |
+| `quadruped.json`, `cow.json`, `chicken.json`                                             | No mob yet: the pig, sheep, polar bear, cow, mooshroom and chicken ship [without a type file](model-definitions.md#shipped-definitions) |
 
 All are under `mobends:bends/animators/`, and make good reading for what large animators look
 like. `mobends_pal:bends/animators/player.json`, a built-in extension's, is a small one: it follows

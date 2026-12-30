@@ -50,6 +50,11 @@ two small files: the extension and its animator. That is what the next tutorial 
    }
    ```
 
+   `pack_format` is your Minecraft version's resource pack format: 3 for 1.12.2, 15 for 1.20.1, 34
+   for 1.21.1. 26.x takes a range in its place: `"min_format": 84, "max_format": 97` is 26.1 to 26.3.
+   A pack made for another version still loads, after a warning, but 1.21.1 and older don't list one
+   that has only a range.
+
 4. Create the folders `assets/mypack/bends/animators` and `assets/mypack/bends/extensions`.
 
 Your pack now looks like this:
@@ -91,10 +96,10 @@ KUMO checks your files thoroughly when they load, and it is strict on purpose:
 - **Values are type-checked.** Putting a number where a condition goes, or a condition where a
   number goes, is reported with the reason.
 
-When an animator fails to load, the error is written to the game log once, and the entity simply
-doesn't animate. A broken extension is left out with an error shown
-once, while the mob's own animation and other extensions keep working. So when your change seems
-to do nothing, check the log first.
+When an animator fails to load, the error is shown once, in chat and in the game log, and the entity
+simply doesn't animate. A broken extension is left out with an error shown the same way, while the
+mob's own animation and other extensions keep working. So when your change seems to do nothing,
+check the chat and the log first.
 
 ## How to read these tutorials
 
