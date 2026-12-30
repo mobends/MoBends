@@ -13,8 +13,8 @@ not a fork: everything it plays is its own copy, so nothing the mod changes reac
   skeleton, the zombie pigman) keep the mod's.
 * `models/pig_zombie.json` gives the zombie pigman back the mod's head: its definition extends the
   zombie's, which the pack replaces, and it plays the mod's animator.
-* The model definitions keep their `entity`, which the modern versions ignore: the pack is for
-  1.12.2 too, where a definition without it doesn't load.
+* The model definitions keep their `entity`, which is ignored now: the pack is for
+  1.12.2 too, where 2.0.0-alpha.3 doesn't load a definition without it.
 
 `LegacyPackTest` (in `animation-lab`) holds the pack to its own goldens and fails if it names a file
 it doesn't have.

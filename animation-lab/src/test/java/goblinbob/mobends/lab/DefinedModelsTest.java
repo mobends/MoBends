@@ -84,6 +84,16 @@ public class DefinedModelsTest
         }
     }
 
+    /** The mob each model is for, by its definition's file name. */
+    private static final Map<String, Function<ClientLevel, LivingEntity>> MOBS = Map.ofEntries(
+            Map.entry("chicken", Chicken::new), Map.entry("cow", Cow::new), Map.entry("creeper", Creeper::new),
+            Map.entry("iron_golem", IronGolem::new), Map.entry("mooshroom", MushroomCow::new), Map.entry("pig", Pig::new),
+            Map.entry("pig_zombie", ZombifiedPiglin::new), Map.entry("player", LocalPlayer::new), Map.entry("polar_bear", PolarBear::new),
+            Map.entry("sheep", Sheep::new), Map.entry("skeleton", net.minecraft.world.entity.monster.Skeleton::new),
+            Map.entry("spider", Spider::new), Map.entry("squid", Squid::new), Map.entry("villager", Villager::new),
+            Map.entry("witch", Witch::new), Map.entry("wither_skeleton", WitherSkeleton::new), Map.entry("wolf", Wolf::new),
+            Map.entry("zombie", Zombie::new), Map.entry("zombie_villager", ZombieVillager::new));
+
     /** The models that swim rather than walk: they are only built and checked against their animator. */
     private static final Set<String> SWIMMERS = Collections.singleton("mobends:squid");
 
@@ -124,16 +134,6 @@ public class DefinedModelsTest
         }
         return models;
     }
-
-    /** The mob each model is for, by its definition's file name. */
-    private static final Map<String, Function<ClientLevel, LivingEntity>> MOBS = Map.ofEntries(
-            Map.entry("chicken", Chicken::new), Map.entry("cow", Cow::new), Map.entry("creeper", Creeper::new),
-            Map.entry("iron_golem", IronGolem::new), Map.entry("mooshroom", MushroomCow::new), Map.entry("pig", Pig::new),
-            Map.entry("pig_zombie", ZombifiedPiglin::new), Map.entry("player", LocalPlayer::new), Map.entry("polar_bear", PolarBear::new),
-            Map.entry("sheep", Sheep::new), Map.entry("skeleton", net.minecraft.world.entity.monster.Skeleton::new),
-            Map.entry("spider", Spider::new), Map.entry("squid", Squid::new), Map.entry("villager", Villager::new),
-            Map.entry("witch", Witch::new), Map.entry("wither_skeleton", WitherSkeleton::new), Map.entry("wolf", Wolf::new),
-            Map.entry("zombie", Zombie::new), Map.entry("zombie_villager", ZombieVillager::new));
 
     /** The mob the shipped {@code definition} is for, whose fields its entity scope reads, added to {@code world}. */
     static LivingEntity entityOf(EntityModelDefinition definition, ClientLevel world)
