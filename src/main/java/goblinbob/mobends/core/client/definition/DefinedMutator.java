@@ -8,6 +8,7 @@ import goblinbob.mobends.core.client.model.FaceRotation;
 import goblinbob.mobends.core.client.model.ModelPart;
 import goblinbob.mobends.core.client.model.MutatedBox;
 import goblinbob.mobends.core.definition.BoneDefinition;
+import goblinbob.mobends.core.definition.BonePivots;
 import goblinbob.mobends.core.definition.BoxSplitter;
 import goblinbob.mobends.core.definition.DefinedEntityData;
 import goblinbob.mobends.core.definition.DefinedFields;
@@ -264,9 +265,9 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
         positions.clear();
         drawnParts.clear();
         originsOf.clear();
-        // Per bone, in model units: where it turns, and how far its boxes move into its frame
-        // (from where the vanilla part turned), and its segments' origins in its own frame.
-        Map<String, float[]> pivots = new HashMap<>();
+        // Per bone and segment, in model units: where it turns. Per bone: how far its boxes move into
+        // its frame (from where the vanilla part turned), and its segments.
+        BonePivots pivots = new BonePivots();
         Map<String, float[]> shifts = new HashMap<>();
         Map<String, List<DefinedModelPart>> segmentsOf = new HashMap<>();
         for (BoneDefinition bone : definition.bones)
@@ -282,7 +283,7 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
             float[] pivot;
             if (bone.position != null)
             {
-                pivot = parent == null ? bone.position.clone() : add(pivots.get(bone.parent), bone.position);
+                pivot = parent == null ? bone.position.clone() : pivots.from(bone.parent, bone.position);
             }
             else
             {
@@ -294,7 +295,7 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
 
             DefinedModelPart part = newPart(model);
             copyLook(vanilla, part, true);
-            float[] position = parent == null ? pivot : subtract(pivot, pivots.get(bone.parent));
+            float[] position = parent == null ? pivot : pivots.relativeTo(bone.parent, pivot);
             part.setPosition(position[0], position[1], position[2]);
             part.setPostShift(shift[0], shift[1], shift[2]);
             positions.put(bone.name, position);
@@ -380,6 +381,11 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
                     positions.put(name, new float[] { 0, 0, 0 });
                 }
             }
+            if (bone.split != null)
+            {
+                // A bone can hang from a segment (a hand from the forearm).
+                pivots.putSegments(bone.name, bone.split.names, positions);
+            }
         }
 
         // Arrows stuck in the mob go into a random part of the box list: the posed parts, not the
@@ -423,14 +429,14 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
      * A bone laid over another: its boxes, in the frame of the bone it lies over (as vanilla turns
      * them both about that bone's point), split as that bone is, each piece riding its segment.
      */
-    private void createOverlay(ModelBase model, BoneDefinition bone, Map<String, float[]> pivots, Map<String, float[]> shifts,
+    private void createOverlay(ModelBase model, BoneDefinition bone, BonePivots pivots, Map<String, float[]> shifts,
                                Map<String, List<DefinedModelPart>> segmentsOf)
     {
         BoneDefinition under = definition.bone(bone.overlay);
         ModelRenderer vanilla = vanillaParts.get(bone.name);
         List<DefinedModelPart> underSegments = segmentsOf.get(bone.overlay);
         float[] shift = shifts.get(bone.overlay);
-        pivots.put(bone.name, pivots.get(bone.overlay));
+        pivots.put(bone.name, pivots.of(bone.overlay));
         shifts.put(bone.name, shift);
 
         List<DefinedModelPart> pieces = new ArrayList<>();
