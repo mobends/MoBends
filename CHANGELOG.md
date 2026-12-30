@@ -31,13 +31,18 @@
   `{"core:minecraft_version": [">=", "1.10"]}` limits a file to some Minecraft versions.
 - `core:mod_loaded` and `core:mod_version` tell which mods are installed (see
   `docs/guide/kumo/reference/expressions.md`).
-- `mobends:compat_pal_bone_active` tells whether Player Animation Library controls a given player
-  bone.
+- `mobends:compat_pal_animation_playing` tells whether Player Animation Library plays an animation
+  on the player, and `mobends:compat_pal_bone_active` whether it controls a given player bone. Both
+  only hold on 26.x.
 - `mobends:use_action` knows `trident`, `spyglass`, `horn`, `brush`, `crossbow` and `spear`, and
   `mobends:attack_action` knows `axe` and `stab`. `["tool"]` still holds for axes, tridents and
   spears, so existing packs keep swinging them. If your pack has moves for `axe` and `stab`, check
   for those before `tool`.
 - `core:charged_crossbow_side` and `core:crossbow_charge_time`, for animating crossbows.
+- For animating rowing: `mobends:rowing` tells whether the entity steers a boat or a raft,
+  `mobends:oar_reach` how far forward the oar handles are, and `mobends:oar_grip` where a handle is
+  in the world.
+- `entityIsCrawling`: whether the entity crawls.
 - `entityRidingHeight`: how high the entity sits on what it rides.
 
 ### Changed
