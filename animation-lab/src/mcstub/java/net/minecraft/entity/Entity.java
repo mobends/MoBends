@@ -5,6 +5,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Scriptable stand-in for the game's Entity. Public fields mirror the ones the mod reads; the
  * booleans are plain flags the lab sets from a scenario script.
@@ -24,6 +27,7 @@ public class Entity
 
     public boolean inWater, sneaking, sprinting, alive = true, onLadder;
     public Entity ridingEntity;
+    protected final List<Entity> passengers = new ArrayList<>();
     public boolean riderShouldSit = true;
 
     private int entityId;
@@ -54,6 +58,8 @@ public class Entity
     public boolean isOnLadder() { return onLadder; }
     public boolean isRiding() { return ridingEntity != null; }
     public Entity getRidingEntity() { return ridingEntity; }
+    public List<Entity> getPassengers() { return passengers; }
+    public Entity getControllingPassenger() { return null; }
     public boolean shouldRiderSit() { return riderShouldSit; }
 
     public void setLocationAndAngles(double x, double y, double z, float yaw, float pitch)

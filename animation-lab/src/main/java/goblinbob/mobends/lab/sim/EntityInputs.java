@@ -38,7 +38,10 @@ public class EntityInputs
     public boolean riding = false;
     /** Whether the mount is a living entity (horse) or not (boat / minecart). */
     public boolean ridingLiving = true;
-    /** How far the feet are above the mount's, in blocks (a villager's in a boat: -0.1). */
+    /** Whether the vehicle is a boat the entity rows, and whether it is moving its oars. */
+    public boolean rowing = false;
+    public boolean paddling = false;
+    /** How far the feet are above the mount's, in blocks (a villager's in a boat: -0.1). A rowed boat places itself. */
     public float ridingHeight = 0;
     public int elytraTicks = 0;
 
@@ -89,6 +92,8 @@ public class EntityInputs
         this.sleeping = fresh.sleeping;
         this.riding = fresh.riding;
         this.ridingLiving = fresh.ridingLiving;
+        this.rowing = fresh.rowing;
+        this.paddling = fresh.paddling;
         this.ridingHeight = fresh.ridingHeight;
         this.elytraTicks = fresh.elytraTicks;
         this.attack = fresh.attack;
