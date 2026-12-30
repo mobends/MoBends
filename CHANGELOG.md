@@ -19,7 +19,7 @@
 - On Minecraft 26.x, Mo' Bends automatically follows the player bones animated by Player
   Animation Library. Wave with one arm and the other arm and both legs keep their usual walk.
 - Resource packs can ask which mods are installed, to turn on what they have for them only where
-  they are: `core:mod_loaded` and `core:mod_version` (see `misc/kumo-format.md`).
+  they are: `core:mod_loaded` and `core:mod_version` (see `docs/guide/kumo/reference/expressions.md`).
 - Packs can check whether Player Animation Library controls a specific player bone with
   `mobends:compat_pal_bone_active`.
 - `core:vanilla_pose`, a node that starts from the pose the entity's vanilla model has this frame,
@@ -422,7 +422,7 @@ branch's CHANGELOG.md.
 
 **Code:** the animation system was rearchitected: the hand-written animation controllers and bits
 are gone, and every mob runs on the new KUMO engine (layers, pose nodes, expressions; see
-`misc/kumo-format.md`), which lives in a Minecraft-free `core` module published separately.
+`docs/guide/kumo/reference/`), which lives in a Minecraft-free `core` module published separately.
 Renderers are now swapped per render instead of mutated and demutated. Addons that register
 mutators, previewers, value sources or bends pack hooks need updating: entity data names its
 animator (`getDefaultAnimator`) instead of returning a controller, `registerNewEntity` no longer

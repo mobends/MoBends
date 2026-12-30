@@ -70,12 +70,13 @@ them. The type file gives the model to your entities, the way Mo' Bends gives it
 ```
 
 Give it your mod id and your entity's id (`mymod:my_mob`) as id, so extensions and the user's
-settings name it the way they name Mo' Bends' mobs. The selector says which entities get the model: list every entity type of yours it's for
-(a subclass of your mob isn't covered unless it's listed). See *Type files* in
-`misc/kumo-format.md`.
+settings name it the way they name Mo' Bends' mobs. The selector says which entities get the model:
+list every entity type of yours it's for (a subclass of your mob isn't covered unless it's listed).
+See [Types & extensions](guide/kumo/reference/types-and-extensions.md).
 
-The definition names your model by its full class name, which loaders don't rename, and each bone's part by its path in your
-model's part tree (the names you gave `addOrReplaceChild`), or by your model's `ModelPart` field:
+The definition names your model by its full class name, which loaders don't rename, and each bone's
+part by its path in your model's part tree (the names you gave `addOrReplaceChild`), or by your
+model's `ModelPart` field:
 
 ```json
 {

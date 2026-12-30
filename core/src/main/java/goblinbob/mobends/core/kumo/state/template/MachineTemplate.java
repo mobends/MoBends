@@ -8,8 +8,7 @@ import java.util.Map;
 
 /**
  * A machine: nodes and nested machines, the selector that chooses between them and the connections
- * that lead out of any of them. A layer is the outermost machine (see misc/kumo-format.md,
- * "Choosing the node").
+ * that lead out of any of them. A layer is the outermost machine (see docs/guide/kumo/reference/choosing-the-node.md).
  */
 public class MachineTemplate
 {

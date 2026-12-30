@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Extensions (misc/kumo-format.md, "Extensions") and the fallthrough node, on a player. */
+/** Extensions (docs/guide/kumo/reference/types-and-extensions.md) and the fallthrough node, on a player. */
 public class ExtensionsTest
 {
 

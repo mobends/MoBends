@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@code core:vanilla_pose} (misc/kumo-format.md, "Nodes") on a player: the lab has no vanilla model
+ * {@code core:vanilla_pose} (docs/guide/kumo/reference/nodes.md) on a player: the lab has no vanilla model
  * to pose, so the player's data is handed a vanilla pose made up here, as the renderer hands it the
  * vanilla model's ({@code VanillaPoseReader}).
  */

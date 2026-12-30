@@ -4,8 +4,8 @@
 
 The client's settings are in `config/mobends.json` (`core/configuration/ClientConfig`): the mod's
 own file, read and written the same way on every loader. It's written with the defaults the first
-time the game starts. A file that can't be read is left alone (said in the log), and the defaults are
-used until the settings are saved again. It holds what `mobends.cfg` held on 1.12.2, `ModConfig`'s
+time the game starts. A file that can't be read is left alone (said in the log): the defaults are
+used, and nothing changed in the menu is saved until the file is fixed and the game restarted. It holds what `mobends.cfg` held on 1.12.2, `ModConfig`'s
 options and the Mo' Bends menu's settings alike:
 
 ```json
@@ -113,8 +113,8 @@ zombie = true
 D:"mobends:bends/models/player.json#spinAttack"=0.0
 ```
 
-Options are declared by model definitions, type files and extension files (see `misc/kumo-format.md`,
-*Options*); `KumoOptions` keeps their values, and tells `CoreClientConfig` of every change.
+Options are declared by model definitions, type files and extension files (see
+[Options](guide/kumo/reference/options.md)); `KumoOptions` keeps their values, and tells `CoreClientConfig` of every change.
 
 ## Environment Override (`EnvironmentModule`)
 

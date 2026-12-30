@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@code core:two_bone_ik} on the golem's right arm (misc/kumo-format.md, "Drivers"): the hand put
+ * {@code core:two_bone_ik} on the golem's right arm (docs/guide/kumo/reference/drivers.md): the hand put
  * on a point in the world, through whatever the items before it did to the whole model.
  */
 class ChainIkDriverTest

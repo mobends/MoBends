@@ -345,7 +345,7 @@ public class Scenarios
 
         // --- Upper layers over a moving body ---------------------------------------------------
         // What an upper layer writes outright takes its own smoothing, not the layers' below (see
-        // misc/kumo-format.md): these put the held-item, sword and punch nodes over walking, sprinting,
+        // docs/guide/kumo/reference/pose-items.md): these put the held-item, sword and punch nodes over walking, sprinting,
         // jumping and sneaking, on the player and on the skeleton, which shares the player's nodes.
         for (EntityKind kind : new EntityKind[] { EntityKind.PLAYER, EntityKind.SKELETON })
         {

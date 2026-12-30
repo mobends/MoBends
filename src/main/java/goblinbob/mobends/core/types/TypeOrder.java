@@ -7,7 +7,7 @@ import java.util.function.BiConsumer;
 
 /**
  * The precedence between entity types whose selectors all hold for the same entity (see
- * {@code misc/kumo-format.md}, "Entity types and selectors"): the higher rank first, then the
+ * {@code docs/guide/kumo/reference/types-and-extensions.md}, *Precedence*): the higher rank first, then the
  * selector with more conditions, then the id in plain lexical order.
  */
 public final class TypeOrder {

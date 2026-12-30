@@ -5,7 +5,7 @@ Every animated entity is driven by an **animator asset**
 There is no hand-written per-entity animation code any more: what used to be controllers and
 animation bits is data, and the few things that must stay code (the spider's leg IK, turning and walking on planted feet, reaching
 for a point in the world, casting rays through the blocks, the sword trail, the cape) are *drivers* an animator places like any other item. The asset format is
-documented in [`misc/kumo-format.md`](../misc/kumo-format.md); this page is about how the
+documented in [guide/kumo/reference](guide/kumo/reference/); this page is about how the
 runtime is put together.
 
 ## Pieces
@@ -114,6 +114,13 @@ entities took 27 times as long as with a shared program (1,000: 48 times), a com
 ~2.7 ms in a 16.7 ms frame when 100 players appear at once, and the per-entity trees took about five
 times the memory (63 KB per entity, against 13.8 KB); frames ran at the same speed up to about a
 thousand entities, and 9–21 % faster beyond.
+
+## What the Host Tells the Engine
+
+`core` can't know which game it runs in, so the host says so at start-up (`MoBends` in the mod,
+`LabBootstrap` in the lab): the Minecraft version (`MinecraftVersion.set`, for
+`core:minecraft_version`) and the installed mods (`InstalledMods.set`, for `core:mod_loaded` and
+`core:mod_version`). In a host that doesn't, every use of those operations is a load error.
 
 ## Operations in Java
 
