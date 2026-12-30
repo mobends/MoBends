@@ -354,9 +354,14 @@ nodes. They can go in the same copy as [#506]'s, from the later commit. That cop
       `sprintingIntoWaterDropsTheSwordsStance` and the axe's half of
       `miningWithAnAxeOrATridentSwingsItAsATool`, and from `LegacyPackTest` the axe's half of
       `axesAndTridentsSwingAsTools`.
-- [ ] Run the animation lab. These two move no goldens: I tried it here with `main`'s `core` and
-      animators. Next to the ones listed under [#506], the iron golem's `climb_given_up` (6.8°) and
-      `climb_ledge` (2.7°) move too. That's [#524]'s change in `core`, and `main` re-recorded them.
+- [ ] Run the animation lab, and re-record the player's `bow_and_eat` and `ladder_bow` and the skeleton's
+      `bow_and_sword` and `bow_and_sword_left_handed`, as `main` did: [#560] turns the item in the other
+      hand while drawing a bow (44.9° on `main`), and no other bone should move. It can't be seen here,
+      with no off hand.
+      Nothing else in [#525] and [#560] moves a golden: I tried them here with `main`'s `core` and
+      animators, before the bow change. Next to the ones listed under [#506], the iron golem's
+      `climb_given_up` (6.8°) and `climb_ledge` (2.7°) move too. That's [#524]'s change in `core`, and
+      `main` re-recorded them.
 - [ ] Check in the game: hit a mob with an axe three times, hold attack on obsidian with it, slash and then
       sprint-jump, and sprint into water. A skeleton with an axe has the combo too
       (`/summon Skeleton ~ ~ ~ {Equipment:[{id:"minecraft:iron_axe",Count:1b},{},{},{},{}]}`).
