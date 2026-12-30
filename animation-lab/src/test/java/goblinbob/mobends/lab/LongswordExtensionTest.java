@@ -58,15 +58,19 @@ class LongswordExtensionTest
         KumoSession.clearRegisteredClips();
     }
 
-    /** Runs a player with the pack on. The run's nodes are the pack's layer's, the last one. */
-    private static Run longsword(int ticks, Scenario.InputScript script) throws Exception
+    private static AnimatorTemplate extension() throws Exception
     {
         LabBootstrap.ensure();
-        AnimatorTemplate extension;
         try (Reader reader = Files.newBufferedReader(PACK.resolve("animators/longsword.json")))
         {
-            extension = KumoSerializer.INSTANCE.gson.fromJson(reader, AnimatorTemplate.class);
+            return KumoSerializer.INSTANCE.gson.fromJson(reader, AnimatorTemplate.class);
         }
+    }
+
+    /** Runs a player with the pack on. The run's nodes are those of the pack's layer of swings, the one before its last. */
+    private static Run longsword(int ticks, Scenario.InputScript script) throws Exception
+    {
+        AnimatorTemplate extension = extension();
         Scenario scenario = new Scenario(EntityKind.PLAYER, "issue", PlayerRuns.FPS, ticks, script);
         KumoSession session = new KumoSession(scenario, KumoSession.loadAnimator(Animators.forKind(EntityKind.PLAYER)), List.of(extension));
         assertEquals(Map.of(), session.animator.getSkippedExtensions());
@@ -75,7 +79,7 @@ class LongswordExtensionTest
         {
             run.frames.add(session.step());
             List<String> nodes = session.animator.getCurrentNodes();
-            run.actionNodes.add(nodes.get(nodes.size() - 1));
+            run.actionNodes.add(nodes.get(nodes.size() - 2));
         }
         return run;
     }
@@ -147,6 +151,69 @@ class LongswordExtensionTest
         }
         assertTrue(ahead > 5, "the lunge went only " + ahead + " ahead");
         assertEquals(0, run.frames.get(69).vectors.get("root").v[2], 0.1, "still ahead after the lunge");
+    }
+
+    /** Standing with the longsword from tick 0, turning slowly, attacking on each of {@code attacks}. */
+    private static PlantedFeetRig swinging(int ticks, int measureFrom, float turn, boolean leftHanded, Integer... attacks) throws Exception
+    {
+        PlantedFeetRig player = PlayerStepTurnTest.player(extension());
+        player.measureFrom = measureFrom;
+        player.run(ticks, tick -> {
+            player.inputs.mainHand = new ItemStack(Items.DIAMOND_SWORD);
+            player.inputs.leftHanded = leftHanded;
+            player.inputs.bodyYaw = turn * tick;
+            player.inputs.attack = List.of(attacks).contains(tick);
+        });
+        assertEquals(Map.of(), player.animator.getSkippedExtensions());
+        return player;
+    }
+
+    /** Into the stance with the first swing, out of it once off guard: the feet step, and don't slide. */
+    @Test
+    void theFeetStepIntoTheStanceAndOutOfIt() throws Exception
+    {
+        for (boolean leftHanded : new boolean[]{false, true})
+        {
+            PlantedFeetRig guard = swinging(150, 60, 0, leftHanded, 100, 113);
+            assertEquals(2, guard.steps, "steps into the stance");
+            assertTrue(guard.feetApart() > 8, "the feet are only " + guard.feetApart() + " apart on guard");
+            PlantedFeetRig after = swinging(220, 60, 0, leftHanded, 100, 113);
+            assertEquals(4, after.steps, "steps into the stance and out of it");
+            assertTrue(after.feetApart() < 5, "the feet are " + after.feetApart() + " apart off guard");
+            assertTrue(after.maxSlide < 0.02, "a planted foot slid " + after.maxSlide + " blocks");
+            assertTrue(after.maxFootJump < 1.5, "a foot jumped " + after.maxFootJump + " units in a frame");
+        }
+    }
+
+    @Test
+    void theFeetStayPlantedAsThePlayerTurns() throws Exception
+    {
+        PlantedFeetRig player = swinging(220, 60, 1, false, 100, 113);
+        assertTrue(player.maxSlide < 0.02, "a planted foot slid " + player.maxSlide + " blocks");
+    }
+
+    /** The lunge's own step ends in the stance, where the feet are planted from: they stay there. */
+    @Test
+    void theFeetStayWhereTheLungeEnds() throws Exception
+    {
+        for (boolean leftHanded : new boolean[]{false, true})
+        {
+            PlantedFeetRig player = swinging(190, 100 + 26 + 16, 0, leftHanded, 100, 113, 126);
+            assertEquals(0, player.steps, "steps after the lunge");
+            assertTrue(player.maxSlide < 0.02, "a planted foot slid " + player.maxSlide + " blocks");
+            assertTrue(player.maxFootJump < 0.5, "a foot jumped " + player.maxFootJump + " units in a frame");
+        }
+    }
+
+    /** Only the torso turns with the swings: a turn of the hips would drag the feet. */
+    @Test
+    void theHipsStayStraight() throws Exception
+    {
+        Run run = longsword(150, attacking(Items.DIAMOND_SWORD, 0, 20, 34, 48));
+        for (int f = 0; f < run.frames.size(); f++)
+        {
+            assertEquals(0, turn(run, f, "root"), 1, "the hips turned on frame " + f);
+        }
     }
 
     @Test

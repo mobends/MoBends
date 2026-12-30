@@ -9,16 +9,19 @@ of three. Every other sword keeps Mo' Bends' own combo, so the two are easy to c
 3. A lunge, stabbing ahead.
 
 * `assets/mobends_longsword/bends/extensions/longsword.json`: the extension.
-* `assets/mobends_longsword/bends/animators/longsword.json`: one layer. Its `combo` state says which
-  swing the next attack makes. Each swing has a `guard_` node, which holds its last frame while the
-  player stands, until three and a half seconds after the attack; then the combo starts over. `through` (a
-  `core:fallthrough`) shows the player's own animation. Using an item, swimming, climbing, crawling
-  and the like turn the layer off.
+* `assets/mobends_longsword/bends/animators/longsword.json`: two layers, both off while the player
+  uses an item, swims, climbs, crawls and the like.
+  * The first swings the sword, with the arms and the torso. The `combo` state says which swing the
+    next attack makes. Each swing has a `guard_` node, which holds its last frame while the player
+    stands, until three and a half seconds after the attack; then the combo starts over. `through`
+    (a `core:fallthrough`) shows the player's own animation.
+  * The second stands the player on its feet with `core:step_turn`: they stay planted in the world
+    through the swings, and step into the stance, out of it, and after the body as it turns. The
+    lunge has a step of its own, so it turns this layer off.
 * `assets/mobends_longsword/bends/animations/longsword_swing_1.json`, `longsword_swing_2.json` and
-  `longsword_lunge.json`: the swings, as posed for the whole body. Each starts where the one before
-  it ends.
-* The same names with `_moving`: the body of each swing for a player on the move, whose legs keep
-  walking. The turn of the hips (`root`) is in the body's track there.
+  `longsword_lunge.json`: the swings. Each starts where the one before it ends. The hips stay
+  straight, so the feet can stay where they are and the legs can walk underneath. Only the lunge
+  poses the legs.
 
 To give the combo to other items, change `longsword` in the animator's `@define`:
 

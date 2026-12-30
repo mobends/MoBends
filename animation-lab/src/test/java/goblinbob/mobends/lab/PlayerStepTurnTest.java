@@ -1,7 +1,10 @@
 package goblinbob.mobends.lab;
 
+import goblinbob.mobends.core.kumo.state.template.AnimatorTemplate;
 import net.minecraft.client.player.LocalPlayer;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -193,9 +196,9 @@ public class PlayerStepTurnTest
         }
     }
 
-    private static PlantedFeetRig player() throws Exception
+    static PlantedFeetRig player(AnimatorTemplate... extensions) throws Exception
     {
-        return new PlantedFeetRig("bends/models/player.json", LocalPlayer::new, false, 0, 0.9375,
+        return new PlantedFeetRig(List.of(extensions), "bends/models/player.json", LocalPlayer::new, false, 0, 0.9375,
                 new PlantedFeetRig.Leg("rightLeg", "rightForeLeg", new float[] {0, 12, 0}, new float[] {0, 6, -2}, new float[] {-1.9F, 6, 2}),
                 new PlantedFeetRig.Leg("leftLeg", "leftForeLeg", new float[] {0, 12, 0}, new float[] {0, 6, -2}, new float[] {1.9F, 6, 2}));
     }
