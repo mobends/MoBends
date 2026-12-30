@@ -221,7 +221,7 @@ public class GuiBendsMenu extends GuiScreen
 		}
 		else if (customizeButton.mouseClicked(x, y, state))
 		{
-			// Opens the link the static API names: meant to become the web animation editor (see TODO.md).
+			// Opens the link the static API names: meant to become the web animation editor (see TODO.md on main).
 			WebLink.EDITOR.open();
 		}
 		else if (supportersButton.mouseClicked(x, y, state))

@@ -131,7 +131,7 @@ public final class SelectorExpression implements ISelectorCondition
     }
 
     /**
-     * How many conditions the selector has, for precedence (misc/kumo-format.md, *Precedence*):
+     * How many conditions the selector has, for precedence (docs/guide/kumo/reference/types-and-extensions.md on main, *Precedence*):
      * an operation counts 1, but {@code and} the sum of its conditions, {@code or} the fewest of
      * any of its, {@code not} 1, and {@code if} its condition plus the fewer of its branches'.
      * A constant counts 0.

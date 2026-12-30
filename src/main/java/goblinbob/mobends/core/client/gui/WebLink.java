@@ -22,7 +22,7 @@ import java.util.function.Function;
 public final class WebLink
 {
 
-    /** The Customize entry of the Mo' Bends menu: meant to become the web animation editor (see TODO.md). */
+    /** The Customize entry of the Mo' Bends menu: meant to become the web animation editor (see TODO.md on main). */
     public static final WebLink EDITOR = new WebLink("officialAnimationEditorUrl", api -> api.officialAnimationEditorUrl,
             "https://mobends.com/roadmap");
     /** Where to become a supporter (the Patreon page). */

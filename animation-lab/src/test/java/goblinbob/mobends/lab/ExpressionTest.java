@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Expressions (misc/kumo-format.md, "Expressions"): operations, errors, and definitions read by scoped name. */
+/** Expressions (docs/guide/kumo/reference/expressions.md on main): operations, errors, and definitions read by scoped name. */
 public class ExpressionTest
 {
 

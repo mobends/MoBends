@@ -94,7 +94,7 @@ public class EntityBenderRegistry
     /** The benders whose displayed name contains {@code query} (all of them for null), by key. */
     public List<EntityBender<?>> search(@Nullable String query)
     {
-        // The type files bring most benders.
+        // The type files bring the benders.
         EntityTypeRegistry.INSTANCE.ensureLoaded();
         List<EntityBender<?>> benderList = new ArrayList<>(benders.values());
         if (query != null)
