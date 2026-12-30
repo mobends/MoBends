@@ -1,5 +1,6 @@
 package goblinbob.mobends.core.types;
 
+import com.google.gson.JsonParser;
 import goblinbob.mobends.core.Core;
 import goblinbob.mobends.core.bender.EntityBender;
 import goblinbob.mobends.core.bender.EntityBenderRegistry;
@@ -12,9 +13,12 @@ import goblinbob.mobends.core.kumo.state.template.MalformedKumoTemplateException
 import goblinbob.mobends.core.network.ResourcePackPolicy;
 import goblinbob.mobends.core.types.selector.ISelectorCondition;
 import goblinbob.mobends.core.types.selector.SelectorExpression;
+import goblinbob.mobends.core.util.GsonResources;
+import goblinbob.mobends.core.util.UnknownKeys;
 import net.minecraft.util.ResourceLocation;
 
 import javax.annotation.Nullable;
+import java.util.Collections;
 
 /** Reads type and extension files (found by {@link TypeFileDiscovery}) into types and extensions. */
 final class TypeFiles
@@ -58,6 +62,7 @@ final class TypeFiles
             Core.LOG.fine("Leaving out the type " + file.source + ": its @when doesn't hold");
             return null;
         }
+        warnAboutUnknownKeys("type file", file, EntityTypeDefinition.class);
         if (definition.isModelDefinition() && !file.trusted && policy != ResourcePackPolicy.ALLOW)
         {
             // Custom geometry from a resource pack: the whole type is left out, so it can't hide a
@@ -123,6 +128,7 @@ final class TypeFiles
             Core.LOG.fine("Leaving out the extension " + file.source + ": its @when doesn't hold");
             return null;
         }
+        warnAboutUnknownKeys("extension file", file, ExtensionDefinition.class);
         Extension extension = new Extension(definition.id, file.source, definition.type, new ResourceLocation(definition.animator),
                 KumoOptions.INSTANCE.declare(definition.id, definition.options));
         if (config != null)
@@ -130,6 +136,12 @@ final class TypeFiles
             extension.setRank(config.getExtensionRank(extension.getId()));
         }
         return extension;
+    }
+
+    private static void warnAboutUnknownKeys(String what, TypeFileDiscovery.TypeFile file, Class<?> type)
+    {
+        GsonResources.warnAboutUnknownKeys(what, file.source,
+                UnknownKeys.find(new JsonParser().parse(file.json).getAsJsonObject(), type, Collections.singleton("formatVersion"), Collections.emptySet()));
     }
 
 }

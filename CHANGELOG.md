@@ -41,6 +41,8 @@
   definition that still sets it loads with the key ignored.
 - Every mob Mo' Bends animates, the player included, is a type file now (`bends/types/`), not
   registered in code. Their ids are the same, so ranks, switches and options set before still apply.
+- Unknown keys in type files, extension files, model definitions and clips are named in the log, so a
+  misspelt one is easy to find. They're still ignored, and the file still loads.
 - A type file can name a model by key whatever order the packs were read in.
 - A type file needs a `model` (a bender key, a model definition or `vanilla`): there are no
   default models anymore, which a type without one used to get.
