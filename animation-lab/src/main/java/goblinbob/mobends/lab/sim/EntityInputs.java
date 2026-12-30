@@ -36,6 +36,7 @@ public class EntityInputs
     public int waterHeight = 0;
     public boolean flying = false;
     public boolean sleeping = false;
+    public boolean crawling = false;
     public boolean riding = false;
     /** Whether the mount is a living entity (horse) or not (boat / minecart). */
     public boolean ridingLiving = true;
@@ -88,6 +89,7 @@ public class EntityInputs
         this.waterHeight = fresh.waterHeight;
         this.flying = fresh.flying;
         this.sleeping = fresh.sleeping;
+        this.crawling = fresh.crawling;
         this.riding = fresh.riding;
         this.ridingLiving = fresh.ridingLiving;
         this.rowing = fresh.rowing;
