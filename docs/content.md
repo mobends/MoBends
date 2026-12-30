@@ -21,7 +21,8 @@ Mo' Bends animates gets its type from a type file in `assets/mobends/bends/types
 or a pack's type file adds or overrides (the same id). No mob is registered in code.
 
 Every type names its `model`: a model's key (`mobends:player`), a model definition, or `vanilla`.
-The husk and drowned have their own types and share the zombie model. The cave spider shares
+The husk and drowned have their own types and share the zombie model, as the stray, bogged and
+parched share the skeleton's. The cave spider shares
 the spider model and the glow squid shares the squid model. Each type has its own switch, rank
 and extensions. Model options are shared. `EntityTypeRegistry` reads every type file and loads
 the models named by path before it builds any type. That way a type naming a model by key
@@ -96,8 +97,8 @@ listed definition builds, covers what its animator drives, and walks.
 ### Names in definitions
 
 Definitions name Minecraft's classes and fields as 1.12 did, on every version; `VanillaNames`
-translates the ones it lists, those the shipped definitions use, to the version's own (on Fabric, those are renamed outside development, so they're
-never looked up by name). Mods' names are their own, and loaders don't rename them, so a mod's
+translates the ones it lists, those the shipped definitions use, to the version's own (on Fabric,
+those are renamed outside development, so they're never looked up by name). Mods' names are their own, and loaders don't rename them, so a mod's
 model is named by its full class name and its fields by their names, found by reflection. A
 bone's part can also be named by its path in the model's part tree (`part`), which works for any
 model. So a mob 1.12 never had takes a definition with no `model`, and parts by path. Which mobs

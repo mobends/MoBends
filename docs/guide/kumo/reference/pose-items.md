@@ -25,16 +25,16 @@ without `@` names it and holds its own fields; the `@` keys are modifiers, the s
 
 ## Modifiers
 
-| Modifier       | Default                                 | Meaning                                                                                                   |
-| -------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `@when`        | always                                  | A condition. The item is skipped while it doesn't hold                                                    |
-| `@space`       | `override` for clips; `pre` for drivers | How the item composes with the bone's value so far (below). A clip's can be a map by bone                 |
-| `@smoothing`   | none                                    | Ticks each bone the item writes takes to reach its target (below)                                         |
-| `@vectorModes` | `retarget`                              | How the positions the item writes move, by bone: `slide`, `retarget` or `snap` (below)                    |
-| `@snap`        | `false`                                 | The bones the item writes jump to their target this frame, skipping smoothing                             |
-| `@mirror`      | `false`                                 | Evaluate as the left-right mirror image while the layer's mirror rule holds ([Mirroring](#mirroring))     |
-| `@swapSides`   | `false`                                 | Like `@mirror`, but only the paired bones swap; rotations and offsets are kept                            |
-| `@comment`     |                                         | A note                                                                                                    |
+| Modifier       | Default                                 | Meaning                                                                                               |
+| -------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `@when`        | always                                  | A condition. The item is skipped while it doesn't hold                                                |
+| `@space`       | `override` for clips; `pre` for drivers | How the item composes with the bone's value so far (below). A clip's can be a map by bone             |
+| `@smoothing`   | none                                    | Ticks each bone the item writes takes to reach its target (below)                                     |
+| `@vectorModes` | `retarget`                              | How the positions the item writes move, by bone: `slide`, `retarget` or `snap` (below)                |
+| `@snap`        | `false`                                 | The bones the item writes jump to their target this frame, skipping smoothing                         |
+| `@mirror`      | `false`                                 | Evaluate as the left-right mirror image while the layer's mirror rule holds ([Mirroring](#mirroring)) |
+| `@swapSides`   | `false`                                 | Like `@mirror`, but only the paired bones swap; rotations and offsets are kept                        |
+| `@comment`     |                                         | A note                                                                                                |
 
 `@smoothing`, `@vectorModes` and `@snap` go only to what the item writes of a bone: a `core:rotate`'s
 to the rotation, a `core:translate`'s to the position, a clip's to what its tracks and its `bones`
@@ -132,14 +132,16 @@ Precedence, most specific first: the item's `@smoothing`, the node's `smoothing`
 
 - **What a layer writes outright** (an `override` rotation, offset or position) gets the smoothing
   that layer gives it (its item's, its node's or its own), or else the bone's base smoothing. It never
-  gets what the layers below smoothed the bone by.
+  gets what the layers below smoothed the bone by, and a snap below doesn't reach a rotation written
+  outright either.
 - **What it writes relatively** (`pre`, `post`), and an axis an `override` leaves out, builds on what
   is beneath, its smoothing too, unless the layer gives its own.
 - **A node's or a layer's `smoothing` only reaches what the node writes**, whether by a bone's entry,
   a single number or `@default`. The turn of a `root` the node only moves keeps the smoothing of the
   layer that turns it, and the other way round.
 - **While a layer fades out** with its [`@when`](layers-and-machines.md#layer-when), what it writes
-  smooths as the layers below do. While it fades in, it smooths as it does itself.
+  smooths as the layers below do. While it fades in, it smooths as it does itself from the first
+  frame, so a bone the layer doesn't smooth follows the fade at once, rather than easing after it.
 
 ## Vector modes
 

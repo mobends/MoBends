@@ -74,8 +74,9 @@ settings name it the way they name Mo' Bends' mobs. The selector says which enti
 list every entity type of yours it's for (a subclass of your mob isn't covered unless it's listed).
 See [Types & extensions](guide/kumo/reference/types-and-extensions.md).
 
-The definition names your model by its full class name, which loaders don't rename, and each bone's part by its path in your
-model's part tree (the names you gave `addOrReplaceChild`), or by your model's `ModelPart` field:
+The definition names your model by its full class name, which loaders don't rename, and each bone's
+part by its path in your model's part tree (the names you gave `addOrReplaceChild`), or by your
+model's `ModelPart` field:
 
 ```json
 {

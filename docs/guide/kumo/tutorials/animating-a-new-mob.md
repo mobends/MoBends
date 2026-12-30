@@ -22,7 +22,6 @@ Create `assets/mypack/bends/models/ocelot.json`:
 ```json
 {
   "formatVersion": 2,
-  "entity": "minecraft:ocelot",
   "animator": "mypack:bends/animators/ocelot.json",
   "childScale": 0.5,
   "bones": [
@@ -92,17 +91,14 @@ Create `assets/mypack/bends/models/ocelot.json`:
 
 Going through it:
 
-- `entity` is the entity it's for: its registry id (`minecraft:ocelot`, that type alone), or its Java
-  class (with its subclasses), or a list of them. Another mod's mob is named the same way
-  (`mymod:my_mob`).
 - `animator` is the animator the mob gets by default.
 - `childScale` is how big a baby is drawn.
 - Each bone takes over a **vanilla part**: `vanilla.part` is its path in the model's part tree, the
   names the model's layer definition gives its parts, such as `head` or, for a part inside another,
   `body/left_arm`. It works for any model, another mod's too.
-- Mo' Bends' own definitions name classes and fields instead, as Minecraft 1.12 did
-  (`"entity": "net.minecraft.entity.passive.EntityCow"`, `"vanilla": {"field": "leg1"}`, and a
-  `model` class that restricts the definition to that model). On 1.20.1 and later, those names are
+- Nothing here says it's for the ocelot: the type file in step 2 does.
+- Mo' Bends' own definitions name fields instead, as Minecraft 1.12 did (`"vanilla": {"field": "leg1"}`),
+  and a `model` class that restricts the definition to that model. On 1.20.1 and later, those names are
   only translated for the mobs Mo' Bends ships definitions for (see
   [Field names](../reference/model-definitions.md#field-names)).
 - One definition serves every version from 1.20.1 on. Where a version needs something else (another
@@ -111,12 +107,11 @@ Going through it:
 
 ### On Minecraft 1.12.2
 
-Mo' Bends 1.12.2 reads neither ids nor part paths. There, name the entity and the model by class, and
+Mo' Bends 1.12.2 doesn't read part paths. There, name the model by its class, and
 each part by the model's field (its development, or MCP, name). For array fields, add `element` (the
 index in the array). For the ocelot:
 
 ```json
-"entity": "net.minecraft.entity.passive.EntityOcelot",
 "model": "net.minecraft.client.model.ModelOcelot",
 ```
 

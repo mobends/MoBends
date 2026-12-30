@@ -39,14 +39,14 @@ Types live in `assets/<namespace>/bends/types/**.json`.
 | `options`       | no       | [Options](options.md) the user sets in the Mo' Bends menu, which the type's animator reads as `option.<name>`, besides its model definition's                                                                                                 |
 | `@when`         | no       | A condition known when the file loads (below). While it doesn't hold, the type is left out as if its file weren't there, and its model isn't read                                                                                             |
 
-- A type applies to an entity only if its model fits the entity (the model definition's
-  [`entity`](model-definitions.md#field-names)): a type never gives its model to
-  another mob, whatever its selector says. A `vanilla` type fits any entity.
-- Which entities get a model is the selector's to say. The zombie's definition accepts the husk
-  and the drowned, but the `mobends:zombie` type selects zombies alone. The husk has a type of its
-  own, `mobends:husk`, which selects `{"core:entity_type": ["minecraft:husk"]}` and names the same
-  model (`"model": "mobends:zombie"`). Another mod's subclass of a vanilla mob (a mod's zombie) bends
-  only if a type names it.
+- Which entities get a model is the selector's alone to say: a model definition doesn't name the
+  entities it's for. The `mobends:husk` type names `"model": "mobends:zombie"` and selects
+  `{"core:entity_type": ["minecraft:husk"]}`. Another mod's subclass of a vanilla mob (a mod's zombie)
+  bends only if a type names it.
+- Give a type a selector its model fits. An entity whose renderer draws another model than the
+  definition's [`model`](model-definitions.md#top-level-fields) stays vanilla, even if another type
+  also holds for it. One without the fields the definition's `@define` reads isn't animated, and an
+  error says so.
 - To give a mob another model, a pack replaces its type (the same id) or adds one that takes
   precedence.
 - Types are not deduplicated: two types with different ids are two entries, even if they do the
@@ -61,8 +61,8 @@ An `@when` has to be known when the file loads, like a model definition's
 [`core:minecraft_version`](expressions.md#telling-minecraft-versions-apart) or
 [`core:mod_loaded`](expressions.md#telling-installed-mods-apart). Anything else is a load error.
 
-Use it for a mob that only some Minecraft versions have, so the others don't try to read a model
-of an entity they don't know. The polar bear came in 1.10:
+Use it for a mob that only some Minecraft versions have, so the others don't list it in the Mo' Bends
+menu. The polar bear came in 1.10:
 
 ```json
 {
@@ -88,23 +88,26 @@ Every mob Mo' Bends animates, the player included, gets its type from a type fil
 }
 ```
 
-| Type id                                                                                                                                                            | Model                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| `mobends:player`, `mobends:skeleton`, `mobends:wither_skeleton`, `mobends:zombie_villager`, `mobends:creeper`, `mobends:villager`, `mobends:witch`, `mobends:wolf` | its own                                               |
-| `mobends:zombie_pigman`                                                                                                                                            | its own (the zombie pigman, today's zombified piglin) |
-| `mobends:villager_golem`                                                                                                                                           | its own (the iron golem)                              |
-| `mobends:zombie`, `mobends:husk`, `mobends:drowned`                                                                                                                | `mobends:zombie`                                      |
-| `mobends:spider`, `mobends:cave_spider`                                                                                                                            | `mobends:spider`                                      |
-| `mobends:squid`, `mobends:glow_squid`                                                                                                                              | `mobends:squid`                                       |
+| Type id                                                                                                                                        | Model                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `mobends:player`, `mobends:wither_skeleton`, `mobends:zombie_villager`, `mobends:creeper`, `mobends:villager`, `mobends:witch`, `mobends:wolf` | its own                                                            |
+| `mobends:zombie_pigman`                                                                                                                        | `mobends:pig_zombie` (the zombie pigman, today's zombified piglin) |
+| `mobends:villager_golem`                                                                                                                       | `mobends:iron_golem`                                               |
+| `mobends:zombie`, `mobends:husk`, `mobends:drowned`                                                                                            | `mobends:zombie`                                                   |
+| `mobends:skeleton`, `mobends:stray`, `mobends:bogged` (1.21 and later), `mobends:parched` (1.21.11 and later)                                  | `mobends:skeleton`                                                 |
+| `mobends:spider`, `mobends:cave_spider`                                                                                                        | `mobends:spider`                                                   |
+| `mobends:squid`, `mobends:glow_squid`                                                                                                          | `mobends:squid`                                                    |
 
 ### Model keys
 
 A model a type file names by path gets a **key**: the definition's namespace, and its `key` or else
-the entity's id (`mobends:player`, `mobends:zombie`; an entity of another mod keeps its namespace in
-the path, `mobends:othermod/beast`). An entity the definition names by its 1.12 class goes by its 1.12
-id: `mobends:zombie_pigman`, `mobends:villager_golem`. Any other type can name the model by that key,
-whichever pack's type file named it by path, and in whatever order the packs were read: every type
-file is read, and every model one names by path is made, before any key is looked up.
+the path of its file in `bends/models/`. `mobends:bends/models/zombie.json` is `mobends:zombie`, and
+`yourmod:bends/models/sea/crab.json` is `yourmod:sea/crab`. Any other type can name the model by that
+key, whichever pack's type file named it by path, and in whatever order the packs were read: every
+type file is read, and every model one names by path is made, before any key is looked up.
+
+The key is the model's, not the type's id: the iron golem's type is `mobends:villager_golem` and its
+model `mobends:iron_golem`, the zombified piglin's `mobends:zombie_pigman` and `mobends:pig_zombie`.
 
 Types that use one model share that model's [options](options.md). A type's own options, its
 extensions, its rank and its switch follow the type's id.
@@ -171,7 +174,10 @@ and beats Mo' Bends' player type (`{"core:entity_type": ["minecraft:player"]}`, 
 
 ## User control
 
-The menu's **Settings** list every loaded type, including those that keep a mob vanilla.
+The menu's **Settings** list every loaded type, including those that keep a mob vanilla: one row per
+type, even if its selector matches several mobs. The preview shows the first mob its selector names
+(outside a `not`) that this version has, or, if it names none, one another type of the same model
+selects. It shows that row's animator, even if another type would win.
 
 - **On/off.** Each type has a switch of its own, stored by type id. A type that's switched off is
   skipped, so the next one that matches takes over, and the mob stays vanilla if there's none.

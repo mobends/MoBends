@@ -85,8 +85,8 @@ The mirror pairs the shipped player layers use: `leftArm`/`rightArm`, `leftForeA
 | `zombie_villager` | extends `zombie`: the same bones                                                                                                                                                    |
 | `pig_zombie`      | extends `zombie`: the same bones, and after 1.12.2, where it's the zombified piglin, the player's overlays `bodywear`, `rightArmwear`, `leftArmwear`, `rightLegwear`, `leftLegwear` |
 
-The husk and the drowned use the `zombie` model, so they have its bones, but each has a
-[type of its own](types-and-extensions.md#mo-bends-own-types).
+The husk and the drowned use the `zombie` model, and the stray, the bogged and the parched the
+`skeleton` model, so they have its bones, but each has a [type of its own](types-and-extensions.md#mo-bends-own-types).
 
 Components: `rightHeldItem`, `leftHeldItem`, `swordTrail`. The zombie's entity values, which the models
 that extend it have too:

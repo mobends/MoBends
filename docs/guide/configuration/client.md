@@ -33,7 +33,7 @@ restart the game. A whole file looks like this:
 {
   "showSwordTrail": true,
   "showArrowTrails": true,
-  "itemUseClassifications": ["minecraft:spyglass=BOW"],
+  "itemUseClassifications": ["mymod:slingshot=BOW"],
   "itemAttackClassifications": ["mymod:*_hammer=SWORD"],
   "keepArmorAsVanilla": ["mymod:*"],
   "keepEntityAsVanilla": ["minecraft:husk"],
@@ -117,10 +117,12 @@ Mo' Bends decides how an item is used and swung from what it is. A modded item i
 recognise can be animated as one it does with an `item=classification` entry. The
 classification is case-insensitive.
 
-| Option                      | Classifications          | Animated as                                         |
-| --------------------------- | ------------------------ | --------------------------------------------------- |
-| `itemUseClassifications`    | `food`, `bow`, `shield`  | eating or drinking, drawing a bow, raising a shield |
-| `itemAttackClassifications` | `fists`, `sword`, `tool` | punching, the sword combo, a tool swing             |
+| Option                      | Classifications                                                                      | Animated as                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `itemUseClassifications`    | `food`, `bow`, `shield`, `trident`, `spyglass`, `horn`, `brush`, `crossbow`, `spear` | eating or drinking, drawing a bow, raising a shield, and using each of the others |
+| `itemAttackClassifications` | `fists`, `sword`, `tool`, `axe`, `stab`                                              | punching, the sword combo, a tool swing, the axe combo, a stab                    |
+
+1.12.2 has only `food`, `bow` and `shield`, and `fists`, `sword` and `tool`.
 
 When several entries match an item, **the last one in the list wins**, so put broad patterns
 first and exceptions after them:
