@@ -42,7 +42,6 @@ public class EntityIdReuseTest
     {
         EntityBender<EntityZombie> zombieBender = new DefaultEntityBender<>("mobends:zombie", "entity.Zombie.name",
                 entity -> null, () -> null, allocate(StubRenderer.class));
-        zombieBender.setAnimate(true);
         useOnlyATypeOf(zombieBender);
 
         EntityZombie zombie = withId(allocate(EntityZombie.class), 42);
@@ -70,7 +69,7 @@ public class EntityIdReuseTest
         typesField.setAccessible(true);
         Map<String, EntityType> types = (Map<String, EntityType>) typesField.get(registry);
         types.clear();
-        EntityType type = new EntityType(bender.getKey(), "test", entity -> entity instanceof EntityZombie, 1, bender, false, null, OptionSet.EMPTY);
+        EntityType type = new EntityType(bender.getKey(), "test", entity -> entity instanceof EntityZombie, 1, bender, false, null, OptionSet.EMPTY, null);
         types.put(type.getId(), type);
         EntityBenderRegistry.instance.clearCache();
     }

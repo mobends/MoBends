@@ -1,13 +1,12 @@
 package goblinbob.mobends.core.client.gui.settingswindow;
 
 import goblinbob.mobends.core.Core;
-import goblinbob.mobends.core.bender.EntityBender;
-import goblinbob.mobends.core.bender.EntityBenderRegistry;
 import goblinbob.mobends.core.client.event.DataUpdateHandler;
 import goblinbob.mobends.core.client.gui.GuiBendsMenu;
 import goblinbob.mobends.core.client.gui.elements.GuiCompactTextField;
 import goblinbob.mobends.core.client.preview.EntityPreview;
 import goblinbob.mobends.core.client.preview.PreviewWorld;
+import goblinbob.mobends.core.types.EntityType;
 import goblinbob.mobends.core.types.EntityTypeRegistry;
 import goblinbob.mobends.core.util.Draw;
 import goblinbob.mobends.core.ModStatics;
@@ -21,7 +20,10 @@ import org.lwjgl.input.Mouse;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class GuiSettingsWindow extends GuiScreen
@@ -47,8 +49,8 @@ public class GuiSettingsWindow extends GuiScreen
     /** Where the mobs of the rows stand, closed with the window; null if it can't be made. */
     @Nullable
     private final PreviewWorld previewWorld = makePreviewWorld();
-    /** Each bender's mob, kept while searching. */
-    private final Map<EntityBender<?>, EntityPreview> previews = new HashMap<>();
+    /** Each type's mob, kept while searching. */
+    private final Map<EntityType, EntityPreview> previews = new HashMap<>();
 
     private String query;
     /** Where leaving the Mo' Bends menus goes: the game (null), or the Mods list it was opened from. */
@@ -218,24 +220,39 @@ public class GuiSettingsWindow extends GuiScreen
         return false;
     }
 
+    /** The types whose mob's name or id holds the query, by id, but those for mobs this version doesn't have. */
+    private List<EntityType> search()
+    {
+        final List<EntityType> found = EntityTypeRegistry.INSTANCE.getTypes();
+        found.removeIf(EntityType::isForMissingMobs);
+        if (query != null)
+        {
+            final String lowerCase = query.toLowerCase(Locale.ROOT);
+            found.removeIf(type -> !type.getId().toLowerCase(Locale.ROOT).contains(lowerCase)
+                    && !type.getLocalizedName().toLowerCase(Locale.ROOT).contains(lowerCase));
+        }
+        found.sort(Comparator.comparing(EntityType::getId));
+        return found;
+    }
+
     public void fetchBenders()
     {
         bendsSettingsListUI.clearElements();
-        for (final EntityBender<?> bender : EntityBenderRegistry.instance.search(query))
+        for (final EntityType type : search())
         {
-            final int typeCount = EntityTypeRegistry.INSTANCE.getTypesFor(bender).size();
-            final int extensionCount = EntityTypeRegistry.INSTANCE.getExtensionsFor(bender).size();
-            final int optionCount = GuiOptionsWindow.optionsOf(bender).size();
-            final EntityPreview preview = previews.computeIfAbsent(bender, b -> new EntityPreview(previewWorld, b));
-            bendsSettingsListUI.addElement(new GuiBenderSettings(bendsSettingsListUI, bender, preview, typeCount, () -> {
+            final int typeCount = EntityTypeRegistry.INSTANCE.getTypesFor(type).size();
+            final int extensionCount = EntityTypeRegistry.INSTANCE.getExtensionsFor(type).size();
+            final int optionCount = GuiOptionsWindow.optionsOf(type).size();
+            final EntityPreview preview = previews.computeIfAbsent(type, row -> new EntityPreview(previewWorld, row));
+            bendsSettingsListUI.addElement(new GuiBenderSettings(bendsSettingsListUI, type, preview, typeCount, () -> {
                 Core.saveConfiguration();
-                this.mc.displayGuiScreen(GuiOrderWindow.forTypes(bender, exit));
+                this.mc.displayGuiScreen(GuiOrderWindow.forTypes(type, exit));
             }, extensionCount, () -> {
                 Core.saveConfiguration();
-                this.mc.displayGuiScreen(GuiOrderWindow.forExtensions(bender, exit));
+                this.mc.displayGuiScreen(GuiOrderWindow.forExtensions(type, exit));
             }, optionCount, () -> {
                 Core.saveConfiguration();
-                this.mc.displayGuiScreen(new GuiOptionsWindow(bender, exit));
+                this.mc.displayGuiScreen(new GuiOptionsWindow(type, exit));
             }));
         }
     }

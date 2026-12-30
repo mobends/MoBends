@@ -7,7 +7,11 @@
 ### Added
 
 - Wither skeletons are animated, as skeletons are, with a switch of their own.
-- Strays are animated like skeletons, clothes included. They share the skeletons' switch for now.
+- Strays are animated like skeletons, clothes included.
+- Each type (`bends/types/`) has its own row in the Settings window, with a preview, a switch, options
+  and extensions, so husks, cave spiders and strays can be switched off apart from zombies, spiders
+  and skeletons. A type that's off is left out, and the next one that applies to the mob takes over.
+  Switches set before still apply. The new ones start on.
 - Type and extension files can have an `@when`, and are left out where it doesn't hold. For example,
   `{"core:minecraft_version": [">=", "1.10"]}` limits a file to some Minecraft versions.
 - Addon API: `INodeState.resetClock`, called before a node's scope is made, and
@@ -33,6 +37,9 @@
   `yourmod:bends/models/crab.json` is `yourmod:crab`. The iron golem's is now `mobends:iron_golem`
   (was `mobends:villager_golem`) and the zombie pigman's `mobends:pig_zombie` (was
   `mobends:zombie_pigman`). The ids of their types stay, so settings and extensions keep working.
+- Husks and cave spiders are types of their own, `mobends:husk` and `mobends:cave_spider`, on the
+  zombie's and the spider's models. An extension for `mobends:zombie` or `mobends:spider` no longer
+  reaches them, so add another one for the variant if it should.
 - An expression in a node's or layer's `smoothing` is a load error. It used to be read and then
   ignored: only an item's `@smoothing` takes expressions.
 

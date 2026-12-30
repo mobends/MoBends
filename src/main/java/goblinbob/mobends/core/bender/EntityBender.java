@@ -6,13 +6,10 @@ import goblinbob.mobends.core.data.EntityData;
 import goblinbob.mobends.core.data.EntityDatabase;
 import goblinbob.mobends.core.data.IEntityDataFactory;
 import goblinbob.mobends.core.data.LivingEntityData;
-import goblinbob.mobends.core.kumo.MinecraftKumoOperations;
 import goblinbob.mobends.core.kumo.option.OptionSet;
 import goblinbob.mobends.core.mutators.IMutatorFactory;
 import goblinbob.mobends.core.mutators.Mutator;
 import net.minecraft.client.renderer.entity.RenderLivingBase;
-import net.minecraft.client.resources.I18n;
-import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 
@@ -28,12 +25,12 @@ public abstract class EntityBender<T extends EntityLivingBase>
 	 * and the definition's {@code key} or else the path of its file ({@code mobends:zombie}).
 	 */
 	protected final String key;
-	/** The translation key of its name, or null if it goes by the name of {@link #mob}. */
+	/** The translation key of its mob's name, or null for the name the mob has in the game. */
 	@Nullable
 	protected final String unlocalizedName;
-	/** The id of the type that brought the model, under which its switch is saved. */
+	/** The id of the type that brought the model. */
 	private String typeId;
-	/** The mob that stands for the model in the Settings window, the first its types select; null if they select none this version has. */
+	/** The first mob its types select, shown for a type that names none; null if they select none this version has. */
 	@Nullable
 	private ResourceLocation mob;
 
@@ -47,10 +44,6 @@ public abstract class EntityBender<T extends EntityLivingBase>
 	private static final Mutation NOT_MUTABLE = new Mutation(null, null);
 
 	private IEntityDataFactory<T> dataFactory;
-	private boolean animate;
-	/** The resource pack whose type brought this bender, or null if it isn't a resource pack's. */
-	@Nullable
-	private String resourcePack;
 	private Supplier<OptionSet> options = () -> OptionSet.EMPTY;
 
 	private static class Mutation
@@ -98,7 +91,7 @@ public abstract class EntityBender<T extends EntityLivingBase>
 		return this.key;
 	}
 
-	/** The id of the type that brought the model ({@code mobends:villager_golem}), under which its switch is saved. */
+	/** The id of the type that brought the model ({@code mobends:villager_golem}). */
 	public String getTypeId()
 	{
 		return this.typeId;
@@ -109,7 +102,7 @@ public abstract class EntityBender<T extends EntityLivingBase>
 		this.typeId = typeId;
 	}
 
-	/** The mob that stands for the model in the Settings window, or null if its types select none this version has. */
+	/** The first mob its types select, or null if they select none this version has. */
 	@Nullable
 	public ResourceLocation getMob()
 	{
@@ -121,37 +114,11 @@ public abstract class EntityBender<T extends EntityLivingBase>
 		this.mob = mob;
 	}
 
-	/** The key versions before 2.0 saved the mob's switch under ({@code mobends-minecraft:zombie}), or null if it has no mob. */
+	/** The translation key of its mob's name, or null for the name the mob has in the game. */
 	@Nullable
-	public String getLegacyKey()
+	public String getUnlocalizedName()
 	{
-		if (this.mob == null)
-			return null;
-		final String modId = new ResourceLocation(this.key).getResourceDomain();
-		return modId + "-" + (MinecraftKumoOperations.PLAYER.equals(this.mob) ? "player" : this.mob.toString());
-	}
-
-	public String getLocalizedName()
-	{
-		if (this.unlocalizedName != null)
-			return I18n.format(this.unlocalizedName);
-		if (this.mob == null)
-			return this.key;
-		if (MinecraftKumoOperations.PLAYER.equals(this.mob))
-			return I18n.format("mobends.player");
-		return I18n.format("entity." + EntityList.getTranslationName(this.mob) + ".name");
-	}
-
-	/** The resource pack whose type brought this bender (a mob it animates), or null if it isn't a resource pack's. */
-	@Nullable
-	public String getResourcePack()
-	{
-		return this.resourcePack;
-	}
-
-	public void setResourcePack(@Nullable String resourcePack)
-	{
-		this.resourcePack = resourcePack;
+		return this.unlocalizedName;
 	}
 
 	/** The options its model definition declares, as loaded now; none if it has no definition. */
@@ -163,20 +130,6 @@ public abstract class EntityBender<T extends EntityLivingBase>
 	public void setOptions(Supplier<OptionSet> options)
 	{
 		this.options = options;
-	}
-
-	/**
-	 * Returns true if entities assigned to this EntityBender
-	 * should be animated.
-	 */
-	public boolean isAnimated()
-	{
-		return this.animate;
-	}
-
-	public void setAnimate(boolean animate)
-	{
-		this.animate = animate;
 	}
 
 	public void beforeRender(EntityData<T> data, T entity, float partialTicks)

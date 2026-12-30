@@ -27,7 +27,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 
 import javax.annotation.Nullable;
@@ -88,15 +87,6 @@ public class CoreClient extends Core<CoreClientConfig>
 
         // Resource packs' animation is limited as the server says.
         AnimationLimits.setProvider(AnimationPolicy.INSTANCE::limits);
-    }
-
-    @Override
-    public void postInit(FMLPostInitializationEvent event)
-    {
-        super.postInit(event);
-
-        // The types load on first use, or with the first resource reload.
-        EntityBenderRegistry.instance.applyConfiguration(configuration);
     }
 
     /**
