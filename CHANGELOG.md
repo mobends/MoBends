@@ -14,11 +14,24 @@
   Switches set before still apply. The new ones start on.
 - Type and extension files can have an `@when`, and are left out where it doesn't hold. For example,
   `{"core:minecraft_version": [">=", "1.10"]}` limits a file to some Minecraft versions.
+- Axes have a combo of three moves, for players and skeletons (by [Sxilverr]). Mining with an axe
+  swings it as a tool.
+- Mobs sit when riding a mob, a boat or a minecart: zombies, husks, zombie villagers, zombie pigmen,
+  skeletons, wither skeletons, strays, villagers and witches (by [Sxilverr]).
+- `mobends:attack_action` knows `axe` and `stab` (by [Sxilverr]). `["tool"]` still holds for axes, so
+  existing packs keep swinging them. If your pack has moves for `axe`, check for it before `tool`.
+- `entityRidingHeight`: how high the entity sits on what it rides.
+- What animators for later versions name is known here, so one pack can be for every version:
+  `trident`, `spyglass`, `horn`, `brush`, `crossbow` and `spear` in `mobends:use_action`,
+  `core:charged_crossbow_side`, `core:crossbow_charge_time`, `entityIsCrawling`, `mobends:rowing`,
+  `mobends:oar_reach` and `mobends:oar_grip`. Nothing here is used, moves or rows so.
 - Addon API: `INodeState.resetClock`, called before a node's scope is made, and
   `PoseWriter.scaleSoFar`, a bone's scale as the items before have left it.
 
 ### Changed
 
+- Built with `mobends-core` 2.0.0-alpha.5.
+- Weapons stay held out while sprint-jumping, though not into water or an elytra flight (by [Sxilverr]).
 - Every sword swing now starts the combo's next hit. Before, a swing within 6 ticks of the last
   one continued the current hit. Model definitions no longer take `attackComboTicks`, and a
   definition that still sets it loads with the key ignored.
@@ -42,9 +55,26 @@
   reaches them, so add another one for the variant if it should.
 - An expression in a node's or layer's `smoothing` is a load error. It used to be read and then
   ignored: only an item's `@smoothing` takes expressions.
+- The player's and the skeleton's animators now declare `attacked`, `mining`, `swingEnded` and
+  `sneakBent`, so an animator that extends one of them can't declare those names itself.
+- A layer's smoothing stays in that layer. A bone a layer writes outright gets the smoothing that
+  layer gives it, or its base smoothing, and no longer what a layer below smoothed it by. If your
+  layer relied on the layers below to ease its bones, give it a `smoothing` of its own. Relative
+  writes, the axes an `override` leaves out and a layer fading out still smooth as the layers below do.
+- A node's or layer's `smoothing` only reaches the channels it writes (a bone's rotation or its
+  position), even when it's a number or `@default`.
+- An item's `@smoothing` and `@vectorModes` can only name what the item writes. Anything else is a
+  load error, where it used to smooth what other items wrote: a bone the item doesn't write (one its
+  clip has no keyframes for), or a channel it doesn't, e.g. `{"head": {"position": 3}}` on a
+  `core:rotate` of the head. An addon's driver that doesn't say what it writes works as before.
 
 ### Fixed
 
+- Drinking a potion with a shield in the other hand no longer raises the arm as the shield does.
+- An item used in a way Mo' Bends has no pose for (a mod's wand) is no longer raised to the mouth as
+  food is. `itemUseClassifications` in the config can still say it is.
+- A shield in the off hand stays upright while drawing a bow, instead of cutting through the head.
+- The iron golem no longer snaps upright when it stops climbing (by [Sxilverr]).
 - One attack no longer plays more than once when the swing lasts longer, as with Mining Fatigue.
 - `core:active_hand_side` only holds while an item is in use. It kept holding for the side of the hand
   last used, so a pack's pose for it stayed on.
@@ -73,6 +103,19 @@
   blocks.
 - A bone in a model definition can hang from a segment of a split bone, e.g. a wrist with
   `"parent": "rightForeArm"`. The model couldn't be built before.
+- `entityIsDrawingBow` no longer holds while another item is used with a bow in the other hand.
+- A rotation a layer writes outright eases in even where a layer below snaps the bone (by
+  [Sxilverr]).
+- A position a layer smooths glides to where it's going over a layer below that writes it without
+  smoothing. It jumped straight there every frame.
+- A `root` or `center` position that nothing smooths gets the model definition's base smoothing, and
+  a `retarget` in an item's `@vectorModes` stays one. Both used to be applied as is.
+- A clip's `@smoothing`, `@snap` and `@vectorModes` work on a part's position, and leave alone what
+  the clip doesn't write.
+- A clip can list a bone without giving it keyframes, which failed to load. Such a bone, or one with
+  an empty list, doesn't count as written.
+- What a node's `enterPose` writes to its drivers is read by the node's `update` list and `pose` on
+  the frame the node is entered, not a frame late.
 - A left-handed player spins the right way in the sword combo's last hit. It spun the way a
   right-handed one does, with its head and sword turned against the spin.
 
@@ -81,6 +124,8 @@
 - `AddonAnimationRegistry.registerDefinedEntity`, `registerNewEntity` and `registerEntity`: an addon's
   mobs are type files and model definitions in its resources, as on the modern versions. Mobs
   animated by Java benders (1.X's way) and their built-in types are gone.
+
+[Sxilverr]: https://github.com/Sxilverrr
 
 ## 2.0.0-alpha.3
 

@@ -1,10 +1,10 @@
 package goblinbob.mobends.standard;
 
 import goblinbob.mobends.standard.main.ModConfig;
-import net.minecraft.client.model.ModelBiped;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Items;
 import net.minecraft.item.*;
+
+import javax.annotation.Nullable;
 
 /**
  * Which use and attack action an item stands for (the {@code mobends:use_action} and
@@ -17,55 +17,44 @@ public final class ItemActions
     {
     }
 
-    /** The vanilla arm pose an item in hand implies. */
-    public static ModelBiped.ArmPose armPoseOf(EntityLivingBase entity, ItemStack heldItem)
+    private static UseActionType getBuiltInItemUseAction(ItemStack stack)
     {
-        if (!heldItem.isEmpty())
-        {
-            if (entity.getItemInUseCount() > 0)
-            {
-                EnumAction enumaction = heldItem.getItemUseAction();
+        EnumAction action = stack.getItemUseAction();
 
-                if (enumaction == EnumAction.BLOCK)
-                    return ModelBiped.ArmPose.BLOCK;
-                else if (enumaction == EnumAction.BOW)
-                    return ModelBiped.ArmPose.BOW_AND_ARROW;
-            }
-
-            return ModelBiped.ArmPose.ITEM;
-        }
-
-        return ModelBiped.ArmPose.EMPTY;
-    }
-
-    public static UseActionType getBuiltInItemUseAction(Item item, ModelBiped.ArmPose armPoseMain, ModelBiped.ArmPose armPoseOff)
-    {
-        if (item == Items.AIR)
-            return null;
-
-        if (item instanceof ItemFood)
+        if (stack.getItem() instanceof ItemFood || action == EnumAction.EAT || action == EnumAction.DRINK)
             return UseActionType.FOOD;
 
-        if (item instanceof ItemBow || armPoseMain == ModelBiped.ArmPose.BOW_AND_ARROW || armPoseOff == ModelBiped.ArmPose.BOW_AND_ARROW)
+        if (stack.getItem() instanceof ItemBow || action == EnumAction.BOW)
             return UseActionType.BOW;
 
-        if (armPoseMain == ModelBiped.ArmPose.BLOCK || armPoseOff == ModelBiped.ArmPose.BLOCK)
+        if (action == EnumAction.BLOCK)
             return UseActionType.SHIELD;
 
-        return UseActionType.FOOD;
+        return null;
     }
 
-    public static UseActionType getItemUseAction(Item item, ModelBiped.ArmPose armPoseMain, ModelBiped.ArmPose armPoseOff)
+    /**
+     * How {@code stack}, the item in use, is used, whatever the other hand holds; null for no item,
+     * or one used in a way the animators have no pose for.
+     */
+    @Nullable
+    public static UseActionType getItemUseAction(ItemStack stack)
     {
-        UseActionType useActionType = ModConfig.getItemUseAction(item);
+        if (stack.isEmpty())
+            return null;
 
-        return useActionType != null ? useActionType : getBuiltInItemUseAction(item, armPoseMain, armPoseOff);
+        UseActionType useActionType = ModConfig.getItemUseAction(stack.getItem());
+
+        return useActionType != null ? useActionType : getBuiltInItemUseAction(stack);
     }
 
     public static AttackActionType getBuiltInItemAttackAction(Item item)
     {
         if (item instanceof ItemSword)
             return AttackActionType.SWORD;
+
+        if (item instanceof ItemAxe)
+            return AttackActionType.AXE;
 
         if (item == Items.AIR)
             return AttackActionType.FISTS;

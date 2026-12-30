@@ -140,6 +140,7 @@ public abstract class EntityData<E extends Entity> implements IBendsModel, IKumo
         registerVariable("entityWorldY", () -> entity != null ? entity.prevPosY + (entity.posY - entity.prevPosY) * DataUpdateHandler.partialTicks : 0);
         registerVariable("entityWorldZ", () -> entity != null ? entity.prevPosZ + (entity.posZ - entity.prevPosZ) * DataUpdateHandler.partialTicks : 0);
         registerVariable("entityHeight", () -> entity != null ? entity.height : 0);
+        registerVariable("entityRidingHeight", this::getRidingHeight);
         // Where the renderer turns the center bone about.
         registerVariable("centerPivotX", () -> getCenterPivot(centerPivot).x);
         registerVariable("centerPivotY", () -> getCenterPivot(centerPivot).y);
@@ -150,6 +151,8 @@ public abstract class EntityData<E extends Entity> implements IBendsModel, IKumo
         registerState("entityIsSprinting", () -> entity != null && entity.isSprinting());
         registerState("entityIsSneaking", () -> entity != null && entity.isSneaking());
         registerState("entityIsInWater", () -> entity != null && entity.isInWater());
+        // Nothing crawls before 1.14.
+        registerState("entityIsCrawling", () -> false);
         registerState("entityIsUnderwater", this::isUnderwater);
         registerState("entityIsRiding", () -> entity != null && entity.isRiding());
         registerState("entityIsAlive", () -> entity != null && entity.isEntityAlive());
@@ -489,6 +492,23 @@ public abstract class EntityData<E extends Entity> implements IBendsModel, IKumo
         final Vec3d lookVec = this.entity.getLook(DataUpdateHandler.partialTicks);
         final Vec3d lookVecHorizontal = new Vec3d(lookVec.x, 0, lookVec.z).normalize();
         return lookVecHorizontal.x * this.getInterpolatedMotionX() + lookVecHorizontal.z * this.getInterpolatedMotionZ();
+    }
+
+    /**
+     * How far the entity's feet are above those of what it rides, in blocks (0 unless riding), between
+     * ticks as the renderer draws them. Where vanilla seats an entity depends on the entity, on what it
+     * rides and on the version (a villager sits lower in a minecart than a witch does).
+     */
+    public float getRidingHeight()
+    {
+        Entity vehicle = entity == null ? null : entity.getRidingEntity();
+        if (vehicle == null)
+        {
+            return 0;
+        }
+        float partialTicks = DataUpdateHandler.partialTicks;
+        return (float) (entity.prevPosY + (entity.posY - entity.prevPosY) * partialTicks
+                - (vehicle.prevPosY + (vehicle.posY - vehicle.prevPosY) * partialTicks));
     }
 
     /** See {@link #getForwardMomentum}: the part to the entity's right. */

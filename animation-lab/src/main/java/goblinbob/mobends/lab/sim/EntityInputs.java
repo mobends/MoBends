@@ -38,18 +38,21 @@ public class EntityInputs
     public boolean riding = false;
     /** Whether the mount is a living entity (horse) or not (boat / minecart). */
     public boolean ridingLiving = true;
+    /** How far the feet are above the mount's, in blocks (a villager's in a boat: -0.1). */
+    public float ridingHeight = 0;
     public int elytraTicks = 0;
 
-    /** True on the tick an arm swing (attack) starts. */
+    /** True on the tick an arm swing (attack) starts; held, as mining does, it starts over halfway through. */
     public boolean attack = false;
     /** How many ticks a swing lasts (longer with Mining Fatigue). */
     public int swingDuration = 6;
-    /** Number of ticks the active item has been in use (0 = not using). */
     /** A left-handed entity (the attack bits mirror on it). */
     public boolean leftHanded = false;
     /** The hand the item in use is held in. */
     public net.minecraft.util.EnumHand activeHand = net.minecraft.util.EnumHand.MAIN_HAND;
+    /** Ticks left of using the item (0 = not using). */
     public int itemUseCount = 0;
+    /** Ticks the item has been used so far. */
     public int itemUseMaxCount = 0;
 
     public ItemStack mainHand = ItemStack.EMPTY;
@@ -86,6 +89,7 @@ public class EntityInputs
         this.sleeping = fresh.sleeping;
         this.riding = fresh.riding;
         this.ridingLiving = fresh.ridingLiving;
+        this.ridingHeight = fresh.ridingHeight;
         this.elytraTicks = fresh.elytraTicks;
         this.attack = fresh.attack;
         this.swingDuration = fresh.swingDuration;

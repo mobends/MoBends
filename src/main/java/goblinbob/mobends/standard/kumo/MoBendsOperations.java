@@ -2,6 +2,7 @@ package goblinbob.mobends.standard.kumo;
 
 import goblinbob.mobends.core.kumo.MinecraftKumoOperations;
 import goblinbob.mobends.core.kumo.api.BooleanEvaluator;
+import goblinbob.mobends.core.kumo.api.DoubleEvaluator;
 import goblinbob.mobends.core.kumo.api.KumoOperation;
 import goblinbob.mobends.core.kumo.api.KumoRegistry;
 import goblinbob.mobends.core.kumo.api.NumberEvaluator;
@@ -40,28 +41,30 @@ public final class MoBendsOperations
         // {"mobends:use_action": ["bow"]}: the item in use is used as a bow, as Mo' Bends classifies
         // it (ItemActions, which the config can override).
         KumoRegistry.registerOperation(KumoOperation.named("mobends:use_action")
-                .choice("action", "food", "bow", "shield")
+                .choice("action", "food", "bow", "shield", "trident", "spyglass", "horn", "brush", "crossbow", "spear")
                 .returns(Expression.Type.BOOLEAN).withFallback()
                 .bind(args -> {
                     if (!MinecraftKumoOperations.applies(EntityLivingBase.class, args)) return null;
                     UseActionType action = UseActionType.valueOf(args.string(0).toUpperCase());
                     return (BooleanEvaluator) (context, values) -> {
                         EntityLivingBase entity = (EntityLivingBase) context.entity();
-                        return entity != null && action == ItemActions.getItemUseAction(entity.getActiveItemStack().getItem(),
-                                ItemActions.armPoseOf(entity, entity.getHeldItemMainhand()),
-                                ItemActions.armPoseOf(entity, entity.getHeldItemOffhand()));
+                        return entity != null && action == ItemActions.getItemUseAction(entity.getActiveItemStack());
                     };
                 }));
-        // {"mobends:attack_action": ["sword"]}: the held item attacks as a sword.
+        // {"mobends:attack_action": ["sword"]}: the held item attacks as a sword. "tool" holds for an
+        // axe and a stabbing item too: animators from before they had actions of their own swing them so.
         KumoRegistry.registerOperation(KumoOperation.named("mobends:attack_action")
-                .choice("action", "fists", "sword", "tool")
+                .choice("action", "fists", "sword", "tool", "axe", "stab")
                 .returns(Expression.Type.BOOLEAN).withFallback()
                 .bind(args -> {
                     if (!MinecraftKumoOperations.applies(EntityLivingBase.class, args)) return null;
                     AttackActionType action = AttackActionType.valueOf(args.string(0).toUpperCase());
                     return (BooleanEvaluator) (context, values) -> {
                         EntityLivingBase entity = (EntityLivingBase) context.entity();
-                        return entity != null && action == ItemActions.getItemAttackAction(entity.getHeldItemMainhand().getItem());
+                        if (entity == null) return false;
+                        AttackActionType held = ItemActions.getItemAttackAction(entity.getHeldItemMainhand().getItem());
+                        return action == held
+                                || action == AttackActionType.TOOL && (held == AttackActionType.AXE || held == AttackActionType.STAB);
                     };
                 }));
 
@@ -98,6 +101,18 @@ public final class MoBendsOperations
         KumoRegistry.registerEntityBooleanReader("mobends:is_beside_climbable", EntitySpider.class, EntitySpider::isBesideClimbableBlock);
         // The horizontal angle of the wall the spider climbs, 0 when it climbs none.
         KumoRegistry.registerEntityFloatReader("mobends:spider_wall_rotation", EntitySpider.class, MoBendsOperations::wallRotation);
+
+        // Rowing isn't animated here yet: no one rows, and the oars are nowhere.
+        KumoRegistry.registerOperation(KumoOperation.named("mobends:rowing")
+                .choice("vessel", "any", "boat", "raft")
+                .returns(Expression.Type.BOOLEAN).withFallback()
+                .bind(args -> MinecraftKumoOperations.applies(EntityLivingBase.class, args) ? (BooleanEvaluator) (context, values) -> false : null));
+        KumoRegistry.registerEntityFloatReader("mobends:oar_reach", EntityLivingBase.class, entity -> 0);
+        KumoRegistry.registerOperation(KumoOperation.named("mobends:oar_grip")
+                .choice("side", "left", "right")
+                .choice("axis", "x", "y", "z")
+                .returns(Expression.Type.DOUBLE).withFallback()
+                .bind(args -> MinecraftKumoOperations.applies(EntityLivingBase.class, args) ? (DoubleEvaluator) (context, values) -> 0 : null));
     }
 
     private static final EnumFacing[] WALLS = { EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.WEST, EnumFacing.EAST };
