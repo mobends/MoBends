@@ -32,8 +32,6 @@ Run it again after changing the Minecraft, Forge or mappings version: the build 
 
 ## Rendering
 
-- The first-person hand is never bent: `RenderingEventHandler` puts the vanilla model back
-  before it's drawn. (`main`'s rendering.md still says it is.)
 - The `mobends:stray_clothing` layer (`AnimatedCopyLayer`) bends the stray's clothes. Only this branch
   registers it.
 
