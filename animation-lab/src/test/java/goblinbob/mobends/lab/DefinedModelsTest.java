@@ -1,7 +1,7 @@
 package goblinbob.mobends.lab;
 
+import com.google.gson.JsonParser;
 import goblinbob.mobends.core.client.event.DataUpdateHandler;
-import goblinbob.mobends.core.compat.SharedAssets;
 import goblinbob.mobends.core.definition.BoneDefinition;
 import goblinbob.mobends.core.definition.DefinedEntityData;
 import goblinbob.mobends.core.definition.EntityModelDefinition;
@@ -18,9 +18,18 @@ import goblinbob.mobends.lab.sim.LabClock;
 import goblinbob.mobends.lab.sim.ScriptedEntity;
 import goblinbob.mobends.lab.sim.VanillaModelInputs;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.monster.EntityIronGolem;
+import net.minecraft.entity.monster.EntityPigZombie;
+import net.minecraft.entity.monster.EntitySkeleton;
+import net.minecraft.entity.monster.EntitySpider;
 import net.minecraft.entity.monster.EntityZombie;
+import net.minecraft.entity.passive.EntityChicken;
+import net.minecraft.entity.passive.EntitySquid;
+import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.entity.passive.EntityWolf;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
@@ -38,6 +47,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -64,6 +74,24 @@ public class DefinedModelsTest
         {
             UNRELEASED_MODELS.put("mobends:" + name, new ResourceLocation("mobends", "bends/models/" + name + ".json"));
         }
+    }
+
+    /** The mob each model is for, by its definition's file name, where the lab has a stub of it. */
+    private static final Map<String, Function<World, EntityLivingBase>> MOBS = new HashMap<>();
+
+    static
+    {
+        MOBS.put("chicken", EntityChicken::new);
+        MOBS.put("iron_golem", EntityIronGolem::new);
+        MOBS.put("pig_zombie", EntityPigZombie::new);
+        MOBS.put("player", AbstractClientPlayer::new);
+        MOBS.put("skeleton", EntitySkeleton::new);
+        MOBS.put("spider", EntitySpider::new);
+        MOBS.put("squid", EntitySquid::new);
+        MOBS.put("villager", EntityVillager::new);
+        // A skeleton of type 1.
+        MOBS.put("wither_skeleton", EntitySkeleton::new);
+        MOBS.put("wolf", EntityWolf::new);
     }
 
     /** The models that swim rather than walk: they are only built and checked against their animator. */
@@ -108,19 +136,12 @@ public class DefinedModelsTest
     }
 
     /**
-     * An entity of the definition's class, which its entity scope reads; a zombie when the class has
-     * no stub here (any living entity will do then, as long as the scope reads no field).
+     * The mob the shipped {@code definition} is for, whose fields its entity scope reads; a zombie for
+     * one with no stub here (any living entity will do then, as long as the scope reads no field).
      */
-    static EntityLivingBase entityOf(EntityModelDefinition definition, World world) throws Exception
+    static EntityLivingBase entityOf(EntityModelDefinition definition, World world)
     {
-        try
-        {
-            return (EntityLivingBase) Class.forName(SharedAssets.entityClass(definition.entity.get(0))).getConstructor(World.class).newInstance(world);
-        }
-        catch (ClassNotFoundException e)
-        {
-            return new EntityZombie(world);
-        }
+        return MOBS.getOrDefault(definition.location.replaceAll(".*/|\\.json$", ""), EntityZombie::new).apply(world);
     }
 
     @Test
@@ -136,9 +157,9 @@ public class DefinedModelsTest
             for (Path file : files.collect(Collectors.toList()))
             {
                 String path = "bends/models/" + file.getFileName();
-                if (SharedAssets.isMissingEntityClass(ModelDefinitions.INSTANCE.load(new ResourceLocation("mobends", path)).entity.get(0)))
+                if (file.getFileName().toString().equals("polar_bear.json"))
                 {
-                    // A mob 1.8.9 doesn't have (the polar bear), shipped as main has it.
+                    // 1.8.9 has no polar bears; their model is shipped as main has it.
                     continue;
                 }
                 assertTrue(named.contains(path), file.getFileName() + " is named by no type file, so no mob uses it");
@@ -148,7 +169,7 @@ public class DefinedModelsTest
 
     /**
      * The mobs that were registered in code before they were type files keep the ids their built-in
-     * types had (their benders' keys): users' ranks, switches and options, and extensions, name them
+     * types had: users' ranks, switches and options, and extensions, name them
      * by these.
      */
     @Test
@@ -168,12 +189,28 @@ public class DefinedModelsTest
         {
             expected.put("mobends:" + name, "mobends:bends/models/" + name + ".json");
         }
-        // Its key is the entity's id, zombie_pigman.
+        // Named as the mob is, not as its model's file.
         expected.put("mobends:zombie_pigman", "mobends:bends/models/pig_zombie.json");
         for (Map.Entry<String, String> entry : expected.entrySet())
         {
             assertEquals(entry.getValue(), models.get(entry.getKey()), entry.getKey());
         }
+    }
+
+    /** The key other type files name a model by, and what a leftover {@code entity} does: nothing. */
+    @Test
+    void aModelsKeyIsThePathOfItsFile() throws Exception
+    {
+        assertEquals("mobends:iron_golem", keyOf("mobends:bends/models/iron_golem.json", ""));
+        assertEquals("yourmod:sea/crab", keyOf("yourmod:bends/models/sea/crab.json", "'entity': 'a.mod.EntityCrab', "));
+        assertEquals("yourmod:crab", keyOf("yourmod:bends/models/sea/crab.json", "'key': 'crab', "));
+    }
+
+    private static String keyOf(String location, String fields) throws Exception
+    {
+        EntityModelDefinition definition = ModelDefinitions.parse(new JsonParser().parse(("{'formatVersion': 2, " + fields
+                + "'animator': 'a:b.json', 'bones': [{'name': 'body'}]}").replace('\'', '"')));
+        return ModelDefinitions.keyOf(new ResourceLocation(location), definition);
     }
 
     @TestFactory

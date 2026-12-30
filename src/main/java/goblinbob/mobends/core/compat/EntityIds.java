@@ -127,11 +127,38 @@ public final class EntityIds
         return new ResourceLocation("minecraft", name.toLowerCase(Locale.ROOT));
     }
 
-    /** The translation key of the entity class's name ({@code entity.PigZombie.name}), or null. */
-    @Nullable
-    public static String translationKey(Class<? extends Entity> entityClass)
+    /** Makes a new entity of {@link #classOf}'s class the variant {@code id} names, if it's one. */
+    public static void makeVariant(ResourceLocation id, Entity entity)
     {
-        String name = EntityList.classToStringMapping.get(entityClass);
-        return name == null ? null : "entity." + name + ".name";
+        if (!"minecraft".equals(id.getResourceDomain())) return;
+        switch (id.getResourcePath())
+        {
+            case "zombie_villager": ((EntityZombie) entity).setVillager(true); break;
+            case "wither_skeleton": ((EntitySkeleton) entity).setSkeletonType(1); break;
+            case "elder_guardian": ((EntityGuardian) entity).setElder(true); break;
+            case "donkey": ((EntityHorse) entity).setHorseType(1); break;
+            case "mule": ((EntityHorse) entity).setHorseType(2); break;
+            case "zombie_horse": ((EntityHorse) entity).setHorseType(3); break;
+            case "skeleton_horse": ((EntityHorse) entity).setHorseType(4); break;
+            default: break;
+        }
+    }
+
+    /** The translation key of the name of the entities of type {@code id} ({@code entity.PigZombie.name}), or null if 1.8.9 has no such type. */
+    @Nullable
+    public static String translationKey(ResourceLocation id)
+    {
+        if ("minecraft".equals(id.getResourceDomain()))
+        {
+            switch (id.getResourcePath())
+            {
+                // 1.8.9 calls these by their class's name.
+                case "zombie_villager":
+                case "wither_skeleton": return "mobends.mob." + id.getResourcePath();
+                default: break;
+            }
+        }
+        Class<? extends Entity> type = classOf(id);
+        return type == null ? null : "entity." + EntityList.classToStringMapping.get(type) + ".name";
     }
 }

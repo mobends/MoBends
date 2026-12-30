@@ -116,9 +116,8 @@ weren't there, and a type's model isn't read. It's the way for a shared asset to
       with versions around 1.8.9 (`["<", "1.10"]` holds here).
 - [ ] Take `misc/kumo-format.md`'s passages on it from `main`.
 - [ ] Once a shared type file for the polar bear has its `@when` on `main` and is copied here,
-      `SharedAssets.MISSING_ENTITY_CLASSES` and the polar bear's exception in `DefinedModelsTest`
-      (`everyModelDefinitionIsUsed`) can go. Check in the game that nothing about the polar bear is
-      logged.
+      the polar bear's exception in `DefinedModelsTest` (`everyModelDefinitionIsUsed`) can go.
+      Check in the game that nothing about the polar bear is logged.
 
 ### [#473], [#518]: enterPose is posed as the node starts, clip modifiers reach part offsets, and an item smooths only what it writes
 

@@ -26,17 +26,20 @@ import java.util.function.Supplier;
 public abstract class EntityBender<T extends EntityLivingBase>
 {
 	/**
-	 * Identifies the bender (its model), a resource location: the registering mod and the name the
-	 * mod gave it, or else the entity's id ({@code mobends:zombie}; {@code mobends:othermod/beast}
-	 * for an entity of another mod than Minecraft). Also the id of the bender's built-in entity type.
+	 * Identifies the bender (its model), a resource location: the namespace of its model definition,
+	 * and the definition's {@code key} or else the path of its file ({@code mobends:zombie}).
 	 */
 	protected final String key;
-	/** The key before 2.0 ({@code mobends:zombie}), for settings saved by older versions. */
-	private final String legacyKey;
+	/** The translation key of its name, or null if it goes by the name of {@link #mob}. */
+	@Nullable
 	protected final String unlocalizedName;
+	/** The id of the type that brought the model, under which its switch is saved. */
+	private String typeId;
+	/** The mob that stands for the model in the Settings window, the first its types select; null if they select none this version has. */
+	@Nullable
+	private ResourceLocation mob;
 
 	private final MutatedRenderer<T> renderer;
-	public final Class<T> entityClass;
 
 	/**
 	 * Per renderer: this bender's mutator and the renderer's state with the mutation in place, or
@@ -65,33 +68,16 @@ public abstract class EntityBender<T extends EntityLivingBase>
 		}
 	}
 
-	public EntityBender(String modId, @Nullable String key, String unlocalizedName, Class<T> entityClass,
-						MutatedRenderer<T> renderer)
+	public EntityBender(String key, @Nullable String unlocalizedName, MutatedRenderer<T> renderer)
 	{
 		if (renderer == null)
 			throw new NullPointerException("The mutated renderer cannot be null.");
-		if (entityClass == null)
-			throw new NullPointerException("The entity class cannot be null.");
-		if (modId == null)
-			throw new NullPointerException("The Mod ID cannot be null.");
-
-		String name = key;
 		if (key == null)
-		{
-			ResourceLocation resourceLocation = EntityIds.ofClass(entityClass);
-			if (resourceLocation == null)
-				throw new RuntimeException("Unable to find a key for " + entityClass.getName());
-			key = resourceLocation.toString();
-			name = "minecraft".equals(resourceLocation.getResourceDomain())
-					? resourceLocation.getResourcePath()
-					: resourceLocation.getResourceDomain() + "/" + resourceLocation.getResourcePath();
-			unlocalizedName = EntityIds.translationKey(entityClass);
-		}
+			throw new NullPointerException("The key cannot be null.");
 
-		this.key = new ResourceLocation(modId, name).toString();
-		this.legacyKey = modId + "-" + key;
+		this.key = key;
+		this.typeId = key;
 		this.unlocalizedName = unlocalizedName;
-		this.entityClass = entityClass;
 		this.renderer = renderer;
 	}
 
@@ -110,31 +96,53 @@ public abstract class EntityBender<T extends EntityLivingBase>
 		return this.dataFactory;
 	}
 
-	/** Whether its model is made for the entity. */
-	public boolean animates(EntityLivingBase entity)
-	{
-		return this.entityClass.isInstance(entity);
-	}
-
 	public String getKey()
 	{
 		return this.key;
 	}
 
-	/** The key versions before 2.0 used (see {@link #key}), under which they saved settings. */
-	public String getLegacyKey()
+	/** The id of the type that brought the model ({@code mobends:villager_golem}), under which its switch is saved. */
+	public String getTypeId()
 	{
-		return this.legacyKey;
+		return this.typeId;
 	}
 
-	public String getUnlocalizedName()
+	public void setTypeId(String typeId)
 	{
-		return this.unlocalizedName;
+		this.typeId = typeId;
+	}
+
+	/** The mob that stands for the model in the Settings window, or null if its types select none this version has. */
+	@Nullable
+	public ResourceLocation getMob()
+	{
+		return this.mob;
+	}
+
+	public void setMob(@Nullable ResourceLocation mob)
+	{
+		this.mob = mob;
+	}
+
+	/** The key versions before 2.0 saved the mob's switch under ({@code mobends-minecraft:zombie}), or null if it has no mob. */
+	@Nullable
+	public String getLegacyKey()
+	{
+		if (this.mob == null)
+			return null;
+		final String modId = new ResourceLocation(this.key).getResourceDomain();
+		return modId + "-" + (EntityIds.PLAYER.equals(this.mob) ? "player" : this.mob.toString());
 	}
 
 	public String getLocalizedName()
 	{
-		return I18n.format(this.unlocalizedName);
+		if (this.unlocalizedName != null)
+			return I18n.format(this.unlocalizedName);
+		if (this.mob == null)
+			return this.key;
+		if (EntityIds.PLAYER.equals(this.mob))
+			return I18n.format("mobends.player");
+		return I18n.format(EntityIds.translationKey(this.mob));
 	}
 
 	/** The resource pack whose type brought this bender (a mob it animates), or null if it isn't a resource pack's. */
@@ -252,11 +260,6 @@ public abstract class EntityBender<T extends EntityLivingBase>
 	private static boolean mutateWith(Mutator mutator, RendererLivingEntity<?> renderer)
 	{
 		return mutator.mutate(renderer);
-	}
-
-	/** Sets up an entity made for the Settings preview, before its renderer is selected. */
-	public void preparePreview(EntityLivingBase entity)
-	{
 	}
 
 	/**

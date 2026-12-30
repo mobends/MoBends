@@ -7,7 +7,9 @@ import goblinbob.mobends.core.bender.EntityBenderRegistry;
 import goblinbob.mobends.core.configuration.CoreClientConfig;
 import goblinbob.mobends.core.data.IEntityDataFactory;
 import goblinbob.mobends.core.client.AnimationPolicy;
+import goblinbob.mobends.core.compat.EntityIds;
 import goblinbob.mobends.core.network.ResourcePackPolicy;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 
@@ -88,8 +90,8 @@ public class EntityTypeRegistry
             {
                 return null;
             }
-            Selection selection = winner.selectionFor(entity);
-            return selection == null || selection.bender == null ? null : selection;
+            Selection selection = winner.selection();
+            return selection.bender == null ? null : selection;
         }
     }
 
@@ -101,10 +103,6 @@ public class EntityTypeRegistry
         List<EntityType> unstable = new ArrayList<>();
         for (EntityType type : types.values())
         {
-            if (type.selectionFor(entity) == null)
-            {
-                continue;
-            }
             if (!type.isStable())
             {
                 unstable.add(type);
@@ -156,7 +154,7 @@ public class EntityTypeRegistry
             }
             try
             {
-                TypeFiles.Read type = TypeFiles.read(file, config, policy);
+                TypeFiles.Read type = TypeFiles.read(file, policy);
                 if (type != null)
                 {
                     read.add(type);
@@ -179,8 +177,11 @@ public class EntityTypeRegistry
             }
         }
 
+        settleBenders();
         if (config != null)
         {
+            // Now that they have their mobs, which settings from before 2.0 are found by.
+            benders.applyConfiguration(config);
             for (EntityType type : types.values())
             {
                 type.setRank(config.getTypeRank(type.getId()));
@@ -189,6 +190,44 @@ public class EntityTypeRegistry
         int extensionCount = loadExtensions(config);
         benders.clearCache();
         Core.LOG.info(String.format("Loaded %d entity types and %d extensions", types.size(), extensionCount));
+    }
+
+    /**
+     * Gives each model the type its switch is saved under (the one that brought it, unless another
+     * type with its id took its place) and the mob that stands for it in the Settings window, and
+     * removes the models no type uses.
+     */
+    private void settleBenders()
+    {
+        for (EntityBender<?> bender : new ArrayList<>(EntityBenderRegistry.instance.getRegistered()))
+        {
+            List<EntityType> users = new ArrayList<>();
+            for (EntityType type : types.values())
+            {
+                if (type.getModel() == bender)
+                {
+                    users.add(type.getId().equals(bender.getTypeId()) ? 0 : users.size(), type);
+                }
+            }
+            if (users.isEmpty())
+            {
+                EntityBenderRegistry.instance.removeTypeBender(bender);
+                continue;
+            }
+            bender.setTypeId(users.get(0).getId());
+            bender.setMob(users.stream().flatMap(type -> type.getEntityTypes().stream())
+                    .filter(EntityTypeRegistry::isKnownMob).findFirst().orElse(null));
+        }
+    }
+
+    private static boolean isKnownMob(ResourceLocation id)
+    {
+        if (EntityIds.PLAYER.equals(id))
+        {
+            return true;
+        }
+        Class<? extends Entity> type = EntityIds.classOf(id);
+        return type != null && EntityLivingBase.class.isAssignableFrom(type);
     }
 
     /** Loads every extension, with its rank, and gives each type its own; returns how many there are. */
@@ -302,8 +341,8 @@ public class EntityTypeRegistry
         Selection fallback = null;
         for (EntityType type : getTypesFor(bender))
         {
-            Selection selection = type.selectionFor(entity);
-            if (selection == null || selection.bender != bender)
+            Selection selection = type.selection();
+            if (selection.bender != bender)
             {
                 continue;
             }

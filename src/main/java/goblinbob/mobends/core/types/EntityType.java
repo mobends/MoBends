@@ -1,7 +1,6 @@
 package goblinbob.mobends.core.types;
 
 import goblinbob.mobends.core.bender.EntityBender;
-import goblinbob.mobends.core.bender.EntityBenderRegistry;
 import goblinbob.mobends.core.data.EntityData;
 import goblinbob.mobends.core.data.IEntityDataFactory;
 import goblinbob.mobends.core.kumo.option.OptionSet;
@@ -13,9 +12,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * A loaded type: while its selector holds for an entity, the entity is animated with this model
@@ -42,8 +39,9 @@ public class EntityType implements TypeOrder.Ranked
     private final List<ResourceLocation> extensions = new ArrayList<>();
     private final List<OptionSet> extensionOptions = new ArrayList<>();
 
-    private final Map<EntityBender<?>, EntityTypeRegistry.Selection> selections = new HashMap<>();
-    private final EntityTypeRegistry.Selection vanillaSelection = new EntityTypeRegistry.Selection(this, null, null);
+    /** Made when first asked for, and again when the extensions change. */
+    @Nullable
+    private EntityTypeRegistry.Selection selection;
 
     EntityType(String id, String source, @Nullable ISelectorCondition selector, int specificity, @Nullable EntityBender<?> model,
                boolean vanilla, @Nullable ResourceLocation animator, OptionSet options)
@@ -132,22 +130,14 @@ public class EntityType implements TypeOrder.Ranked
         return entityTypes;
     }
 
-    /**
-     * What this type does to the entity, or null if it can't apply to it (a model made for other
-     * entities).
-     */
-    @Nullable
-    EntityTypeRegistry.Selection selectionFor(EntityLivingBase entity)
+    /** What this type does to an entity it applies to. */
+    EntityTypeRegistry.Selection selection()
     {
-        if (vanilla)
+        if (selection == null)
         {
-            return vanillaSelection;
+            selection = new EntityTypeRegistry.Selection(this, model, model == null ? null : dataFactoryFor(model));
         }
-        if (model == null || !model.animates(entity))
-        {
-            return null;
-        }
-        return selections.computeIfAbsent(model, b -> new EntityTypeRegistry.Selection(this, b, dataFactoryFor(b)));
+        return selection;
     }
 
     /** This type's extensions, in the order their layers go on (see {@link Extension#inLayerOrder}). */
@@ -166,7 +156,7 @@ public class EntityType implements TypeOrder.Ranked
             extensions.addAll(animators);
             extensionOptions.clear();
             extensionOptions.addAll(options);
-            selections.clear();
+            selection = null;
         }
     }
 

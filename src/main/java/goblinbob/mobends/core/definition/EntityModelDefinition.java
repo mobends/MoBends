@@ -19,11 +19,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * A mob described as data (`assets/mobends/bends/models/<mob>.json`): which entity, which vanilla
+ * A mob's model described as data (`assets/mobends/bends/models/<mob>.json`): which vanilla
  * model parts become bones (optionally split into more segments for extra joints), which animator
  * drives them, and the entity scope its animators read ({@code entity.x}). The generic data class, mutator and
- * renderer are built from it, so a mob that never had a Mo' Bends treatment needs only this file
- * and an animator.
+ * renderer are built from it, so a mob that never had a Mo' Bends treatment needs only this file,
+ * an animator and a type file, whose selector says which mobs get the model.
  */
 public class EntityModelDefinition
 {
@@ -31,23 +31,12 @@ public class EntityModelDefinition
     /** The {@code formatVersion} a model definition has to have (see {@link goblinbob.mobends.core.util.FormatVersion}). */
     public static final int FORMAT_VERSION = 2;
 
-    /**
-     * The entities it's for, one name or a list, each:
-     * <ul>
-     *   <li>a fully qualified class ({@code net.minecraft.entity.passive.EntityCow}): the entities of
-     *   that class and its subclasses;</li>
-     *   <li>a registry id ({@code minecraft:cow}): the entities of that type alone.</li>
-     * </ul>
-     * Names this version doesn't know (another version's mob, a mod that isn't installed) are
-     * skipped, see {@link NamedEntities}.
-     */
-    public List<String> entity;
-
     /** Optional: only models of this class (or a subclass) are mutated. */
     public String model;
 
-    /** Optional custom bender key / language key; defaults come from the entity registry. */
+    /** Optional: the model's key, instead of its file's path (see {@link ModelDefinitions#keyOf}). */
     public String key;
+    /** Optional: the translation key of its name in the Settings window, instead of the name of the mob its type selects. */
     public String unlocalizedName;
 
     /** The animator asset, e.g. {@code mobends:bends/animators/quadruped.json}. */
@@ -185,7 +174,6 @@ public class EntityModelDefinition
 
     public void validate() throws MalformedKumoTemplateException
     {
-        if (entity == null || entity.isEmpty() || entity.contains(null)) throw new MalformedKumoTemplateException("A model definition needs an 'entity': a class or a registry id, or a list of them.");
         if (animator == null) throw new MalformedKumoTemplateException("A model definition needs an 'animator'.");
         if (bones.isEmpty()) throw new MalformedKumoTemplateException("A model definition needs 'bones'.");
         OptionTemplate.validate(options, "the model definition");
