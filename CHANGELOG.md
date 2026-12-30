@@ -4,123 +4,134 @@
 
 ### Added
 
-- Added boat and raft rowing animations.
-- Added player crawling animations.
-- Type and extension files can say which Minecraft versions they're for, with `@when`
-  (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
-  weren't there.
-- Zombies, skeletons, zombified piglins, villagers and witches sit when riding a mob, a boat or a
-  minecart. So do husks, drowned, zombie villagers, wither skeletons, strays, bogged and parched.
-- `entityRidingHeight` in animators: how high the entity sits on what it rides.
-- Strays, bogged (1.21.1 and up) and parched (26.3) are animated like skeletons, and the clothes of
-  strays and bogged bend with them. Each has its own switch in Settings. An extension for
-  `mobends:skeleton` doesn't affect them: add separate ones for `mobends:stray`, `mobends:bogged`
-  and `mobends:parched`.
-- On Minecraft 26.x, Mo' Bends automatically follows the player bones animated by Player
-  Animation Library. Wave with one arm and the other arm and both legs keep their usual walk.
-- Resource packs can ask which mods are installed, to turn on what they have for them only where
-  they are: `core:mod_loaded` and `core:mod_version` (see `docs/guide/kumo/reference/expressions.md`).
-- Packs can check whether Player Animation Library controls a specific player bone with
-  `mobends:compat_pal_bone_active`.
-- `core:vanilla_pose`, a node that starts from the pose the entity's vanilla model has this frame,
-  with what other mods add to it (Player Animation Library, which Better Combat and emote mods
-  animate the player with). The entity is still drawn bent, so the node's own items and the layers
-  above can bend that pose further, and it fades in and out like any other pose. It carries the
-  vanilla parts' rotations, offsets and scales, and the entity's own turn (a swimming body's tilt)
-  through `root`, so that fades and smooths as `root` does. On 1.20.1, 1.21.1 and 26.3.
-- Poses for the trident, spyglass, goat horn, brush and crossbow. Drowned raise their tridents.
-- An axe combo, and a stab for the trident and spear. Mining with an axe or a trident swings it as a
-  tool.
+- Players row boats and rafts, and have crawling animations.
+- Poses for using a trident, spyglass, goat horn, brush and crossbow. Drowned raise their tridents.
+- New attacks: a combo for axes, and a stab for tridents and spears. Mining with an axe or a trident
+  swings it as a tool.
 - Players, zombies and zombified piglins hold their spear out while charging with it. Zombies attack
   with a spear or a trident as in vanilla.
-- New use and attack actions and crossbow operations for packs. `mobends:attack_action: ["tool"]`
-  still holds for axes, tridents and spears, so a pack that doesn't know `axe` and `stab` keeps
-  swinging them. One that does asks for those before `tool`.
+- Strays, bogged (1.21.1 and up) and parched (26.3) are animated like skeletons, and the clothes of
+  strays and bogged bend with them.
+- Mobs sit when riding a mob, a boat or a minecart: zombies, husks, drowned, zombie villagers,
+  zombified piglins, skeletons, wither skeletons, strays, bogged, parched, villagers and witches.
+- On Minecraft 26.x, Mo' Bends follows the player bones that Player Animation Library animates
+  (Better Combat and emote mods use it). Wave with one arm, and the other arm and the legs keep
+  walking.
+
+#### For pack authors
+
+- `core:vanilla_pose`, a node that starts from the pose the entity's vanilla model has this frame,
+  including what other mods add to it (e.g. through Player Animation Library). On 1.20.1, 1.21.1 and
+  26.3.
+  - The entity is still drawn bent: the node's own items and the layers above can bend the pose
+    further, and it fades in and out like any other.
+  - It carries the rotations, offsets and scales of the vanilla parts. The entity's own turn (a
+    swimming body's tilt) goes through `root`, and fades and smooths as `root` does.
+- Type and extension files can have an `@when`, and are left out where it doesn't hold. For example,
+  `{"core:minecraft_version": [">=", "1.10"]}` limits a file to some Minecraft versions.
+- `core:mod_loaded` and `core:mod_version` tell which mods are installed (see
+  `docs/guide/kumo/reference/expressions.md`).
+- `mobends:compat_pal_bone_active` tells whether Player Animation Library controls a given player
+  bone.
+- `mobends:use_action` knows `trident`, `spyglass`, `horn`, `brush`, `crossbow` and `spear`, and
+  `mobends:attack_action` knows `axe` and `stab`. `["tool"]` still holds for axes, tridents and
+  spears, so existing packs keep swinging them. If your pack has moves for `axe` and `stab`, check
+  for those before `tool`.
+- `core:charged_crossbow_side` and `core:crossbow_charge_time`, for animating crossbows.
+- `entityRidingHeight`: how high the entity sits on what it rides.
 
 ### Changed
 
-- A key Mo' Bends doesn't know in a type file, an extension file, a model definition or a clip is
-  named in the log, so a misspelt one is easy to find. It's still ignored, and the file still loads.
-- Every sword swing now starts the combo's next hit. Before, a swing within 6 ticks of the last
-  one continued the current hit. Model definitions no longer take `attackComboTicks`, and a
-  definition that still sets it loads with the key ignored.
+- Settings has a switch for each Mo' Bends type, so husks, drowned, cave spiders, glow squid and the
+  new skeleton variants have their own, on by default. Turn off a pack's type and the next matching
+  type takes over. If none matches, the mob stays vanilla. You can search by mob name or type id.
+- Every sword swing starts the combo's next hit. Before, a swing within 6 ticks of the last one
+  continued the current hit.
 - Weapons stay held out while sprint-jumping, though not into water or an elytra flight.
+
+#### For pack authors: types and models
+
+- **Extensions for a mob no longer cover its variants.** Add a separate extension for each variant
+  you want to affect:
+  - `mobends:zombie`: `mobends:husk` and `mobends:drowned`
+  - `mobends:spider`: `mobends:cave_spider`
+  - `mobends:squid`: `mobends:glow_squid`
+  - `mobends:skeleton`: `mobends:stray`, `mobends:bogged` and `mobends:parched` (all three are new)
+- **A type's `selector` alone says which mobs get a model.** Model definitions no longer take
+  `entity`. A type with no selector, or one wider than its model is for, now applies to every mob
+  the selector holds for, so give it a `core:entity_type`.
+- **A model's key comes from its file's path**, unless the definition sets a `key`:
+  `yourmod:bends/models/fox.json` is `yourmod:fox`. This renames two built-in models, while the ids
+  of their types stay, so settings and extensions keep working:
+  - the iron golem's is `mobends:iron_golem` (was `mobends:villager_golem`)
+  - the zombified piglin's is `mobends:pig_zombie` (was `mobends:zombie_pigman`)
+- Model definitions no longer take `attackComboTicks`. One that still sets it, or `entity`, loads
+  with the key ignored.
+- Unknown keys in type files, extension files, model definitions and clips are named in the log, so
+  a misspelt one is easy to find. They're still ignored, and the file still loads.
 - The player's and the skeleton's animators now declare `attacked`, `mining`, `swingEnded` and
-  `sneakBent`. An animator that extends one of them can't declare those names itself.
-- Settings has a switch for each Mo' Bends type. Turn off a pack's type and the next matching
-  type takes over. If none matches, the mob stays vanilla. Search by mob name or type id.
-- Husks, drowned, cave spiders and glow squid have their own switches, on by default. An extension
-  for `mobends:zombie` now affects only zombies. To cover the variants too, add separate extensions
-  for `mobends:husk` and `mobends:drowned`. The same goes for `mobends:cave_spider` and
-  `mobends:glow_squid` alongside `mobends:spider` and `mobends:squid`.
-- A type file's `selector` is now all that says which mobs get a model. Model definitions no longer
-  take `entity`, and one that still sets it loads with the key ignored. A type with no
-  selector, or a wider one than its model is for, now applies to every mob the selector holds for, so
-  give it a `core:entity_type`.
-- A model's key comes from the path of its file unless the definition sets a `key`:
-  `yourmod:bends/models/fox.json` is `yourmod:fox`. The iron golem's is now `mobends:iron_golem`
-  (was `mobends:villager_golem`) and the zombified piglin's `mobends:pig_zombie` (was
-  `mobends:zombie_pigman`). The ids of their types stay, so settings and extensions keep working.
-- A layer's smoothing stays in that layer: a bone a layer writes outright (not relative to what is
-  beneath) gets the smoothing that layer gives it, or its base smoothing, not what a layer below
-  smoothed it by. An axis an `override` leaves out, a relative write and a layer fading out still
-  smooth as the layers below do, and so do `core:step_turn`, the IK drivers and an `override` clip
-  while their `weight` blends them in. A node's or layer's `smoothing` only reaches the channels it
-  writes, a number or `@default` too: one that only moves `root` no longer changes how its turn
-  eases. A pack's layer that relied on the layers below to ease its bones gives them a `smoothing`
-  of its own. The built-in animators' upper layers (held items, the bow, eating, the shield, the
-  sword's stance and slashes, punches, the torch) now say what they took from below, so they look
-  nearly as before.
-- An item's `@smoothing` or `@vectorModes` that names a bone the item doesn't write (a bone its clip
-  has no track of or no keyframes for, or its `bones` leaves out, another bone than a
-  `core:rotate`'s or a `core:translate`'s) is a load error, and so is an `@vectorModes` for a bone
-  whose position the item doesn't write. It used to smooth what other items wrote. The player's
-  swimming and sword whirl, the spider's jump and the creeper's hunch smooth those bones on the
-  items that write them, as before. An addon's driver that doesn't say what it writes keeps its
-  effects as they were.
-- An item's `@smoothing` given apart can only name a channel of a bone the item writes:
-  `{"head": {"position": 3}}` on a `core:rotate` of the head, or a `rotation` on a
-  `core:translate`, is a load error. It used to smooth what other items wrote there. The biped's
-  and player's jump ease the center back from where the ladder left it with an item that writes
-  its position, as before.
+  `sneakBent`, so an animator that extends one of them can't declare those names itself.
+
+#### For pack authors: smoothing
+
+- **A layer's smoothing stays in that layer.** A bone a layer writes outright gets the smoothing
+  that layer gives it, or its base smoothing, and no longer what a layer below smoothed it by. If
+  your layer relied on the layers below to ease its bones, give it a `smoothing` of its own.
+  - What builds on the layers below still smooths as they do: relative writes, the axes an
+    `override` leaves out, a layer fading out, and `core:step_turn`, the IK drivers and `override`
+    clips while their `weight` blends them in.
+  - The built-in animators are adjusted for this, and look nearly as before.
+- **A node's or layer's `smoothing` only reaches the channels it writes** (a bone's rotation or its
+  position), even when it's a number or `@default`. One that only moves `root` no longer changes how
+  its turn eases.
+- **An item's `@smoothing` and `@vectorModes` can only name what the item writes.** Anything else is
+  a load error, where it used to smooth what other items wrote. An addon's driver that doesn't say
+  what it writes works as before. The errors are:
+  - a bone the item doesn't write, e.g. one its clip has no keyframes for, or its `bones` leaves out
+  - in `@smoothing`, a channel the item doesn't write, e.g. `{"head": {"position": 3}}` on a
+    `core:rotate` of the head
+  - in `@vectorModes`, a bone whose position the item doesn't write
 
 ### Fixed
 
+- One attack no longer plays more than once when the swing lasts longer, as on 26.x or with Mining
+  Fatigue.
+- A left-handed player spins the right way in the sword combo's last hit, head and sword included.
 - A trident, crossbow or other item used with a shield or a bow in the other hand is no longer held
   up like the shield or the bow.
-- `entityIsDrawingBow` no longer holds while another item is used with a bow in the other hand.
-- `core:active_hand_side` only holds while an item is in use. It kept holding for the side of the hand
-  last used, so a pack's pose for it stayed on.
 - A shield in the off hand stays upright while drawing a bow, instead of cutting through the head.
-- `entityItemUseTicks` keeps counting while a crossbow is held drawn after it has loaded. It went
-  back to 0 on 1.20.1 and 1.21.1.
-- One attack no longer plays more than once when the swing lasts longer, as on 26.x or with
-  Mining Fatigue.
-- The Legacy Mo' Bends pack comes in a zip of its own for Minecraft 26.x,
-  `Legacy-Mo-Bends-26.x-<version>.zip`. 26.x asked to confirm the other one, whose `pack.mcmeta`
-  also says it's for 1.12.2's pack formats.
-- A rotation a layer writes outright eases in even where a layer below snaps the bone. The iron
-  golem no longer snaps upright when it stops climbing.
-- A left-handed player spins the right way in the sword combo's last hit. It spun the way a
-  right-handed one does, with its head and sword turned against the spin.
-- A clip's bone with no keyframes (an empty list, or none given) doesn't count as written, so the
-  clip item's `@snap` and `@smoothing` leave it alone. A bone given with none failed to load.
-- A bone's position that a layer smooths glides to where it's going over a layer below that writes
-  it without smoothing. It jumped straight there every frame.
-- A `root` or `center` position that nothing smooths gets the model definition's base smoothing
-  for it (`"smoothing": {"root": {"position": 10}}`), and a `retarget` in an item's `@vectorModes`
-  stays one. Both used to be applied as is.
+- The iron golem no longer snaps upright when it stops climbing.
+- Minecraft 26.x no longer asks to confirm the Legacy Mo' Bends pack, which now has a zip of its own
+  for 26.x: `Legacy-Mo-Bends-26.x-<version>.zip`.
+
+#### For pack authors
+
+- Items in use:
+  - `core:active_hand_side` only holds while an item is in use. It kept holding for the hand last
+    used.
+  - `entityIsDrawingBow` no longer holds while another item is used with a bow in the other hand.
+  - `entityItemUseTicks` keeps counting while a loaded crossbow is held drawn. It went back to 0 on
+    1.20.1 and 1.21.1.
+- Smoothing:
+  - A rotation a layer writes outright eases in even where a layer below snaps the bone.
+  - A position a layer smooths glides to where it's going over a layer below that writes it without
+    smoothing. It jumped straight there every frame.
+  - A `root` or `center` position that nothing smooths gets the model definition's base smoothing
+    (`"smoothing": {"root": {"position": 10}}`), and a `retarget` in an item's `@vectorModes` stays
+    one. Both used to be applied as is.
+  - A clip's `@smoothing`, `@snap` and `@vectorModes` work on a part's position, so a one-key clip
+    moving the head eases there instead of jumping.
+  - Those three also leave alone what the clip doesn't write: with `@snap`, a clip of
+    `"head.rotation"` lets an earlier translate of the head ease.
+- A clip can list a bone without giving it keyframes, which failed to load. Such a bone, or one with
+  an empty list, doesn't count as written.
 - What a node's `enterPose` writes to its drivers is read by the node's `update` list and `pose` on
   the frame the node is entered, not a frame late.
-- A clip's `@smoothing`, `@snap` and `@vectorModes` on a part's position smooth its offset, so a
-  one-key clip moving the head eases there instead of jumping. They also leave alone what the clip
-  doesn't write: a clip of `"head.rotation"` with `@snap` lets an earlier translate of the head ease.
 - A bone in a model definition can hang from a segment of a split bone, e.g. a wrist with
-  `"parent": "rightForeArm"`. The model couldn't be built, as the segment had no point to turn from.
-- When a split bone's vanilla part has several boxes, they all bend at the same joint. Each was cut
-  at its own middle, so an outer layer (the parched's arms and legs) sat out of place and flickered
-  against the limb under it. In a pack that animates chickens, baby chickens on 26.3 no longer get a
-  second pair of toes at the knee.
+  `"parent": "rightForeArm"`. The model couldn't be built before.
+- When a split bone's vanilla part has several boxes, they all bend at the same joint. An outer
+  layer (like the parched's arms and legs) sat out of place and flickered against the limb under it,
+  and baby chickens on 26.3 got a second pair of toes at the knee in packs that animate them.
 
 ## 2.0.0-alpha.4
 
