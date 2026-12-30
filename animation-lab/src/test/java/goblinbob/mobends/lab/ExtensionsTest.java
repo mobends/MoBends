@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Extensions (misc/kumo-format.md, "Extensions") and the fallthrough node, on a player. */
+/** Extensions (docs/guide/kumo/reference/types-and-extensions.md on main) and the fallthrough node, on a player. */
 public class ExtensionsTest
 {
 
@@ -56,8 +56,7 @@ public class ExtensionsTest
 
         ExtensionDefinition wave = ExtensionDefinition.parse(new String(Files.readAllBytes(EXAMPLE.resolve("extensions/wave.json")), StandardCharsets.UTF_8));
         assertEquals("mobends_wave:wave", wave.id);
-        // Mo' Bends' types' ids are their models' keys: the definition's namespace and its key (the
-        // player's definition, "player"), or else the entity's id.
+        // An extension names the type it's for by its id.
         assertEquals("mobends:player", wave.type);
         assertEquals("mobends:player", EntityKind.PLAYER.benderKey);
     }

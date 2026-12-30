@@ -67,7 +67,7 @@ final class TypeFiles
             EntityBender<?> existing = EntityBenderRegistry.instance.getByKey(model.getKey());
             if (existing != null)
             {
-                // Another type (or an addon) already made the bender with this key.
+                // Another type already made the bender with this key.
                 model = existing;
             }
             else
@@ -82,8 +82,7 @@ final class TypeFiles
 
     /**
      * The type a type file describes, once every type file has been read: a model it names by key
-     * is any type file's (or an addon's), whichever pack it comes from and in whatever order they
-     * were read.
+     * is any type file's, whichever pack it comes from and in whatever order they were read.
      */
     static EntityType build(Read read) throws Exception
     {

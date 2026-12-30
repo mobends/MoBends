@@ -28,7 +28,7 @@ import java.util.logging.Level;
 /**
  * Every entity type, one for each type file found in {@code assets/<namespace>/bends/types/} of
  * every mod and resource pack, Mo' Bends' own mobs included. Decides which type animates an entity
- * (see {@code misc/kumo-format.md}, "Entity types and selectors").
+ * (see {@code docs/guide/kumo/reference/types-and-extensions.md} on main).
  */
 public class EntityTypeRegistry
 {

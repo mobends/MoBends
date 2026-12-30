@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Clip items (misc/kumo-format.md, "Clips"): frame, duration, clipLength and elapsed. */
+/** Clip items (docs/guide/kumo/reference/clips.md on main): frame, duration, clipLength and elapsed. */
 public class ClipFrameTest
 {
 

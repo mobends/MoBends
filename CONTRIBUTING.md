@@ -1,13 +1,8 @@
-# Contributing to Mo' Bends
+# Contributing to Mo' Bends for 1.12.2
 
-Thanks for helping out! This document explains how the repository is organised and how releases are
-made.
-
-The version line is about what players and pack authors get: **2.X** is Mo' Bends with the
-reworked animation system (Kumo animators, entity types, extensions, model definitions), 1.X the
-mod before it. Mo' Bends for Minecraft 1.12.2 (Forge) lives on the `forge-1.12` branch and is
-2.X from 2.0.0 on; the builds for other Minecraft versions and loaders planned in
-[TODO.md](TODO.md) will be 2.X too.
+[`main`'s CONTRIBUTING.md](https://github.com/mobends/MoBends/blob/main/CONTRIBUTING.md) has
+what goes for every version: how pull requests are titled and described, and when they need a
+changelog entry. This one has what's different on `forge-1.12`.
 
 ## Project layout
 
@@ -33,32 +28,17 @@ forge-1.12               Mo' Bends 2.X for Minecraft 1.12.2
 ```
 
 - Branch off `forge-1.12`, open a pull request back into `forge-1.12`.
-- CI builds the mod and runs its tests and the animation lab. All of them must pass.
 - `forge-1.12` doesn't merge from `main` (which builds the modern Minecraft versions); it shares only
   the released core with it.
 - What `main` changes that this branch has to follow is listed in TODO.md, *Keeping up with `main`*.
   A pull request on `main` that changes `core`'s API, the asset format or a shared asset comes with a
   pull request here adding its steps there.
-- `1.X/forge-1.12` holds the 1.X line (up to 1.2.2) and is no longer developed.
 
-## Versioning and releases
+## Releasing the mod
 
-| What | Version line | Tag | Released from |
-|---|---|---|---|
-| The mod for 1.12.2 | 2.X | `v2.x.y-1.12.2` | `forge-1.12` |
-| The engine library | follows the mod | `core-2.x.y` | `main` |
-
-1.12.2's tags carry the Minecraft version, so they never clash with the tags of the other
-versions' releases.
-
-- The mod's version is `mod_version` in `gradle.properties` (and `ModStatics.VERSION`).
-- `core` gets a new release when its API changes, or when another project needs a change from it.
-
-### Releasing the mod
-
-Set `mod_version` in `gradle.properties` (e.g. `2.0.0`, or `2.0.0-alpha.1` for a prerelease), give
-`CHANGELOG.md` a `## <version>` section, and push the tag `v<version>-1.12.2`. That runs
-`.github/workflows/release.yml`, which:
+Set `mod_version` in `gradle.properties` (e.g. `2.0.0`, or `2.0.0-alpha.1` for a prerelease)
+and `ModStatics.VERSION`, give `CHANGELOG.md` a `## <version>` section, and push the tag
+`v<version>-1.12.2`. That runs `.github/workflows/release.yml`, which:
 
 1. builds the mod's jar, `MoBends_1.12.2-<version>.jar`;
 2. attaches it to the tag's GitHub release, creating it (from the changelog section) if there isn't
@@ -67,29 +47,19 @@ Set `mod_version` in `gradle.properties` (e.g. `2.0.0`, or `2.0.0-alpha.1` for a
    section as its changelog. A version with `alpha` in it is released as an alpha, with `beta`, `rc`
    or `pre` as a beta, otherwise as a release.
 
-The Legacy Mo' Bends resource pack (`misc/legacy-pack`), for 1.12.2 and the modern versions alike, is
-signed and released from `main`, with its `v<version>` tags (see CONTRIBUTING.md there).
+The uploads need the secrets `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`, and the variables
+`MODRINTH_PROJECT_ID` and `CURSEFORGE_PROJECT_ID`, the same ones `main`'s release uses
+([what each is](https://github.com/mobends/MoBends/blob/main/CONTRIBUTING.md#releasing-the-mod)).
+The secrets may also go in the `release` environment, which can be made to wait for a reviewer's
+approval. If a release fails partway, re-run the failed jobs rather than pushing the tag again.
 
-What the workflow needs, under *Settings → Secrets and variables → Actions* (secrets may also go in
-the `release` environment, which can be made to wait for a reviewer's approval):
-
-| Name | Kind | What |
-|---|---|---|
-| `MODRINTH_TOKEN` | secret | A Modrinth personal access token with *Create versions*, *Read projects* and *Read versions*. |
-| `CURSEFORGE_TOKEN` | secret | A CurseForge API token (authors.curseforge.com, *API tokens*). |
-| `MODRINTH_PROJECT_ID` | variable | The mod's Modrinth project id (or slug). |
-| `CURSEFORGE_PROJECT_ID` | variable | The mod's CurseForge project id (a number). |
-
-A version can't be uploaded to Modrinth or CurseForge twice. If a release fails partway, re-run the
-failed jobs rather than pushing the tag again.
-
-### Using a new `core`
+## Using a new `core`
 
 The core is released from `main` (see CONTRIBUTING.md there) to GitHub Packages as
 `goblinbob.mobends:mobends-core:<version>`. To build this branch with a new release, set `core_version`
 in `gradle.properties`. The mod and the animation lab both use it.
 
-### A token for GitHub Packages
+## A token for GitHub Packages
 
 Reading from GitHub Packages needs a GitHub token, even for public packages. In CI the built-in
 `GITHUB_TOKEN` does (the workflows ask for `packages: read`). Locally, create a personal access token

@@ -353,8 +353,8 @@ public abstract class EntityData<E extends Entity> implements IBendsModel, IKumo
     protected abstract ResourceLocation getDefaultAnimator();
 
     /**
-     * The model definition whose entity scope a Java model's animator reads, when the mob has
-     * one (the Java models kept to compare with the defined ones); null for none.
+     * The model definition whose entity scope the animator reads, for a mob whose model isn't made
+     * from one; null for none. No mob names one now.
      */
     @Nullable
     protected ResourceLocation getModelDefinition()
