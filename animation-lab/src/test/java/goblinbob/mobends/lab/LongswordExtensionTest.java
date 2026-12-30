@@ -12,6 +12,7 @@ import goblinbob.mobends.lab.sim.EntityKind;
 import goblinbob.mobends.lab.sim.KumoSession;
 import goblinbob.mobends.lab.sim.LabBootstrap;
 import goblinbob.mobends.lab.sim.Scenario;
+import goblinbob.mobends.lab.trace.FramePose;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,8 +22,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.Reader;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -40,10 +43,12 @@ class LongswordExtensionTest
     @BeforeAll
     static void registerClips() throws Exception
     {
-        for (String clip : List.of("longsword_swing", "longsword_swing_moving"))
+        try (DirectoryStream<Path> clips = Files.newDirectoryStream(PACK.resolve("animations")))
         {
-            String json = Files.readString(PACK.resolve("animations/" + clip + ".json"));
-            KumoSession.registerClip("mobends_longsword:bends/animations/" + clip + ".json", new Gson().fromJson(json, KeyframeAnimation.class));
+            for (Path clip : clips)
+            {
+                KumoSession.registerClip("mobends_longsword:bends/animations/" + clip.getFileName(), new Gson().fromJson(Files.readString(clip), KeyframeAnimation.class));
+            }
         }
     }
 
@@ -98,23 +103,62 @@ class LongswordExtensionTest
         assertEquals("mobends_longsword:bends/animators/longsword.json", extension.animator);
     }
 
-    @Test
-    void anAttackSwingsThenStaysOnGuardForAWhile() throws Exception
+    /** The nodes the run went through, each once per visit. */
+    private static List<String> visited(Run run)
     {
-        Run run = longsword(110, attacking(Items.DIAMOND_SWORD, 0, 20));
-        assertEquals("through", run.actionNodes.get(15));
-        assertEquals("swing", run.actionNodes.get(25));
-        assertEquals("guard", run.actionNodes.get(40));
-        assertEquals("through", run.actionNodes.get(100));
+        List<String> visited = new ArrayList<>();
+        for (String node : run.actionNodes)
+        {
+            if (visited.isEmpty() || !visited.get(visited.size() - 1).equals(node)) visited.add(node);
+        }
+        return visited;
     }
 
     @Test
-    void anAttackDuringASwingStartsItOver() throws Exception
+    void attacksGoThroughTheComboAndStartItOver() throws Exception
     {
-        Run once = longsword(50, attacking(Items.DIAMOND_SWORD, 0, 20));
-        Run twice = longsword(50, attacking(Items.DIAMOND_SWORD, 0, 20, 27));
-        assertEquals("guard", once.actionNodes.get(35));
-        assertEquals("swing", twice.actionNodes.get(35));
+        Run run = longsword(140, attacking(Items.DIAMOND_SWORD, 0, 20, 34, 48, 62));
+        assertEquals(List.of("through", "swing_1", "guard_swing_1", "swing_2", "guard_swing_2", "lunge", "guard_lunge",
+                "swing_1", "guard_swing_1", "through"), visited(run));
+    }
+
+    @Test
+    void quickAttacksCutTheSwingsShort() throws Exception
+    {
+        Run run = longsword(50, attacking(Items.DIAMOND_SWORD, 0, 20, 27, 34));
+        assertEquals(List.of("through", "swing_1", "swing_2", "lunge", "guard_lunge"), visited(run));
+    }
+
+    @Test
+    void theComboStartsOverOnceOffGuard() throws Exception
+    {
+        Run run = longsword(110, attacking(Items.DIAMOND_SWORD, 0, 20, 90));
+        assertEquals(List.of("through", "swing_1", "guard_swing_1", "through", "swing_1", "guard_swing_1"), visited(run));
+    }
+
+    @Test
+    void theLungeStepsAhead() throws Exception
+    {
+        Run run = longsword(70, attacking(Items.DIAMOND_SWORD, 0, 20, 34, 48));
+        float ahead = 0;
+        for (FramePose frame : run.frames)
+        {
+            ahead = Math.max(ahead, frame.vectors.get("root").v[2]);
+        }
+        assertTrue(ahead > 5, "the lunge went only " + ahead + " ahead");
+        assertEquals(0, run.frames.get(69).vectors.get("root").v[2], 0.1, "still ahead after the lunge");
+    }
+
+    /** The root turns the entity, the head the model, upside down: straight ahead, they turn by the same angle. */
+    @Test
+    void theHeadLooksAheadThroughTheCombo() throws Exception
+    {
+        Run run = longsword(110, attacking(Items.DIAMOND_SWORD, 0, 20, 34, 48));
+        for (int f = 0; f < run.frames.size(); f++)
+        {
+            double off = angleBetween(run.frames.get(f).bones.get("root").r, run.frames.get(f).bones.get("head").r);
+            assertTrue(off < 20, "the head is " + off + " degrees off on frame " + f);
+        }
     }
 
     @Test
@@ -148,12 +192,12 @@ class LongswordExtensionTest
     }
 
     @Test
-    void theLegsKeepWalkingThroughASwing() throws Exception
+    void theLegsKeepWalkingThroughTheCombo() throws Exception
     {
-        Run iron = PlayerRuns.run(60, attacking(Items.IRON_SWORD, 0.2, 20));
-        Run diamond = longsword(60, attacking(Items.DIAMOND_SWORD, 0.2, 20));
-        assertTrue(diamond.actionNodes.contains("swing"));
-        assertFalse(diamond.actionNodes.contains("guard"), "on guard while walking");
+        Integer[] hits = {20, 34, 48};
+        Run iron = PlayerRuns.run(80, attacking(Items.IRON_SWORD, 0.2, hits));
+        Run diamond = longsword(80, attacking(Items.DIAMOND_SWORD, 0.2, hits));
+        assertEquals(List.of("through", "swing_1", "swing_2", "lunge", "through"), visited(diamond));
         for (String bone : LEGS)
         {
             assertEquals(0, diamond.worstAngle(iron, bone), 0.1, bone + " moved");
