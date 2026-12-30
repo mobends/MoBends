@@ -8,6 +8,8 @@ public final class ItemStack {
     public static final ItemStack EMPTY = new ItemStack(Items.AIR);
 
     private final Item item;
+    /** Lab: a crossbow's is loaded (the game keeps that in its components). */
+    public boolean charged;
 
     public ItemStack(Item item) {
         this.item = item;

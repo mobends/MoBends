@@ -13,7 +13,7 @@ public class CrossbowItem extends Item {
     }
 
     public static boolean isCharged(ItemStack stack) {
-        return false;
+        return stack.charged;
     }
 
     public static int getChargeDuration(ItemStack stack, LivingEntity entity) {

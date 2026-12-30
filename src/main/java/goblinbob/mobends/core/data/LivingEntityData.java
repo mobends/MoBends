@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LadderBlock;
@@ -80,8 +79,9 @@ public abstract class LivingEntityData<E extends LivingEntity> extends EntityDat
         registerVariable("entityHealth", entity::getHealth);
         registerVariable("entityLedgeHeight", this::getLedgeHeight);
         registerVariable("entityClimbingRotation", this::getClimbingRotation);
-        // Whole ticks, so they go on by partialTicks while they count.
-        registerVariable("entityItemUseTicks", () -> entity.getUseItemRemainingTicks() > 0
+        // Whole ticks, so they go on by partialTicks while they count. A crossbow can be held past its
+        // use duration (up to 1.21.1): its remaining ticks go below 0, and it is still in use.
+        registerVariable("entityItemUseTicks", () -> entity.isUsingItem()
                 ? entity.getTicksUsingItem() + DataUpdateHandler.partialTicks : 0);
         registerVariable("entityItemUseTicksLeft", () -> entity.getUseItemRemainingTicks() > 0
                 ? Math.max(0, entity.getUseItemRemainingTicks() - DataUpdateHandler.partialTicks) : 0);
@@ -314,13 +314,7 @@ public abstract class LivingEntityData<E extends LivingEntity> extends EntityDat
     }
 
     public boolean isDrawingBow() {
-        if (entity.getUseItemRemainingTicks() > 0) {
-            return isBow(entity.getMainHandItem()) || isBow(entity.getOffhandItem());
-        }
-        return false;
-    }
-
-    private static boolean isBow(ItemStack stack) {
-        return !stack.isEmpty() && stack.getUseAnimation() == UseAnim.BOW;
+        // The item in use alone: the other hand can hold a bow too.
+        return entity.isUsingItem() && entity.getUseItem().getUseAnimation() == UseAnim.BOW;
     }
 }

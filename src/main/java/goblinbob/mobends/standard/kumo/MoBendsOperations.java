@@ -44,12 +44,11 @@ public final class MoBendsOperations {
                     UseActionType action = UseActionType.valueOf(args.string(0).toUpperCase(Locale.ROOT));
                     return (BooleanEvaluator) (context, values) -> {
                         LivingEntity entity = (LivingEntity) context.entity();
-                        return entity != null && action == ItemActions.getItemUseAction(entity.getUseItem(),
-                                ItemActions.armPoseOf(entity, entity.getMainHandItem()),
-                                ItemActions.armPoseOf(entity, entity.getOffhandItem()));
+                        return entity != null && action == ItemActions.getItemUseAction(entity.getUseItem());
                     };
                 }));
-        // {"mobends:attack_action": ["sword"]}: the held item attacks as a sword.
+        // {"mobends:attack_action": ["sword"]}: the held item attacks as a sword. "tool" holds for an
+        // axe and a stabbing item too: animators from before they had actions of their own swing them so.
         KumoRegistry.registerOperation(KumoOperation.named("mobends:attack_action")
                 .choice("action", "fists", "sword", "tool", "axe", "stab")
                 .returns(Expression.Type.BOOLEAN).withFallback()
@@ -58,7 +57,10 @@ public final class MoBendsOperations {
                     AttackActionType action = AttackActionType.valueOf(args.string(0).toUpperCase(Locale.ROOT));
                     return (BooleanEvaluator) (context, values) -> {
                         LivingEntity entity = (LivingEntity) context.entity();
-                        return entity != null && action == ItemActions.getItemAttackAction(entity.getMainHandItem());
+                        if (entity == null) return false;
+                        AttackActionType held = ItemActions.getItemAttackAction(entity.getMainHandItem());
+                        return action == held
+                                || action == AttackActionType.TOOL && (held == AttackActionType.AXE || held == AttackActionType.STAB);
                     };
                 }));
 

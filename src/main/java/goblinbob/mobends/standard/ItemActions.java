@@ -1,12 +1,10 @@
 package goblinbob.mobends.standard;
 
 import goblinbob.mobends.core.configuration.ClientConfig;
-import net.minecraft.client.model.HumanoidModel;
 //? if >=1.21 {
 import net.minecraft.core.component.DataComponents;
 //?}
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.LivingEntity;
 //? if <26.1 {
 import net.minecraft.world.item.AxeItem;
 //?}
@@ -27,28 +25,11 @@ public final class ItemActions {
     private ItemActions() {
     }
 
-    /** The vanilla arm pose an item in hand implies (the coarse one, before vanilla's per-item cases). */
-    public static HumanoidModel.ArmPose armPoseOf(LivingEntity entity, ItemStack heldItem) {
-        if (heldItem.isEmpty()) {
-            return HumanoidModel.ArmPose.EMPTY;
-        }
-        if (entity.getUseItemRemainingTicks() > 0) {
-            UseAnim action = heldItem.getUseAnimation();
-            if (action == UseAnim.BLOCK) {
-                return HumanoidModel.ArmPose.BLOCK;
-            }
-            if (action == UseAnim.BOW) {
-                return HumanoidModel.ArmPose.BOW_AND_ARROW;
-            }
-        }
-        return HumanoidModel.ArmPose.ITEM;
-    }
-
     /**
      * How {@code stack}, the item in use, is used; null for no item, or one used in a way the
      * animators have no pose for.
      */
-    public static UseActionType getItemUseAction(ItemStack stack, HumanoidModel.ArmPose armPoseMain, HumanoidModel.ArmPose armPoseOff) {
+    public static UseActionType getItemUseAction(ItemStack stack) {
         if (stack.isEmpty()) {
             return null;
         }
@@ -65,10 +46,10 @@ public final class ItemActions {
         if (food || animation == UseAnim.EAT || animation == UseAnim.DRINK) {
             return UseActionType.FOOD;
         }
-        if (stack.getItem() instanceof BowItem || armPoseMain == HumanoidModel.ArmPose.BOW_AND_ARROW || armPoseOff == HumanoidModel.ArmPose.BOW_AND_ARROW) {
+        if (stack.getItem() instanceof BowItem || animation == UseAnim.BOW) {
             return UseActionType.BOW;
         }
-        if (armPoseMain == HumanoidModel.ArmPose.BLOCK || armPoseOff == HumanoidModel.ArmPose.BLOCK) {
+        if (animation == UseAnim.BLOCK) {
             return UseActionType.SHIELD;
         }
         //? if >=26.1 {
