@@ -46,6 +46,17 @@ public class ModelDefinitions
         return new ResourceLocation(modId, "bends/models/" + name + ".json");
     }
 
+    /**
+     * The key other type files name the model by: the namespace of its definition, and the
+     * definition's {@code key} or else the path of its file in {@code bends/models/}
+     * ({@code yourmod:bends/models/sea/crab.json} is {@code yourmod:sea/crab}).
+     */
+    public static String keyOf(ResourceLocation location, EntityModelDefinition definition)
+    {
+        String key = definition.key != null ? definition.key : location.getResourcePath().replaceAll("^bends/models/|\\.json$", "");
+        return new ResourceLocation(location.getResourceDomain(), key).toString();
+    }
+
     public EntityModelDefinition load(String modId, String name) throws IOException, MalformedKumoTemplateException
     {
         return load(locationOf(modId, name));

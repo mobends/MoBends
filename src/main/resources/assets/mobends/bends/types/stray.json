@@ -1,0 +1,6 @@
+{
+  "formatVersion": 2,
+  "id": "mobends:stray",
+  "selector": {"core:entity_type": ["minecraft:stray"]},
+  "model": "mobends:skeleton"
+}

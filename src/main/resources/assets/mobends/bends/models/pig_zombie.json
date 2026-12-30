@@ -2,6 +2,5 @@
   "formatVersion": 2,
   "@comment": "The zombie pigman: the zombie's biped, with its own animator.",
   "extends": "mobends:bends/models/zombie.json",
-  "entity": "net.minecraft.entity.monster.EntityPigZombie",
   "animator": "mobends:bends/animators/pig_zombie.json"
 }

@@ -91,7 +91,7 @@ public class DefinedEntityData<E extends EntityLivingBase> extends LivingEntityD
                 EntityComponents.Factory factory = EntityComponents.get(component.getValue());
                 if (factory == null)
                 {
-                    Core.LOG.warning("Model definition for " + definition.entity + ": there is no component '" + component.getValue() + "' (for '" + component.getKey() + "').");
+                    Core.LOG.warning("Model definition " + definition.location + ": there is no component '" + component.getValue() + "' (for '" + component.getKey() + "').");
                     continue;
                 }
                 addComponent(component.getKey(), factory.create(this));
@@ -103,7 +103,7 @@ public class DefinedEntityData<E extends EntityLivingBase> extends LivingEntityD
             {
                 if (!setSmoothing(entry.getKey(), entry.getValue()))
                 {
-                    Core.LOG.warning("Model definition for " + definition.entity + ": 'smoothing' names '" + entry.getKey() + "', which is nothing that turns or moves.");
+                    Core.LOG.warning("Model definition " + definition.location + ": 'smoothing' names '" + entry.getKey() + "', which is nothing that turns or moves.");
                 }
             }
         }

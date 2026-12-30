@@ -21,7 +21,7 @@ public class DefinitionExtendsTest
         return new JsonParser().parse(text.replace('\'', '"')).getAsJsonObject();
     }
 
-    private static final JsonObject PARENT = json("{'formatVersion': 2, 'entity': 'a.B', 'animator': 'a:b.json', 'childScale': 0.5,"
+    private static final JsonObject PARENT = json("{'formatVersion': 2, 'animator': 'a:b.json', 'childScale': 0.5,"
             + " 'bones': [{'name': 'body'}, {'name': 'leg', 'pivot': [0, 12, 0]}],"
             + " 'components': {'trail': 'mobends:sword_trail'}, 'renderer': {'sneakOffset': 5},"
             + " '@define': {'phase': {'state': 0}}, '@on': {'update': [{'set': ['entity.phase', 1]}]}}");
