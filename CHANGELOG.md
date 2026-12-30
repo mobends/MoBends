@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.0.0-alpha.5
+
+New animations for rowing, riding, crawling and the items 1.12 didn't have, and strays, bogged and
+parched join the animated mobs. For Minecraft 1.20.1 (Forge and Fabric), 1.21.1 and 26.3 (Fabric and
+NeoForge). Resource packs that extend a mob or define a model may need changes: see the _For pack
+authors_ sections under _Changed_.
 
 ### Added
 
@@ -143,6 +148,11 @@
   layer (like the parched's arms and legs) sat out of place and flickered against the limb under it,
   and baby chickens on 26.3 got a second pair of toes at the knee in packs that animate them (by
   [Sxilverr]).
+
+### Not yet
+
+- On 26.3, the babies drawn with a model of their own (wolf pups, baby zombies and villagers) still
+  keep vanilla's animation.
 
 [Sxilverr]: https://github.com/Sxilverrr
 
