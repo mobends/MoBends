@@ -41,7 +41,7 @@ public enum EntityKind
     WOLF("mobends:wolf", "wolf", EntityWolf::new),
     IRON_GOLEM("mobends:villager_golem", "iron_golem", EntityIronGolem::new);
 
-    /** The key the mod registers the entity bender under. */
+    /** The id of the mob's type, in {@code bends/types/}. */
     public final String benderKey;
     /** The mob's model definition, in {@code bends/models/}. */
     public final String definition;

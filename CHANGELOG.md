@@ -39,7 +39,7 @@ Mo' Bends 2.X on Minecraft 1.8.9, ported from the version for 1.12.2: the first 
 
 ### Changed
 
-- Every mob runs on the KUMO animation engine (see `misc/kumo-format.md`).
+- Every mob runs on the KUMO animation engine ([its formats](https://github.com/mobends/MoBends/tree/main/docs/guide/kumo/reference)).
 - Only players end the sword combo with a spin attack, and it is turned off in the player's options in
   the Mo' Bends menu.
 

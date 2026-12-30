@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * The built-ins every animated entity has, which {@code EntityData} and {@code LivingEntityData}
  * provide under these names: the time, and the {@code entity…} values that hold for every living
- * entity (see misc/kumo-format.md, *Entity built-ins*). The position in the world is in doubles:
+ * entity (see docs/guide/kumo/reference/built-ins.md on main). The position in the world is in doubles:
  * a float rounds it far from the origin.
  */
 public final class EntityBuiltIns

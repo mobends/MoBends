@@ -7,8 +7,8 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.*;
 
 /**
- * Which use and attack action an item stands for (the {@code useActionType} and
- * {@code attackActionType} properties animators read); the config can override the built-in rules.
+ * Which use and attack action an item stands for (the {@code mobends:use_action} and
+ * {@code mobends:attack_action} operations animators use); the config can override the built-in rules.
  */
 public final class ItemActions
 {
