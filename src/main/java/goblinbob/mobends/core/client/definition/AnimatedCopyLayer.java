@@ -15,8 +15,8 @@ import java.util.logging.Level;
 
 /**
  * A vanilla layer that draws its own copy of the mob's model (the sheep's wool, a charged
- * creeper's armour), drawn animated: the copy is mutated by the mob's model definition, as the
- * main model is, cut where the main model's segments are, and posed from the entity's data before
+ * creeper's armour, the stray's clothes), drawn animated: the copy is mutated by the mob's model
+ * definition, as the main model is, cut where the main model's segments are, and posed from the entity's data before
  * the vanilla layer draws it. The copy is mutated only while this layer draws it: the vanilla layer,
  * drawing a vanilla mob, draws the vanilla copy.
  */
@@ -37,7 +37,7 @@ public class AnimatedCopyLayer implements LayerRenderer<EntityLivingBase>
         DefinedMutator<EntityLivingBase> mutator = new DefinedMutator<>(context.definition, context.segmentOrigins);
         if (copy == null || mutator.shouldModelBeSkipped(copy))
         {
-            Core.LOG.log(Level.WARNING, "Model definition for " + context.definition.entity + ": the layer " + context.replaced + " has no copy of the model to animate.");
+            Core.LOG.log(Level.WARNING, "Model definition " + context.definition.location + ": the layer " + context.replaced + " has no copy of the model to animate.");
             this.mutator = null;
             this.vanillaCopy = null;
             this.mutatedCopy = null;

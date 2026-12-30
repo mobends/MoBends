@@ -49,7 +49,7 @@ final class TypeFiles
      * path; null if the policy leaves it out.
      */
     @Nullable
-    static Read read(TypeFileDiscovery.TypeFile file, @Nullable CoreClientConfig config, ResourcePackPolicy policy) throws Exception
+    static Read read(TypeFileDiscovery.TypeFile file, ResourcePackPolicy policy) throws Exception
     {
         EntityTypeDefinition definition = EntityTypeDefinition.parse(file.json);
         if (definition.isModelDefinition() && !file.trusted && policy != ResourcePackPolicy.ALLOW)
@@ -63,7 +63,7 @@ final class TypeFiles
         if (definition.isModelDefinition())
         {
             ResourceLocation location = new ResourceLocation(definition.model);
-            model = DefinedBenders.createBender(location.getResourceDomain(), location, ModelDefinitions.INSTANCE.load(location));
+            model = DefinedBenders.createBender(location, ModelDefinitions.INSTANCE.load(location));
             EntityBender<?> existing = EntityBenderRegistry.instance.getByKey(model.getKey());
             if (existing != null)
             {
@@ -72,7 +72,8 @@ final class TypeFiles
             }
             else
             {
-                EntityBenderRegistry.instance.registerTypeBender(model, config);
+                EntityBenderRegistry.instance.registerTypeBender(model);
+                model.setTypeId(definition.id);
                 model.setResourcePack(file.resourcePack);
             }
         }

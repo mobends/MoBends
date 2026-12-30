@@ -1,10 +1,10 @@
 package goblinbob.mobends.lab;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import goblinbob.mobends.core.definition.DefinitionMerge;
 import goblinbob.mobends.core.definition.EntityModelDefinition;
+import goblinbob.mobends.core.definition.ModelDefinitions;
 import goblinbob.mobends.lab.compare.ComparisonReport;
 import goblinbob.mobends.lab.compare.PoseComparator;
 import goblinbob.mobends.lab.scenarios.Animators;
@@ -93,8 +93,7 @@ public class LegacyPackTest
     {
         for (String name : new String[] { "player", "zombie" })
         {
-            EntityModelDefinition definition = GSON.fromJson(json(PACK.resolve("models/" + name + ".json")), EntityModelDefinition.class);
-            definition.validate();
+            EntityModelDefinition definition = ModelDefinitions.parse(json(PACK.resolve("models/" + name + ".json")));
             assertTrue(definition.bone("head").inheritRotation, name + ": the legacy head doesn't turn with the body");
         }
 
@@ -104,8 +103,6 @@ public class LegacyPackTest
         modPigman.remove("@comment");
         assertEquals(modPigman, pigman, "With the legacy pack, the zombie pigman isn't the mod's (update misc/legacy-pack's pig_zombie.json)");
     }
-
-    private static final Gson GSON = new Gson();
 
     private static JsonObject json(Path file) throws Exception
     {

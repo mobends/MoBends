@@ -51,13 +51,15 @@ public class EntityBenderRegistry
     }
 
     /** Registers a bender a type made from a model definition. It animates the entities of the types that name it. */
-    public void registerTypeBender(EntityBender<?> entityBender, CoreClientConfig config)
+    public void registerTypeBender(EntityBender<?> entityBender)
     {
         benders.put(entityBender.getKey(), entityBender);
-        if (config != null)
-        {
-            entityBender.setAnimate(config.isEntityAnimated(entityBender));
-        }
+    }
+
+    /** Removes a bender no type uses: the type that brought it was replaced by another with its id, or failed to load. */
+    public void removeTypeBender(EntityBender<?> entityBender)
+    {
+        benders.remove(entityBender.getKey());
     }
 
     /** Removes the benders made by types (every bender), putting their renderers back to vanilla. */

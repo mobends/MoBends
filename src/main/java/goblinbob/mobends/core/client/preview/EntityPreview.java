@@ -2,13 +2,13 @@ package goblinbob.mobends.core.client.preview;
 
 import goblinbob.mobends.core.Core;
 import goblinbob.mobends.core.bender.EntityBender;
+import goblinbob.mobends.core.kumo.MinecraftKumoOperations;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityOtherPlayerMP;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -19,18 +19,15 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraftforge.fml.common.registry.EntityEntry;
-import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nullable;
-import java.lang.reflect.Modifier;
 import java.util.function.Consumer;
 
 /**
- * A bender's mob, animated in a frame of the Settings window: an entity of the bender's class (the
- * player's own copy for players) standing in a {@link PreviewWorld}, drawn orthographically from
- * three quarters above and fit to the frame by its hitbox. It idles, or walks in place while
+ * A bender's mob, animated in a frame of the Settings window: the one that stands for the bender
+ * (see {@link EntityBender#getMob}; the player's own copy for players), standing in a
+ * {@link PreviewWorld}, drawn orthographically from three quarters above and fit to the frame by its hitbox. It idles, or walks in place while
  * {@link #tick(boolean) asked to}, and carries an arm swing through when made to swing. A mob that
  * can't be made or drawn shows its spawn egg instead.
  */
@@ -137,7 +134,7 @@ public class EntityPreview
             entity = world != null ? make(world) : null;
             if (entity == null)
             {
-                fallbackIcon = spawnEggOf(bender.entityClass);
+                fallbackIcon = spawnEggOf(bender.getMob());
             }
         }
 
@@ -155,7 +152,7 @@ public class EntityPreview
                 Core.LOG.warning("Unable to draw the preview of " + bender.getKey() + ": " + e);
                 world.remove(entity);
                 entity = null;
-                fallbackIcon = spawnEggOf(bender.entityClass);
+                fallbackIcon = spawnEggOf(bender.getMob());
                 // The render stopped halfway: what it pushed is left on the stack.
                 while (GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH) > matrixDepth)
                 {
@@ -250,10 +247,11 @@ public class EntityPreview
     {
         try
         {
-            final EntityLivingBase made = construct(world, bender.entityClass);
+            final ResourceLocation mob = bender.getMob();
+            final EntityLivingBase made = mob == null ? null : construct(world, mob);
             if (made == null)
             {
-                Core.LOG.warning("Unable to preview " + bender.getKey() + ": no entity of " + bender.entityClass.getName() + " can be made.");
+                Core.LOG.warning("Unable to preview " + bender.getKey() + ": " + (mob == null ? "its types name no mob this version has." : "no " + mob + " can be made."));
                 return null;
             }
             world.register(made, bender);
@@ -268,52 +266,25 @@ public class EntityPreview
     }
 
     @Nullable
-    private static EntityLivingBase construct(PreviewWorld world, Class<? extends EntityLivingBase> entityClass) throws ReflectiveOperationException
+    private static EntityLivingBase construct(PreviewWorld world, ResourceLocation mob)
     {
-        if (EntityPlayer.class.isAssignableFrom(entityClass) && entityClass.isAssignableFrom(EntityOtherPlayerMP.class))
+        if (MinecraftKumoOperations.PLAYER.equals(mob))
         {
             final EntityPlayer player = Minecraft.getMinecraft().player;
             return player == null ? null : new PreviewPlayer(world, player);
         }
-
-        final Class<? extends EntityLivingBase> concrete = concreteClassOf(entityClass);
-        return concrete == null ? null : concrete.getConstructor(World.class).newInstance(world);
-    }
-
-    /**
-     * The class itself if entities of it can be made, else the first registered entity class
-     * extending it. Null if there is none.
-     */
-    @Nullable
-    @SuppressWarnings("unchecked")
-    public static <E extends EntityLivingBase> Class<? extends E> concreteClassOf(Class<E> entityClass)
-    {
-        if (!Modifier.isAbstract(entityClass.getModifiers()) && !entityClass.isInterface())
-        {
-            return entityClass;
-        }
-        for (EntityEntry entry : ForgeRegistries.ENTITIES.getValuesCollection())
-        {
-            final Class<? extends Entity> registered = entry.getEntityClass();
-            if (entityClass.isAssignableFrom(registered) && !Modifier.isAbstract(registered.getModifiers()))
-            {
-                return (Class<? extends E>) registered;
-            }
-        }
-        return null;
+        return (EntityLivingBase) EntityList.createEntityByIDFromName(mob, world);
     }
 
     @Nullable
-    private static ItemStack spawnEggOf(Class<? extends EntityLivingBase> entityClass)
+    private static ItemStack spawnEggOf(@Nullable ResourceLocation mob)
     {
-        final Class<? extends EntityLivingBase> concrete = concreteClassOf(entityClass);
-        final ResourceLocation id = concrete == null ? null : EntityList.getKey(concrete);
-        if (id == null || !EntityList.ENTITY_EGGS.containsKey(id))
+        if (mob == null || !EntityList.ENTITY_EGGS.containsKey(mob))
         {
             return null;
         }
         final ItemStack egg = new ItemStack(Items.SPAWN_EGG);
-        ItemMonsterPlacer.applyEntityIdToItemStack(egg, id);
+        ItemMonsterPlacer.applyEntityIdToItemStack(egg, mob);
         return egg;
     }
 

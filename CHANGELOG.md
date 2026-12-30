@@ -4,6 +4,7 @@
 
 ### Added
 
+- Strays are animated like skeletons, clothes included. They share the skeletons' switch for now.
 - Addon API: `INodeState.resetClock`, called before a node's scope is made, and
   `PoseWriter.scaleSoFar`, a bone's scale as the items before have left it.
 
@@ -19,6 +20,14 @@
   default models anymore, which a type without one used to get.
 - Another mod's mob that is a subclass of a mob Mo' Bends animates (a mod's zombie) no longer
   bends with that mob's model unless a type names it.
+- A type file's `selector` is now all that says which mobs get a model. Model definitions no longer
+  take `entity`, and one that still sets it loads with the key ignored. A type with no selector, or a
+  wider one than its model is for, now applies to every mob the selector holds for, so give it a
+  `core:entity_type`.
+- A model's key comes from the path of its file unless the definition sets a `key`:
+  `yourmod:bends/models/crab.json` is `yourmod:crab`. The iron golem's is now `mobends:iron_golem`
+  (was `mobends:villager_golem`) and the zombie pigman's `mobends:pig_zombie` (was
+  `mobends:zombie_pigman`). The ids of their types stay, so settings and extensions keep working.
 - An expression in a node's or layer's `smoothing` is a load error. It used to be read and then
   ignored: only an item's `@smoothing` takes expressions.
 

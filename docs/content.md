@@ -21,8 +21,9 @@ Mo' Bends animates gets its type from a type file in `assets/mobends/bends/types
 or a pack's type file adds or overrides (the same id). No mob is registered in code.
 
 Every type names its `model`: a bender key (`mobends:player`), a model definition, or `vanilla`.
-Which entities get it is up to its selector, so a subclass bends only when a type names it: the
-zombie's type names the husk, the spider's the cave spider. `EntityTypeRegistry` reads every type
+Which entities get it is only up to its selector, so a subclass bends only when a type names it: the
+zombie's type names the husk, the spider's the cave spider, and the stray has its own type on the
+skeleton's model. `EntityTypeRegistry` reads every type
 file and makes every model one names by path before it builds any type, so a type naming a model
 by key (`mobends:zombie`) finds it whatever order the packs were read in.
 
@@ -49,7 +50,7 @@ vanilla (see [rendering.md](rendering.md)).
 
 ## Model Definitions (Mobs Without Code)
 
-A model definition names an entity, the vanilla model parts that become bones, optional parents
+A model definition names the vanilla model parts that become bones, optional parents
 and rest rotations, and *splits*: a vanilla box cut into segments along an axis, each a further
 bone with the matching strip of texture (how the quadrupeds get knees). From a definition the mod
 builds:
@@ -68,7 +69,8 @@ cape, elytra), and renderer settings (the sneak offset, the bones at rest in fir
 `misc/kumo-format.md`, *Model definitions*).
 
 Render layers that draw their own copy of the model (the sheep's wool, a charged creeper's
-armour) are replaced by `AnimatedCopyLayer`s (`mobends:sheep_wool`, `mobends:creeper_charge`),
+armour, the stray's clothes) are replaced by `AnimatedCopyLayer`s (`mobends:sheep_wool`,
+`mobends:creeper_charge`, `mobends:stray_clothing`),
 which mutate the copy by the same definition and pose it as the mob is.
 
 ### Vanilla field names in production
