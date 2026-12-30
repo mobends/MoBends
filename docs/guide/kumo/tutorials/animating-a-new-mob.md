@@ -132,13 +132,16 @@ So its head is `{"name": "head", "vanilla": {"field": "ocelotHead"}}`.
 
 Vanilla models often hold parts at a constant angle in code: the ocelot's body box is modelled
 upright and turned 90° about X to lie flat, and its two tail pieces hang at about 0.9 and 1.73
-radians (51.6° and 99°). `restRotation` (X, Y, Z degrees) applies that constant before your
-animation, so to your animator a rotation of 0 means "as vanilla draws it at rest". Look at the
-vanilla model's layer definition and `setupAnim` for such constants (on 1.12.2, its constructor,
-`setLivingAnimations` and `setRotationAngles`).
+radians (51.6° and 99°). A bone drops the angle its part is built with, so `restRotation` (X, Y, Z
+degrees) gives it back, applied before your animation: to your animator a rotation of 0 means "as
+vanilla draws it at rest". Look at the vanilla model's layer definition and `setupAnim` for such
+constants (on 1.12.2, its constructor, `setLivingAnimations` and `setRotationAngles`).
 
 The two tail pieces are separate parts in vanilla's model (the tip isn't a child of the base), so
-they're separate bones here too, each turning about its own pivot.
+they're separate bones here too, each turning about its own pivot. A part inside another (the fox's
+`body/tail`) is a bone with its parent part's bone as `parent`, so it turns with it. If the parent
+has a rest rotation, as the fox's body does, give the bone its offset from the parent as `position`
+too.
 
 ### Splits: knees and elbows
 

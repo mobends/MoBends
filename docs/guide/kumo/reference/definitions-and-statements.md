@@ -90,6 +90,10 @@ A scope's `@on` has up to three lists:
 | `update` | every frame the scope exists, a node fading out included                 |
 | `exit`   | when the scope is disposed                                               |
 
+A layer, a machine or a node runs its `enter` list, then its `update` list, on the frame it is
+created. The entity and the animator run only `enter` on their first frame, and `update` from the
+second on.
+
 Lists run **once per frame**, not per game tick: a statement that counts or integrates scales by
 `ticksPerFrame`. An entity that isn't drawn isn't animated, so its lists don't run while it is off
 screen.
@@ -119,8 +123,9 @@ A selector branch and a connection have a list of their own, **`do`**, run when 
 
 ## Order of a frame
 
-1. The entity's `update` list.
-2. The animator's `update` list, then the extensions' animators', in their order.
+1. The entity's `update` list (on the first frame, its `enter` list instead).
+2. The animator's `update` list, then the extensions' animators', in their order (on the first
+   frame, their `enter` lists instead).
 3. Then, layer by layer, after the layer has chosen its node and before it is posed:
    1. the layer's `update` list;
    2. its machines', from the outermost in;

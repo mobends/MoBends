@@ -81,7 +81,7 @@ their own.
 ## Holding on: the dead band
 
 What if a mob should start walking above 0.02 blocks per tick, but only stop below 0.01? In
-between, it should keep doing whatever it was doing. Leave out the last `then`:
+between, it should keep doing whatever it was doing. Give every branch a `when`:
 
 ```json
 "select": [

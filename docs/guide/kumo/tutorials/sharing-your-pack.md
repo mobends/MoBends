@@ -37,8 +37,9 @@ ships as a mod or as the server's resource pack.
 
 Before you share your pack:
 
-1. **Load cleanly.** Press **Refresh Animations** in the Mo' Bends menu and check the game log for
-   Mo' Bends errors. A broken animator means the entity doesn't animate; a broken extension is left out with a message.
+1. **Load cleanly.** Press **Refresh Animations** in the Mo' Bends menu and check the chat and the
+   game log for Mo' Bends errors. A broken animator means the entity doesn't animate; a broken
+   extension is left out with a message.
 2. **Test without other packs.** Then with them, if people will combine yours with others.
    Extensions stack: the user orders them in the Mo' Bends menu (**G** → **Settings** → **Extensions**).
 3. **Test left-handed** (Options → Skin Customization → Main Hand) if anything is side-specific.

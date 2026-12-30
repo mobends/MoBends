@@ -303,8 +303,10 @@ so jumps show beneath it:
   `maxStepAngle`), body springiness, running (`runSpeed`), hip motion (`crouch`, `weightShift`,
   `impactDepth`). See the [Drivers reference](../reference/drivers.md) for every one and its
   default.
-- `"placeFromPose": true` plants the feet where the pose beneath leaves them when the weight goes
-  up. That's how the villager settles from wherever its walk clip left its legs.
+- `"placeFromPose": true` plants the feet where the legs are drawn when the weight goes up. That's
+  how the villager settles from wherever its walk clip left its legs.
+- `spread` and `stagger` move where the feet stand (a wider stance), and `followRoot` keeps them on
+  the ground when the whole model is lowered.
 
 Watch a mob turn its head: once it looks far enough to the side, one foot steps, the body swings
 round after it, and the other foot catches up.
