@@ -34,6 +34,8 @@
 ### Fixed
 
 - One attack no longer plays more than once when the swing lasts longer, as with Mining Fatigue.
+- `core:active_hand_side` only holds while an item is in use. It kept holding for the side of the hand
+  last used, so a pack's pose for it stayed on.
 - Node and layer `smoothing` (and `@default`) smooths a part's offset (`core:translate`) too, and
   smooths a bone's rotation and position each on its own: an item smoothing one of them no longer
   leaves the other unsmoothed.

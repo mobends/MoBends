@@ -34,6 +34,7 @@ public class EntityLivingBase extends Entity
     public ItemStack getHeldItemMainhand() { return mainHand; }
     public ItemStack getHeldItemOffhand() { return offHand; }
     public EnumHand getActiveHand() { return activeHand; }
+    public boolean isHandActive() { return itemInUseCount > 0; }
     public ItemStack getActiveItemStack() { return itemInUseCount > 0 ? getHeldItem(activeHand) : ItemStack.EMPTY; }
     public int getItemInUseCount() { return itemInUseCount; }
     public int getItemInUseMaxCount() { return itemInUseMaxCount; }
