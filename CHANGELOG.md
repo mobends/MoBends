@@ -6,6 +6,7 @@
 
 ### Added
 
+- Wither skeletons are animated, as skeletons are, with a switch of their own.
 - Strays are animated like skeletons, clothes included. They share the skeletons' switch for now.
 - Type and extension files can have an `@when`, and are left out where it doesn't hold. For example,
   `{"core:minecraft_version": [">=", "1.10"]}` limits a file to some Minecraft versions.
