@@ -102,8 +102,6 @@ public class LegacyPackTest
         JsonObject modPigman = DefinitionMerge.merge(json(MOD.resolve("models/zombie.json")), json(MOD.resolve("models/pig_zombie.json")));
         pigman.remove("@comment");
         modPigman.remove("@comment");
-        // Mo' Bends 1.12.2, which the pack is for too, still needs it; the modern versions ignore it.
-        pigman.remove("entity");
         assertEquals(modPigman, pigman, "With the legacy pack, the zombie pigman isn't the mod's (update misc/legacy-pack's pig_zombie.json)");
     }
 
