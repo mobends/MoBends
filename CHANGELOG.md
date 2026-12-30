@@ -25,6 +25,10 @@
   `trident`, `spyglass`, `horn`, `brush`, `crossbow` and `spear` in `mobends:use_action`,
   `core:charged_crossbow_side`, `core:crossbow_charge_time`, `entityIsCrawling`, `mobends:rowing`,
   `mobends:oar_reach` and `mobends:oar_grip`. Nothing here is used, moves or rows so.
+- `core:mod_loaded` and `core:mod_version` tell which mods are installed, e.g.
+  `{"core:mod_loaded": ["bettercombat"]}`.
+- `mobends:compat_pal_animation_playing` and `mobends:compat_pal_bone_active` are known, so a pack for
+  every version can ask about Player Animation Library. They never hold here.
 - Addon API: `INodeState.resetClock`, called before a node's scope is made, and
   `PoseWriter.scaleSoFar`, a bone's scale as the items before have left it.
 

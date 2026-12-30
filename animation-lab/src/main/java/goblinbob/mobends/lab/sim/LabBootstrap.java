@@ -2,6 +2,7 @@ package goblinbob.mobends.lab.sim;
 
 import goblinbob.mobends.standard.kumo.MoBendsOperations;
 import goblinbob.mobends.core.data.EntityComponents;
+import goblinbob.mobends.core.kumo.InstalledMods;
 import goblinbob.mobends.core.kumo.MinecraftKumoOperations;
 import goblinbob.mobends.core.kumo.MinecraftVersion;
 import goblinbob.mobends.core.ModStatics;
@@ -29,6 +30,7 @@ public class LabBootstrap
         if (done) return;
         done = true;
         MinecraftVersion.set(ModStatics.MCVERSION);
+        InstalledMods.set(modId -> null);
         MinecraftKumoOperations.register();
         MoBendsOperations.register();
         DriverRegistry.INSTANCE.register("mobends:sword_trail", SwordTrailDriver::create, SwordTrailDriver.Template.class);
