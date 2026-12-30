@@ -2,7 +2,6 @@ package goblinbob.mobends.core.definition;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import goblinbob.mobends.core.client.PackTrust;
@@ -47,6 +46,17 @@ public class ModelDefinitions
         return new ResourceLocation(modId, "bends/models/" + name + ".json");
     }
 
+    /**
+     * The key other type files name the model by: the namespace of its definition, and the
+     * definition's {@code key} or else the path of its file in {@code bends/models/}
+     * ({@code yourmod:bends/models/sea/crab.json} is {@code yourmod:sea/crab}).
+     */
+    public static String keyOf(ResourceLocation location, EntityModelDefinition definition)
+    {
+        String key = definition.key != null ? definition.key : location.getResourcePath().replaceAll("^bends/models/|\\.json$", "");
+        return new ResourceLocation(location.getResourceDomain(), key).toString();
+    }
+
     public EntityModelDefinition load(String modId, String name) throws IOException, MalformedKumoTemplateException
     {
         return load(locationOf(modId, name));
@@ -67,22 +77,9 @@ public class ModelDefinitions
         {
             throw new MalformedKumoTemplateException("The model definition it extends can't be read: " + e.getMessage());
         }
-        EntityModelDefinition definition = fromJson(resolved);
+        EntityModelDefinition definition = GSON.fromJson(resolved, EntityModelDefinition.class);
         definition.validate();
         return definition;
-    }
-
-    private static EntityModelDefinition fromJson(JsonObject json)
-    {
-        JsonElement entity = json.get("entity");
-        if (entity != null && entity.isJsonPrimitive())
-        {
-            // One name stands for a list of it.
-            JsonArray names = new JsonArray();
-            names.add(entity);
-            json.add("entity", names);
-        }
-        return GSON.fromJson(json, EntityModelDefinition.class);
     }
 
     private static JsonObject check(JsonElement json) throws MalformedKumoTemplateException
@@ -135,7 +132,7 @@ public class ModelDefinitions
             Resolved resolved = resolve(check(GsonResources.read(location, GSON, JsonElement.class)), visiting);
             try
             {
-                definition = fromJson(resolved.json);
+                definition = GSON.fromJson(resolved.json, EntityModelDefinition.class);
             }
             catch (com.google.gson.JsonParseException | IllegalStateException e)
             {

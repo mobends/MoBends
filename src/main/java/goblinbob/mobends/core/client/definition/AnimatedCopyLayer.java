@@ -37,7 +37,7 @@ public class AnimatedCopyLayer implements LayerRenderer<EntityLivingBase>
         DefinedMutator<EntityLivingBase> mutator = new DefinedMutator<>(context.definition, context.segmentOrigins);
         if (copy == null || mutator.shouldModelBeSkipped(copy))
         {
-            Core.LOG.log(Level.WARNING, "Model definition for " + context.definition.entity + ": the layer " + context.replaced + " has no copy of the model to animate.");
+            Core.LOG.log(Level.WARNING, "Model definition " + context.definition.location + ": the layer " + context.replaced + " has no copy of the model to animate.");
             this.mutator = null;
             this.vanillaCopy = null;
             this.mutatedCopy = null;

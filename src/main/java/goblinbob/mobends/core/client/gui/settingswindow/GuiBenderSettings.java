@@ -11,8 +11,6 @@ import goblinbob.mobends.core.util.UIScissorHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.entity.EntityList;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
@@ -205,9 +203,7 @@ public class GuiBenderSettings implements IGuiListElement
      */
     private static String sourceOf(EntityBender<?> bender)
     {
-        final Class<? extends EntityLivingBase> entityClass = EntityPreview.concreteClassOf(bender.entityClass);
-        final ResourceLocation entityId = entityClass == null ? null : EntityList.getKey(entityClass);
-        final String entityMod = entityId == null ? "minecraft" : entityId.getResourceDomain();
+        final String entityMod = bender.getMob() == null ? "minecraft" : bender.getMob().getResourceDomain();
         if (bender.getResourcePack() != null)
         {
             return I18n.format("mobends.gui.settings.from_pack", modName(entityMod), bender.getResourcePack());

@@ -5,17 +5,19 @@ import goblinbob.mobends.core.data.IEntityDataFactory;
 import goblinbob.mobends.core.mutators.IMutatorFactory;
 import net.minecraft.entity.EntityLivingBase;
 
+import javax.annotation.Nullable;
+
 public class DefaultEntityBender<T extends EntityLivingBase> extends EntityBender<T>
 {
 
     private final IEntityDataFactory<T> entityDataFactory;
     private final IMutatorFactory<T> mutatorFactory;
 
-    public DefaultEntityBender(String modId, String key, String unlocalizedName, Class<T> entityClass,
+    public DefaultEntityBender(String key, @Nullable String unlocalizedName,
                                IEntityDataFactory<T> entityDataFactory, IMutatorFactory<T> mutatorFactory,
                                MutatedRenderer<T> renderer)
     {
-        super(modId, key, unlocalizedName, entityClass, renderer);
+        super(key, unlocalizedName, renderer);
 
         this.entityDataFactory = entityDataFactory;
         this.mutatorFactory = mutatorFactory;
