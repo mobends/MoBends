@@ -149,6 +149,22 @@ class LongswordExtensionTest
         assertEquals(0, run.frames.get(69).vectors.get("root").v[2], 0.1, "still ahead after the lunge");
     }
 
+    @Test
+    void theShouldersStayInPlace() throws Exception
+    {
+        Run run = longsword(110, attacking(Items.DIAMOND_SWORD, 0, 20, 34, 48));
+        for (int f = 0; f < run.frames.size(); f++)
+        {
+            for (String arm : List.of("leftArm", "rightArm"))
+            {
+                for (float offset : run.frames.get(f).bones.get(arm).o)
+                {
+                    assertEquals(0, offset, 0.1, arm + " is off the shoulder on frame " + f);
+                }
+            }
+        }
+    }
+
     /** The root turns the entity, the head the model, upside down: straight ahead, they turn by the same angle. */
     @Test
     void theHeadLooksAheadThroughTheCombo() throws Exception
