@@ -31,6 +31,7 @@ public class DefinedStandIn extends ModelRenderer
     @Override
     public void renderWithRotation(float scale)
     {
+        bone.setTurnedYawFirst();
     }
 
     @Override

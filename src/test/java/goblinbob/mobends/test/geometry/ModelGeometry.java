@@ -4,6 +4,7 @@ import net.minecraft.client.model.ModelRenderer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /** What a model draws, captured (see {@link Capture}). */
 public final class ModelGeometry
@@ -18,12 +19,23 @@ public final class ModelGeometry
     /** The quads {@code parts} draw, rendered as a model renders them, in model units. */
     public static List<Capture.Vertex[]> render(ModelRenderer... parts)
     {
+        return capture(part -> part.render(SCALE), parts);
+    }
+
+    /** As {@link #render}, with {@code renderWithRotation}. */
+    public static List<Capture.Vertex[]> renderWithRotation(ModelRenderer... parts)
+    {
+        return capture(part -> part.renderWithRotation(SCALE), parts);
+    }
+
+    private static List<Capture.Vertex[]> capture(Consumer<ModelRenderer> draw, ModelRenderer... parts)
+    {
         Capture.reset();
         Capture.push();
         Capture.scale(16, 16, 16);
         for (ModelRenderer part : parts)
         {
-            part.render(SCALE);
+            draw.accept(part);
         }
         Capture.pop();
         return new ArrayList<>(Capture.drawn);
