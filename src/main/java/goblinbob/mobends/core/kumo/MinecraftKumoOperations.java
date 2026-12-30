@@ -73,6 +73,7 @@ public final class MinecraftKumoOperations
                     };
                 }));
         // {"core:active_hand_side": ["left"]}: the hand on that side is the one using an item.
+        // Neither is while no item is in use: the game goes on naming the hand last used.
         KumoRegistry.registerOperation(KumoOperation.named("core:active_hand_side")
                 .choice("side", "left", "right")
                 .returns(Expression.Type.BOOLEAN).withFallback()
@@ -81,7 +82,7 @@ public final class MinecraftKumoOperations
                     EnumHandSide side = "left".equals(args.string(0)) ? EnumHandSide.LEFT : EnumHandSide.RIGHT;
                     return (BooleanEvaluator) (context, values) -> {
                         EntityLivingBase entity = (EntityLivingBase) context.entity();
-                        if (entity == null) return false;
+                        if (entity == null || !entity.isHandActive()) return false;
                         EnumHandSide active = entity.getActiveHand() == EnumHand.MAIN_HAND ? entity.getPrimaryHand() : entity.getPrimaryHand().opposite();
                         return active == side;
                     };
