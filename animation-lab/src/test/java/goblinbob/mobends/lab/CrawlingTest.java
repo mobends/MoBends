@@ -171,4 +171,39 @@ class CrawlingTest
         assertTrue(crawlWith(Items.CROSSBOW, true, false).actionNodes.contains("crawl_crossbow_right"));
         assertFalse(crawlWith(Items.IRON_SWORD, false, false).actionNodes.stream().anyMatch((n) -> !n.equals("idle") && !n.endsWith("_rest")));
     }
+
+    private static float[] mirrored(float[] q)
+    {
+        return new float[] {q[0], -q[1], -q[2], q[3]};
+    }
+
+    @Test
+    void aLeftHandedPlayersToolSwingIsTheMirrorImage() throws Exception
+    {
+        Run[] runs = new Run[2];
+        for (int i = 0; i < 2; i++)
+        {
+            boolean left = i == 1;
+            runs[i] = crawl(40, (tick, in) -> {
+                in.leftHanded = left;
+                in.mainHand = new ItemStack(Items.IRON_PICKAXE);
+                in.attack = tick == 20;
+            });
+        }
+        for (int f = 20; f < 28; f++)
+        {
+            double off = angleBetween(mirrored(runs[0].frames.get(f).bones.get("rightArm").r), runs[1].frames.get(f).bones.get("leftArm").r);
+            assertTrue(off < 5, "the left arm is " + off + " degrees off the right one's mirror image, frame " + f);
+        }
+    }
+
+    @Test
+    void miningWithAnAxeWhileCrawlingSwingsItAsATool() throws Exception
+    {
+        Run run = crawl(80, (tick, in) -> {
+            in.mainHand = new ItemStack(Items.IRON_AXE);
+            in.attack = tick >= 20 && tick < 60;
+        });
+        for (int f = 26; f < 60; f++) assertEquals("crawl_tool", run.actionNodes.get(f), "frame " + f);
+    }
 }

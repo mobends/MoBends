@@ -42,7 +42,9 @@ the spider's were re-recorded: the original code left the ladder's lean, the rid
 spider's sway where the last node put them, and the spider's head still while it jumped. The
 scenarios where a layer switches on or off (the player's sneak, torch and action layers, the
 skeleton's strafe, the zombie pigman's stance and slash) were re-recorded when those layers got a
-`@fade`. Every other golden is the original code's output.
+`@fade`. The player's and the skeleton's bow goldens were re-recorded for the item in the other hand
+only: the original code turned it with the arm, which laid a shield flat through the head. Every other
+golden is the original code's output.
 
 `PalAnimationTest` compares a normal walk with one where Player Animation Library (PAL)
 controls different bones at overlapping times. It checks both halves of each limb, the two-tick

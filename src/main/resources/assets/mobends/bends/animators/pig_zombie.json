@@ -122,8 +122,12 @@
         {"when": {"core:active_hand_side": ["left"]}, "then": "spear_left"}
       ],
       "nodes": {
-        "spear_right": {"core:vanilla_pose": {"bones": ["rightArm", "rightForeArm", "rightHeldItem"], "pose": []}},
-        "spear_left": {"core:vanilla_pose": {"bones": ["leftArm", "leftForeArm", "leftHeldItem"], "pose": []}}
+        "spear_right": {
+          "core:vanilla_pose": {"bones": ["body", "head", "rightArm", "rightForeArm", "rightHeldItem"], "pose": []}
+        },
+        "spear_left": {
+          "core:vanilla_pose": {"bones": ["body", "head", "leftArm", "leftForeArm", "leftHeldItem"], "pose": []}
+        }
       }
     }
   ]

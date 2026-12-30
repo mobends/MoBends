@@ -351,15 +351,20 @@
       }
     },
     {
-      "@when": {"mobends:use_action": ["spear"]},
+      "@comment": "Charging with a spear, and stabbing with it or a trident, the arm is vanilla's, which also turns a stabbing spear in the hand: with the arm hanging, that points it at the ground. The body and the head are vanilla's too, as the lean would tilt the arm with them.",
+      "@when": {"or": [{"mobends:use_action": ["spear"]}, {"and": [{"mobends:attack_action": ["stab"]}, "entityIsSwinging"]}]},
       "@fade": 2,
       "select": [
-        {"when": {"core:active_hand_side": ["right"]}, "then": "spear_right"},
-        {"when": {"core:active_hand_side": ["left"]}, "then": "spear_left"}
+        {"when": {"mobends:use_action": ["spear"]}, "then": [
+          {"when": {"core:active_hand_side": ["right"]}, "then": "spear_right"},
+          {"when": {"core:active_hand_side": ["left"]}, "then": "spear_left"}
+        ]},
+        {"when": {"and": ["entityIsSwinging", "entityIsLeftHanded"]}, "then": "spear_left"},
+        {"when": "entityIsSwinging", "then": "spear_right"}
       ],
       "nodes": {
-        "spear_right": {"core:vanilla_pose": {"bones": ["rightArm", "rightForeArm", "rightHeldItem"], "pose": []}},
-        "spear_left": {"core:vanilla_pose": {"bones": ["leftArm", "leftForeArm", "leftHeldItem"], "pose": []}}
+        "spear_right": {"core:vanilla_pose": {"bones": ["body", "head", "rightArm", "rightForeArm", "rightHeldItem"], "pose": []}},
+        "spear_left": {"core:vanilla_pose": {"bones": ["body", "head", "leftArm", "leftForeArm", "leftHeldItem"], "pose": []}}
       }
     }
   ]

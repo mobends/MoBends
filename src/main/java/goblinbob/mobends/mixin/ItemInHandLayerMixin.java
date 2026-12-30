@@ -25,20 +25,22 @@ public abstract class ItemInHandLayerMixin {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/ArmedModel;translateToHand(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;)V")
     )
     private void mobends$toBentHand(ArmedModel<?> model, EntityRenderState state, HumanoidArm arm, PoseStack poseStack, Operation<Void> original,
-                                    @Share("bentHand") LocalBooleanRef bentHand) {
+                                    @Share("itemTurned") LocalBooleanRef itemTurned) {
         DefinedEntityData<?> bent = state instanceof BentRenderState bentState ? bentState.mobends$bent() : null;
-        bentHand.set(bent != null && BendsLayers.translateToHand(bent.getEntity(), arm, poseStack));
-        if (!bentHand.get()) {
+        if (bent == null || !BendsLayers.translateToHand(bent.getEntity(), arm, poseStack)) {
             original.call(model, state, arm, poseStack);
+            return;
         }
+        itemTurned.set(BendsLayers.turnsHeldItem(bent, arm));
     }
 
     @WrapOperation(
         method = "submitArmWithItem",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/effects/SpearAnimations;thirdPersonAttackItem(Lnet/minecraft/client/renderer/entity/state/ArmedEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V")
     )
-    private void mobends$skipVanillaStab(ArmedEntityRenderState state, PoseStack poseStack, Operation<Void> original, @Share("bentHand") LocalBooleanRef bentHand) {
-        if (!bentHand.get()) {
+    private void mobends$skipVanillaStab(ArmedEntityRenderState state, PoseStack poseStack, Operation<Void> original, @Share("itemTurned") LocalBooleanRef itemTurned) {
+        // Vanilla's stab turns the spear in the hand, on top of the animator's turn: only where it has none.
+        if (!itemTurned.get()) {
             original.call(state, poseStack);
         }
     }

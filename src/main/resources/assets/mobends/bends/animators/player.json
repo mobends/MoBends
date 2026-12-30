@@ -48,7 +48,23 @@
       }
     },
     "elytraFlying": {"live": {"gt": ["entityTicksElytraFlying", 4]}},
+    "attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}},
+    "mining": {"state": 0},
+    "swingEnded": {"state": 1},
+    "sneakBent": {
+      "live": {"and": ["entityIsSneaking", {"or": ["animator.standing", "animator.walking", "animator.sprinting"]}]}
+    },
     "canSpinAttack": {"live": {"and": ["option.spinAttack", {"not": ["entityIsRiding"]}, {"not": ["animator.elytraFlying"]}]}}
+  },
+  "@on": {
+    "update": [
+      {"@when": "animator.attacked", "set": ["animator.mining", {"sub": [1, "animator.swingEnded"]}]},
+      {"@when": "animator.attacked", "set": ["animator.swingEnded", 0]},
+      {
+        "@when": {"or": [{"not": ["entityIsSwinging"]}, {"ge": ["entityTicksAfterAttack", 10]}]},
+        "set": ["animator.swingEnded", 1]
+      }
+    ]
   },
   "layers": [
     {
@@ -1630,7 +1646,7 @@
       }
     },
     {
-      "@when": {"and": ["entityIsSneaking", {"or": ["animator.standing", "animator.walking", "animator.sprinting"]}]},
+      "@when": "animator.sneakBent",
       "@fade": 2,
       "defaultOnEntry": "sneak",
       "nodes": {
@@ -1880,25 +1896,46 @@
             {
               "when": {
                 "and": [
+                  {"not": [{"mobends:rowing": ["any"]}]},
                   {"not": ["entityIsSwinging"]},
                   {
-                    "or": [{"core:charged_crossbow_side": ["right"]}, {"core:charged_crossbow_side": ["left"]}]
+                    "or": [
+                      {"and": [{"core:charged_crossbow_side": ["right"]}, {"not": ["entityIsLeftHanded"]}]},
+                      {"and": [{"core:charged_crossbow_side": ["left"]}, "entityIsLeftHanded"]},
+                      {
+                        "and": [{"core:charged_crossbow_side": ["right"]}, {"ge": ["entityTicksAfterAttack", 20]}]
+                      },
+                      {
+                        "and": [{"core:charged_crossbow_side": ["left"]}, {"ge": ["entityTicksAfterAttack", 20]}]
+                      }
+                    ]
                   }
                 ]
               },
               "then": [
+                {
+                  "when": {"and": [{"core:charged_crossbow_side": ["right"]}, {"not": ["entityIsLeftHanded"]}]},
+                  "then": "crawl_crossbow_aim_right"
+                },
+                {
+                  "when": {"and": [{"core:charged_crossbow_side": ["left"]}, "entityIsLeftHanded"]},
+                  "then": "crawl_crossbow_aim_left"
+                },
                 {"when": {"core:charged_crossbow_side": ["right"]}, "then": "crawl_crossbow_aim_right"},
-                {"when": {"core:charged_crossbow_side": ["left"]}, "then": "crawl_crossbow_aim_left"}
+                {"then": "crawl_crossbow_aim_left"}
               ]
             },
             {"when": {"mobends:attack_action": ["sword"]}, "then": "crawl_sword"},
-            {"when": {"mobends:attack_action": ["axe"]}, "then": "crawl_axe"},
-            {"when": {"mobends:attack_action": ["fists"]}, "then": "crawl_fists"},
-            {"when": {"mobends:attack_action": ["tool"]}, "then": "crawl_tool"},
             {
-              "when": {"and": [{"mobends:attack_action": ["stab"]}, {"lt": ["entityTicksAfterAttack", 14]}]},
-              "then": "crawl_stab"
+              "when": {"and": [{"mobends:attack_action": ["axe"]}, {"not": [{"eq": ["animator.mining", 1]}]}]},
+              "then": "crawl_axe"
             },
+            {"when": {"mobends:attack_action": ["fists"]}, "then": "crawl_fists"},
+            {
+              "when": {"and": [{"mobends:attack_action": ["stab"]}, {"not": [{"eq": ["animator.mining", 1]}]}]},
+              "then": [{"when": {"lt": ["entityTicksAfterAttack", 14]}, "then": "crawl_stab"}, {"then": "idle"}]
+            },
+            {"when": {"mobends:attack_action": ["tool"]}, "then": "crawl_tool"},
             {"then": "idle"}
           ]
         },
@@ -1968,19 +2005,43 @@
         {
           "when": {
             "and": [
+              {"not": [{"mobends:rowing": ["any"]}]},
               {"not": ["entityIsSwinging"]},
-              {"or": [{"core:charged_crossbow_side": ["right"]}, {"core:charged_crossbow_side": ["left"]}]}
+              {
+                "or": [
+                  {"and": [{"core:charged_crossbow_side": ["right"]}, {"not": ["entityIsLeftHanded"]}]},
+                  {"and": [{"core:charged_crossbow_side": ["left"]}, "entityIsLeftHanded"]},
+                  {"and": [{"core:charged_crossbow_side": ["right"]}, {"ge": ["entityTicksAfterAttack", 20]}]},
+                  {"and": [{"core:charged_crossbow_side": ["left"]}, {"ge": ["entityTicksAfterAttack", 20]}]}
+                ]
+              }
             ]
           },
           "then": [
+            {
+              "when": {"and": [{"core:charged_crossbow_side": ["right"]}, {"not": ["entityIsLeftHanded"]}]},
+              "then": "crossbow_aim_right"
+            },
+            {
+              "when": {"and": [{"core:charged_crossbow_side": ["left"]}, "entityIsLeftHanded"]},
+              "then": "crossbow_aim_left"
+            },
             {"when": {"core:charged_crossbow_side": ["right"]}, "then": "crossbow_aim_right"},
-            {"when": {"core:charged_crossbow_side": ["left"]}, "then": "crossbow_aim_left"}
+            {"then": "crossbow_aim_left"}
           ]
         },
         {
           "then": [
             {"when": {"mobends:attack_action": ["sword"]}, "then": "sword"},
             {"when": {"mobends:attack_action": ["fists"]}, "then": "fists"},
+            {
+              "when": {"and": [{"mobends:attack_action": ["axe"]}, {"not": [{"eq": ["animator.mining", 1]}]}]},
+              "then": "axe"
+            },
+            {
+              "when": {"and": [{"mobends:attack_action": ["stab"]}, {"not": [{"eq": ["animator.mining", 1]}]}]},
+              "then": "stab"
+            },
             {
               "when": {"mobends:attack_action": ["tool"]},
               "then": [
@@ -1991,9 +2052,7 @@
                 },
                 {"then": "tool"}
               ]
-            },
-            {"when": {"mobends:attack_action": ["axe"]}, "then": "axe"},
-            {"when": {"mobends:attack_action": ["stab"]}, "then": "stab"}
+            }
           ]
         }
       ],
@@ -2242,6 +2301,15 @@
               {
                 "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["node.aimedBowTicks", -3]}},
                 "@space": "override"
+              },
+              {
+                "core:rotate": {"bone": "leftHeldItem", "axis": "y", "angle": -80},
+                "@space": "override",
+                "@smoothing": {"leftHeldItem": 2}
+              },
+              {
+                "core:rotate": {"bone": "leftHeldItem", "axis": "x", "angle": {"mul": ["node.aimedBowTicks", 3]}},
+                "@space": "pre"
               }
             ]
           }
@@ -2279,6 +2347,20 @@
                 "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -20]}},
                 "@space": "override",
                 "@smoothing": {"rightForeArm": 2}
+              },
+              {
+                "@when": "animator.sneakBent",
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {
+                    "mul": [
+                      {"add": [{"mul": [{"cos": [{"mul": ["entityLimbSwing", 1.3324]}]}, -5]}, -25]},
+                      "node.bringUp"
+                    ]
+                  }
+                },
+                "@space": "pre"
               }
             ]
           }
@@ -2291,17 +2373,7 @@
                 "core:rotate": {
                   "bone": "rightArm",
                   "axis": "x",
-                  "angle": {
-                    "mul": [
-                      {
-                        "max": [
-                          {"add": [{"sub": ["entityHeadPitch", {"if": ["entityIsSneaking", 15, 0]}]}, -110]},
-                          -137.5
-                        ]
-                      },
-                      "node.bringUp"
-                    ]
-                  }
+                  "angle": {"mul": [{"max": [{"add": ["entityHeadPitch", -110]}, -137.5]}, "node.bringUp"]}
                 },
                 "@space": "override",
                 "@smoothing": {"rightArm": 1}
@@ -2318,6 +2390,20 @@
                 "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": 0},
                 "@space": "override",
                 "@smoothing": {"rightForeArm": 1}
+              },
+              {
+                "@when": "animator.sneakBent",
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {
+                    "mul": [
+                      {"add": [{"mul": [{"cos": [{"mul": ["entityLimbSwing", 1.3324]}]}, -5]}, -25]},
+                      "node.bringUp"
+                    ]
+                  }
+                },
+                "@space": "pre"
               }
             ]
           }
@@ -2347,6 +2433,20 @@
                 "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -15]}},
                 "@space": "override",
                 "@smoothing": {"rightForeArm": 2}
+              },
+              {
+                "@when": "animator.sneakBent",
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {
+                    "mul": [
+                      {"add": [{"mul": [{"cos": [{"mul": ["entityLimbSwing", 1.3324]}]}, -5]}, -25]},
+                      "node.bringUp"
+                    ]
+                  }
+                },
+                "@space": "pre"
               }
             ]
           }
@@ -2388,6 +2488,20 @@
                 "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -25]}},
                 "@space": "override",
                 "@smoothing": {"rightForeArm": 2}
+              },
+              {
+                "@when": "animator.sneakBent",
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {
+                    "mul": [
+                      {"add": [{"mul": [{"cos": [{"mul": ["entityLimbSwing", 1.3324]}]}, -5]}, -25]},
+                      "node.bringUp"
+                    ]
+                  }
+                },
+                "@space": "pre"
               }
             ]
           }
@@ -2461,6 +2575,24 @@
                 "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": -20},
                 "@space": "override",
                 "@smoothing": {"leftForeArm": 2.5}
+              },
+              {
+                "@when": "animator.sneakBent",
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {"add": [{"mul": [{"cos": [{"mul": ["entityLimbSwing", 1.3324]}]}, -5]}, -25]}
+                },
+                "@space": "pre"
+              },
+              {
+                "@when": "animator.sneakBent",
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "x",
+                  "angle": {"add": [{"mul": [{"cos": [{"mul": ["entityLimbSwing", 1.3324]}]}, -5]}, -25]}
+                },
+                "@space": "pre"
               }
             ]
           }
@@ -2563,6 +2695,15 @@
               {
                 "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"mul": ["node.aimedBowTicks", -3]}},
                 "@space": "override"
+              },
+              {
+                "core:rotate": {"bone": "rightHeldItem", "axis": "y", "angle": 80},
+                "@space": "override",
+                "@smoothing": {"rightHeldItem": 2}
+              },
+              {
+                "core:rotate": {"bone": "rightHeldItem", "axis": "x", "angle": {"mul": ["node.aimedBowTicks", 3]}},
+                "@space": "pre"
               }
             ]
           }
@@ -2600,6 +2741,20 @@
                 "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -20]}},
                 "@space": "override",
                 "@smoothing": {"leftForeArm": 2}
+              },
+              {
+                "@when": "animator.sneakBent",
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "x",
+                  "angle": {
+                    "mul": [
+                      {"add": [{"mul": [{"cos": [{"mul": ["entityLimbSwing", 1.3324]}]}, -5]}, -25]},
+                      "node.bringUp"
+                    ]
+                  }
+                },
+                "@space": "pre"
               }
             ]
           }
@@ -2612,17 +2767,7 @@
                 "core:rotate": {
                   "bone": "leftArm",
                   "axis": "x",
-                  "angle": {
-                    "mul": [
-                      {
-                        "max": [
-                          {"add": [{"sub": ["entityHeadPitch", {"if": ["entityIsSneaking", 15, 0]}]}, -110]},
-                          -137.5
-                        ]
-                      },
-                      "node.bringUp"
-                    ]
-                  }
+                  "angle": {"mul": [{"max": [{"add": ["entityHeadPitch", -110]}, -137.5]}, "node.bringUp"]}
                 },
                 "@space": "override",
                 "@smoothing": {"leftArm": 1}
@@ -2639,6 +2784,20 @@
                 "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": 0},
                 "@space": "override",
                 "@smoothing": {"leftForeArm": 1}
+              },
+              {
+                "@when": "animator.sneakBent",
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "x",
+                  "angle": {
+                    "mul": [
+                      {"add": [{"mul": [{"cos": [{"mul": ["entityLimbSwing", 1.3324]}]}, -5]}, -25]},
+                      "node.bringUp"
+                    ]
+                  }
+                },
+                "@space": "pre"
               }
             ]
           }
@@ -2668,6 +2827,20 @@
                 "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -15]}},
                 "@space": "override",
                 "@smoothing": {"leftForeArm": 2}
+              },
+              {
+                "@when": "animator.sneakBent",
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "x",
+                  "angle": {
+                    "mul": [
+                      {"add": [{"mul": [{"cos": [{"mul": ["entityLimbSwing", 1.3324]}]}, -5]}, -25]},
+                      "node.bringUp"
+                    ]
+                  }
+                },
+                "@space": "pre"
               }
             ]
           }
@@ -2709,6 +2882,20 @@
                 "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -25]}},
                 "@space": "override",
                 "@smoothing": {"leftForeArm": 2}
+              },
+              {
+                "@when": "animator.sneakBent",
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "x",
+                  "angle": {
+                    "mul": [
+                      {"add": [{"mul": [{"cos": [{"mul": ["entityLimbSwing", 1.3324]}]}, -5]}, -25]},
+                      "node.bringUp"
+                    ]
+                  }
+                },
+                "@space": "pre"
               }
             ]
           }
@@ -2783,6 +2970,24 @@
                 "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": -20},
                 "@space": "override",
                 "@smoothing": {"rightForeArm": 2.5}
+              },
+              {
+                "@when": "animator.sneakBent",
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "x",
+                  "angle": {"add": [{"mul": [{"cos": [{"mul": ["entityLimbSwing", 1.3324]}]}, -5]}, -25]}
+                },
+                "@space": "pre"
+              },
+              {
+                "@when": "animator.sneakBent",
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {"add": [{"mul": [{"cos": [{"mul": ["entityLimbSwing", 1.3324]}]}, -5]}, -25]}
+                },
+                "@space": "pre"
               }
             ]
           }
@@ -2812,7 +3017,7 @@
                   "frame": "entitySwingProgress"
                 },
                 "@smoothing": {"rightArm": 1, "rightForeArm": 1, "rightHeldItem": 1, "body": 1.5},
-                "@swapSides": true
+                "@mirror": true
               }
             ]
           }
@@ -3158,9 +3363,14 @@
       },
       "machines": {
         "sword": {
-          "@define": {"attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}}, "combo": {"state": 0}},
+          "@define": {"combo": {"state": 0}},
           "defaultOnEntry": "sword_idle",
           "select": [
+            {
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 0]}]},
+              "then": "slash_up",
+              "do": [{"set": ["machine.combo", 1]}]
+            },
             {
               "when": {"and": [{"mobends:rowing": ["any"]}, {"ge": ["entityTicksAfterAttack", 10]}]},
               "then": "sword_idle",
@@ -3171,7 +3381,18 @@
                 "and": [
                   {"ge": ["entityTicksAfterAttack", 10]},
                   {"lt": ["entityTicksAfterAttack", 60]},
-                  {"or": ["entityIsOnGround", {"le": ["entityTicksInAir", 14]}]},
+                  {
+                    "or": [
+                      "entityIsOnGround",
+                      {
+                        "and": [
+                          {"le": ["entityTicksInAir", 14]},
+                          {"not": ["entityIsInWater"]},
+                          {"not": ["animator.elytraFlying"]}
+                        ]
+                      }
+                    ]
+                  },
                   "entityIsSprinting"
                 ]
               },
@@ -3197,32 +3418,29 @@
           ],
           "@connections": [
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 0]}]},
-              "then": "slash_up",
-              "do": [{"set": ["machine.combo", 1]}]
-            },
-            {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 1]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 1]}]},
               "then": "slash_down",
               "do": [{"set": ["machine.combo", 2]}]
             },
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 2]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 2]}]},
               "then": "slash_inward",
               "do": [{"set": ["machine.combo", 3]}]
             },
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 3]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 3]}]},
               "then": "slash_outward",
               "do": [{"set": ["machine.combo", 4]}]
             },
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 4]}, "animator.canSpinAttack"]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 4]}, "animator.canSpinAttack"]},
               "then": "slash_whirl",
               "do": [{"set": ["machine.combo", 0]}]
             },
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 4]}, {"not": ["animator.canSpinAttack"]}]},
+              "when": {
+                "and": ["animator.attacked", {"eq": ["machine.combo", 4]}, {"not": ["animator.canSpinAttack"]}]
+              },
               "then": "slash_up",
               "do": [{"set": ["machine.combo", 1]}]
             }
@@ -3768,7 +3986,7 @@
           }
         },
         "fists": {
-          "@define": {"attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}}, "fist": {"state": 0}},
+          "@define": {"fist": {"state": 0}},
           "defaultOnEntry": "punch_left",
           "select": [
             {
@@ -3784,12 +4002,12 @@
           ],
           "@connections": [
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.fist", 0]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.fist", 0]}]},
               "then": "punch_right",
               "do": [{"set": ["machine.fist", 1]}]
             },
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.fist", 1]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.fist", 1]}]},
               "then": "punch_left",
               "do": [{"set": ["machine.fist", 0]}]
             }
@@ -3949,7 +4167,6 @@
         },
         "axe": {
           "@define": {
-            "attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}},
             "combo": {"state": 0},
             "windUp": {"live": {"smoothstep": ["entityTicksAfterAttack", 0, 2.5]}},
             "strike": {"live": {"smoothstep": ["entityTicksAfterAttack", 2.5, 5]}},
@@ -3975,11 +4192,27 @@
           },
           "select": [
             {
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 0]}]},
+              "then": "axe_chop",
+              "do": [{"set": ["machine.combo", 1]}]
+            },
+            {
               "when": {
                 "and": [
                   {"ge": ["entityTicksAfterAttack", 14]},
                   {"lt": ["entityTicksAfterAttack", 60]},
-                  {"or": ["entityIsOnGround", {"le": ["entityTicksInAir", 14]}]},
+                  {
+                    "or": [
+                      "entityIsOnGround",
+                      {
+                        "and": [
+                          {"le": ["entityTicksInAir", 14]},
+                          {"not": ["entityIsInWater"]},
+                          {"not": ["animator.elytraFlying"]}
+                        ]
+                      }
+                    ]
+                  },
                   "entityIsSprinting",
                   {"not": ["entityIsInWater"]}
                 ]
@@ -3990,17 +4223,12 @@
           ],
           "@connections": [
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 0]}]},
-              "then": "axe_chop",
-              "do": [{"set": ["machine.combo", 1]}]
-            },
-            {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 1]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 1]}]},
               "then": "axe_diagonal",
               "do": [{"set": ["machine.combo", 2]}]
             },
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 2]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 2]}]},
               "then": "axe_sweep",
               "do": [{"set": ["machine.combo", 0]}]
             }
@@ -4496,17 +4724,19 @@
           }
         },
         "crawl_sword": {
-          "@define": {"attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}}, "combo": {"state": 0}},
+          "@define": {"combo": {"state": 0}},
           "defaultOnEntry": "crawl_sword_rest",
-          "select": [{"when": {"ge": ["entityTicksAfterAttack", 12]}, "then": "crawl_sword_rest"}],
-          "@connections": [
+          "select": [
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 0]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 0]}]},
               "then": "crawl_slash_in",
               "do": [{"set": ["machine.combo", 1]}]
             },
+            {"when": {"ge": ["entityTicksAfterAttack", 12]}, "then": "crawl_sword_rest"}
+          ],
+          "@connections": [
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 1]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 1]}]},
               "then": "crawl_slash_out",
               "do": [{"set": ["machine.combo", 0]}]
             }
@@ -4547,17 +4777,19 @@
           }
         },
         "crawl_axe": {
-          "@define": {"attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}}, "combo": {"state": 0}},
+          "@define": {"combo": {"state": 0}},
           "defaultOnEntry": "crawl_axe_rest",
-          "select": [{"when": {"ge": ["entityTicksAfterAttack", 14]}, "then": "crawl_axe_rest"}],
-          "@connections": [
+          "select": [
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 0]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 0]}]},
               "then": "crawl_chop",
               "do": [{"set": ["machine.combo", 1]}]
             },
+            {"when": {"ge": ["entityTicksAfterAttack", 14]}, "then": "crawl_axe_rest"}
+          ],
+          "@connections": [
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 1]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 1]}]},
               "then": "crawl_chop_diagonal",
               "do": [{"set": ["machine.combo", 0]}]
             }
@@ -4598,17 +4830,19 @@
           }
         },
         "crawl_fists": {
-          "@define": {"attacked": {"live": {"decreased": ["entityTicksAfterAttack"]}}, "combo": {"state": 0}},
+          "@define": {"combo": {"state": 0}},
           "defaultOnEntry": "crawl_fists_rest",
-          "select": [{"when": {"ge": ["entityTicksAfterAttack", 10]}, "then": "crawl_fists_rest"}],
-          "@connections": [
+          "select": [
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 0]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 0]}]},
               "then": "crawl_punch_right",
               "do": [{"set": ["machine.combo", 1]}]
             },
+            {"when": {"ge": ["entityTicksAfterAttack", 10]}, "then": "crawl_fists_rest"}
+          ],
+          "@connections": [
             {
-              "when": {"and": ["machine.attacked", {"eq": ["machine.combo", 1]}]},
+              "when": {"and": ["animator.attacked", {"eq": ["machine.combo", 1]}]},
               "then": "crawl_punch_left",
               "do": [{"set": ["machine.combo", 0]}]
             }
@@ -4699,6 +4933,51 @@
                             ]
                           },
                           {"not": ["entityIsDrawingBow"]},
+                          {
+                            "not": [
+                              {
+                                "or": [
+                                  {"mobends:use_action": ["trident"]},
+                                  {"mobends:use_action": ["spyglass"]},
+                                  {"mobends:use_action": ["horn"]},
+                                  {"mobends:use_action": ["brush"]},
+                                  {"mobends:use_action": ["crossbow"]},
+                                  {"mobends:use_action": ["spear"]},
+                                  {
+                                    "and": [
+                                      {"not": [{"mobends:rowing": ["any"]}]},
+                                      {"not": ["entityIsSwinging"]},
+                                      {
+                                        "or": [
+                                          {
+                                            "and": [
+                                              {"core:charged_crossbow_side": ["right"]},
+                                              {"not": ["entityIsLeftHanded"]}
+                                            ]
+                                          },
+                                          {
+                                            "and": [{"core:charged_crossbow_side": ["left"]}, "entityIsLeftHanded"]
+                                          },
+                                          {
+                                            "and": [
+                                              {"core:charged_crossbow_side": ["right"]},
+                                              {"ge": ["entityTicksAfterAttack", 20]}
+                                            ]
+                                          },
+                                          {
+                                            "and": [
+                                              {"core:charged_crossbow_side": ["left"]},
+                                              {"ge": ["entityTicksAfterAttack", 20]}
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
                           {"ge": ["entityTicksAfterTouchdown", 6.666666666666667]}
                         ]
                       },

@@ -218,6 +218,12 @@ public final class BendsLayers {
         return true;
     }
 
+    /** Whether the animator turns the item in {@code data}'s {@code arm} hand itself, rather than leaving it as the hand holds it. */
+    public static boolean turnsHeldItem(DefinedEntityData<?> data, HumanoidArm arm) {
+        OrientationComponent item = data.getComponent(arm == HumanoidArm.RIGHT ? "rightHeldItem" : "leftHeldItem", OrientationComponent.class);
+        return item != null && Math.abs(DefinedModelPart.toJoml(item.getSmooth()).w()) < 0.99999F;
+    }
+
     /** The bone that stands for vanilla's arm on side {@code arm}. */
     public static String armBone(EntityModelDefinition definition, HumanoidArm arm) {
         return arm == HumanoidArm.RIGHT ? boneOf(definition, "bipedRightArm", "rightArm") : boneOf(definition, "bipedLeftArm", "leftArm");
