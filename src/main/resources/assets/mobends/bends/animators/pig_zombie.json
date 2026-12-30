@@ -55,6 +55,11 @@
       "nodes": {
         "slash": {
           "core:pose": {
+            "smoothing": {
+              "leftLeg": {"rotation": 3.33},
+              "rightLeg": {"rotation": 3.33},
+              "rightForeLeg": {"rotation": 3.33}
+            },
             "pose": [
               {
                 "core:clip": {
@@ -106,6 +111,22 @@
               }
             ]
           }
+        }
+      }
+    },
+    {
+      "@when": {"mobends:use_action": ["spear"]},
+      "@fade": 2,
+      "select": [
+        {"when": {"core:active_hand_side": ["right"]}, "then": "spear_right"},
+        {"when": {"core:active_hand_side": ["left"]}, "then": "spear_left"}
+      ],
+      "nodes": {
+        "spear_right": {
+          "core:vanilla_pose": {"bones": ["body", "head", "rightArm", "rightForeArm", "rightHeldItem"], "pose": []}
+        },
+        "spear_left": {
+          "core:vanilla_pose": {"bones": ["body", "head", "leftArm", "leftForeArm", "leftHeldItem"], "pose": []}
         }
       }
     }

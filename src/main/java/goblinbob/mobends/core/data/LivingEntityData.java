@@ -10,7 +10,6 @@ import net.minecraft.block.BlockVine;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.EnumAction;
-import net.minecraft.item.ItemStack;
 import goblinbob.mobends.core.compat.EnumHandSide;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.EnumFacing;
@@ -393,17 +392,7 @@ public abstract class LivingEntityData<E extends EntityLivingBase> extends Entit
 
     public boolean isDrawingBow()
     {
-        if (Living.getItemInUseCount(entity) > 0)
-        {
-            ItemStack mainItemStack = Living.getHeldItemMainhand(entity);
-            ItemStack offItemStack = Living.getHeldItemOffhand(entity);
-            if ((!Living.isEmpty(mainItemStack) && mainItemStack.getItemUseAction() == EnumAction.BOW)
-                    || (!Living.isEmpty(offItemStack) && offItemStack.getItemUseAction() == EnumAction.BOW))
-            {
-                return true;
-            }
-        }
-        return false;
+        return Living.isHandActive(entity) && Living.getActiveItemStack(entity).getItemUseAction() == EnumAction.BOW;
     }
 
     @Override

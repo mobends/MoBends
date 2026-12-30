@@ -89,6 +89,16 @@ public final class MinecraftKumoOperations
                     };
                 }));
 
+        // {"core:charged_crossbow_side": ["left"]}: the hand on that side holds a charged crossbow; and how
+        // long the one in use takes to charge, in ticks. There are none here, but animators are written
+        // for every version: the first never holds, and the second is a crossbow's usual time, as it is
+        // divided by.
+        KumoRegistry.registerOperation(KumoOperation.named("core:charged_crossbow_side")
+                .choice("side", "left", "right")
+                .returns(Expression.Type.BOOLEAN).withFallback()
+                .bind(args -> applies(EntityLivingBase.class, args) ? (BooleanEvaluator) (context, values) -> false : null));
+        KumoRegistry.registerEntityFloatReader("core:crossbow_charge_time", EntityLivingBase.class, entity -> 25);
+
         // {"core:equipment_name": ["head", "^Notch.*"]}: the display name of what the entity wears or
         // holds in the slot matches the pattern (as a whole).
         String[] slots = new String[EntityEquipmentSlot.values().length];

@@ -1,0 +1,7 @@
+{
+  "formatVersion": 2,
+  "id": "mobends:parched",
+  "@when": {"core:minecraft_version": [">=", "1.21.11"]},
+  "selector": {"core:entity_type": ["minecraft:parched"]},
+  "model": "mobends:skeleton"
+}

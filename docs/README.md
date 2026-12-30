@@ -33,6 +33,18 @@ then by reflection, which is how modded entities' and models' fields are found.
 Run it again after changing the Minecraft, Forge or mappings version: the build fails until you do
 (`checkVanillaFields`). Run `./gradlew compileJava` once before it, so Loom prepares the jar it reads.
 
+## Operations that never hold
+
+Animators are shared with later versions, so what they name for things 1.8.9 doesn't have is known here
+too, and never holds:
+
+- `mobends:use_action`'s `trident`, `spyglass`, `horn`, `brush`, `crossbow` and `spear`, and
+  `mobends:attack_action`'s `stab`, unless the config classifies an item so. `shield` holds for a sword
+  that blocks.
+- `core:charged_crossbow_side`. `core:crossbow_charge_time` is always 25, a crossbow's usual time.
+- `entityIsCrawling`.
+- `mobends:rowing`, with `mobends:oar_reach` and `mobends:oar_grip` always 0: 1.8.9's boats have no oars.
+
 ## The animation lab
 
 [Running it and adding scenarios](https://github.com/mobends/MoBends/blob/main/animation-lab/README.md) and

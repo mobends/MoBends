@@ -128,8 +128,8 @@ public class ScriptedEntity
         e.limbSwingAmount += (target - e.limbSwingAmount) * 0.4F;
         e.limbSwing += e.limbSwingAmount;
 
-        // Arm swing, as in EntityLivingBase.updateArmSwingProgress.
-        if (in.attack && swingTicks < 0)
+        // Arm swing, as in EntityLivingBase.swingArm (which starts a swing over once it's halfway) and updateArmSwingProgress.
+        if (in.attack && (swingTicks < 0 || swingTicks >= in.swingDuration / 2))
         {
             swingTicks = 0;
         }
@@ -180,6 +180,10 @@ public class ScriptedEntity
         {
             mount.prevRenderYawOffset = mount.renderYawOffset;
             mount.renderYawOffset = in.bodyYaw;
+            e.ridingEntity.prevPosY = e.prevPosY - in.ridingHeight;
+            e.ridingEntity.posX = e.posX;
+            e.ridingEntity.posY = e.posY - in.ridingHeight;
+            e.ridingEntity.posZ = e.posZ;
         }
 
         if (e instanceof EntityPlayer)

@@ -4,6 +4,7 @@
   "layers": [
     {
       "select": [
+        {"when": "entityIsRiding", "then": "sitting"},
         {"when": "animator.jumping", "then": "jump"},
         {"when": "entityIsStandingStill", "then": "stand"},
         {"then": "walk"}
@@ -103,6 +104,47 @@
               }
             ]
           }
+        },
+        "sitting": {
+          "core:pose": {
+            "pose": [
+              {
+                "core:clip": {"animationKey": "mobends:bends/animations/villager/rest.json", "bones": ["body", "arms"]},
+                "@smoothing": {"body": 2, "arms": 2}
+              },
+              {
+                "core:clip": {"animationKey": "mobends:bends/animations/villager/sitting.json"},
+                "@smoothing": {"rightLeg": 1.43, "foreRightLeg": 1.43, "leftLeg": 1.43, "foreLeftLeg": 1.43}
+              },
+              {
+                "core:translate": {"bone": "root", "x": 0, "y": {"mul": ["node.drop", -1]}, "z": 0},
+                "@space": "override",
+                "@smoothing": {"root": [null, 1.67, null]}
+              },
+              {
+                "core:rotate": {"bone": "head", "axis": "y", "angle": "entityHeadYaw"},
+                "@space": "override",
+                "@smoothing": {"head": 2}
+              },
+              {
+                "core:rotate": {"bone": "head", "axis": "x", "angle": "entityHeadPitch"},
+                "@space": "post"
+              }
+            ]
+          },
+          "@define": {
+            "unitsPerBlock": {"live": {"if": ["entityIsChild", 32, 16]}},
+            "drop": {
+              "@comment": "Vanilla seats a villager by its feet, standing, so it comes down until it sits where the other mobs' hips are. From 1.20.2 on that's 11 units, less where vanilla seats it lower than in a boat (0.1875 blocks up): a villager in a minecart, but not a witch. Before, it comes down until its hips are as high as a grown zombie's, which vanilla lowers by 0.45 blocks there.",
+              "live": {
+                "if": [
+                  {"core:minecraft_version": [">=", "1.20.2"]},
+                  {"sub": [11, {"mul": [{"max": [0, {"sub": [0.1875, "entityRidingHeight"]}]}, "node.unitsPerBlock"]}]},
+                  {"if": ["entityIsChild", 1.6, 6.4]}
+                ]
+              }
+            }
+          }
         }
       }
     },
@@ -114,7 +156,10 @@
           "core:pose": {
             "pose": [
               {
-                "core:accumulate": {"inout": "node.onFeet", "rate": {"if": [{"or": ["animator.jumping", {"not": ["entityIsStandingStill"]}]}, -0.5, 4]}, "min": 0, "max": 1}
+                "core:accumulate": {"inout": "node.risen", "rate": {"if": ["entityIsRiding", -4, 0.12]}, "min": 0, "max": 1}
+              },
+              {
+                "core:accumulate": {"inout": "node.onFeet", "rate": {"if": [{"or": ["animator.jumping", {"lt": ["node.risen", 1]}, {"not": ["entityIsStandingStill"]}]}, -0.5, 4]}, "min": 0, "max": 1}
               },
               {"core:accumulate": {"inout": "node.landing", "rate": -0.35, "min": 0, "max": 1}},
               {
@@ -279,9 +324,17 @@
                 "@space": "post"
               },
               {
+                "@when": {"and": [{"not": ["entityIsRiding"]}, {"eq": ["node.risen", 1]}]},
                 "core:translate": {"bone": "root", "x": 0, "y": {"mul": ["node.landKick", -1]}, "z": 0},
                 "@space": "override",
                 "@smoothing": {"root": [3.33, null, 3.33]}
+              },
+              {
+                "@comment": "Getting up from its seat, it rises as its legs straighten.",
+                "@when": {"and": [{"not": ["entityIsRiding"]}, {"lt": ["node.risen", 1]}]},
+                "core:translate": {"bone": "root", "x": 0, "y": {"mul": ["node.landKick", -1]}, "z": 0},
+                "@space": "override",
+                "@smoothing": {"root": [3.33, 1.25, 3.33]}
               },
               {
                 "core:rotate": {"bone": "body", "axis": "x", "angle": {"mul": ["node.landKick", 3]}},
@@ -315,6 +368,7 @@
           },
           "@define": {
             "onFeet": {"state": 0},
+            "risen": {"state": 1},
             "turnLag": {"state": 0},
             "turnSpeed": {"state": 0},
             "stepLift": {"state": 0},

@@ -1,0 +1,7 @@
+{
+  "formatVersion": 2,
+  "id": "mobends:bogged",
+  "@when": {"core:minecraft_version": [">=", "1.21"]},
+  "selector": {"core:entity_type": ["minecraft:bogged"]},
+  "model": "mobends:skeleton"
+}

@@ -276,7 +276,7 @@
                 "core:clip": {"animationKey": "mobends:bends/animations/legacy/biped/jump.json", "frame": "entityTicksInAir"},
                 "@smoothing": {
                   "root": 1.665,
-                  "center": {"rotation": 1.43, "position": 3.33},
+                  "center": {"rotation": 1.43},
                   "rightHeldItem": 3.33,
                   "leftHeldItem": 3.33,
                   "body": 5,
@@ -287,6 +287,7 @@
                 },
                 "@vectorModes": {"root": "slide"}
               },
+              {"core:translate": {"bone": "center", "x": 0, "y": 0, "z": 0}, "@space": "override", "@smoothing": {"center": 3.33}},
               {"core:rotate": {"bone": "head", "axis": "y", "angle": "entityHeadYaw"}, "@space": "pre"},
               {"core:rotate": {"bone": "head", "axis": "x", "angle": "entityHeadPitch"}, "@space": "post"},
               {
@@ -1091,7 +1092,7 @@
               },
               {
                 "core:clip": {"animationKey": "mobends:bends/animations/legacy/player/swim_common.json"},
-                "@smoothing": {"head": 1, "root": 0.715, "center": 3.33, "body": 2},
+                "@smoothing": {"head": 1, "root": 0.715, "center": 3.33},
                 "@vectorModes": {"center": "slide"}
               },
               {
@@ -1107,7 +1108,7 @@
                   "animationKey": "mobends:bends/animations/legacy/player/swim_surface_arms.json",
                   "frame": {"mod": [{"mul": ["ticks", 0.0825]}, "clipLength"]}
                 },
-                "@smoothing": {"leftArm": 3.33, "rightArm": 3.33, "leftForeArm": 3.33, "rightForeArm": 3.33}
+                "@smoothing": {"leftArm": 3.33, "rightArm": 3.33, "leftForeArm": 3.33, "rightForeArm": 3.33, "body": 2}
               },
               {
                 "@when": {
@@ -1383,6 +1384,7 @@
         },
         "riding": {
           "core:pose": {
+            "smoothing": {"leftHeldItem": {"rotation": 3.33}, "rightHeldItem": {"rotation": 3.33}},
             "pose": [
               {
                 "core:clip": {"animationKey": "mobends:bends/animations/legacy/player/riding.json"},
@@ -1441,6 +1443,7 @@
         },
         "sitting": {
           "core:pose": {
+            "smoothing": {"leftHeldItem": {"rotation": 3.33}, "rightHeldItem": {"rotation": 3.33}},
             "pose": [
               {
                 "core:clip": {"animationKey": "mobends:bends/animations/legacy/player/sitting.json"},
@@ -1558,6 +1561,7 @@
       "nodes": {
         "torch": {
           "core:pose": {
+            "smoothing": {"leftArm": {"rotation": 2.5}, "leftForeArm": {"rotation": 3.33}, "rightArm": {"rotation": 2.5}, "rightForeArm": {"rotation": 3.33}},
             "pose": [
               {
                 "@when": {
@@ -1710,6 +1714,7 @@
         "idle": {"core:pose": {"pose": []}},
         "tool": {
           "core:pose": {
+            "smoothing": {"leftArm": {"rotation": 2.5}, "rightArm": {"rotation": 2.5}},
             "pose": [
               {
                 "@when": "entityIsSwinging",
@@ -1784,6 +1789,7 @@
         },
         "eat_right": {
           "core:pose": {
+            "smoothing": {"rightArm": {"rotation": 2.5}, "rightForeArm": {"rotation": 3.33}},
             "pose": [
               {
                 "core:clip": {
@@ -1808,6 +1814,7 @@
         },
         "bow_right": {
           "core:pose": {
+            "smoothing": {"leftForeArm": {"rotation": 2}},
             "pose": [
               {
                 "core:clip": {"animationKey": "mobends:bends/animations/legacy/player/center_zero.json"},
@@ -1881,6 +1888,7 @@
         },
         "shield_right": {
           "core:pose": {
+            "smoothing": {"rightArm": {"rotation": 2.5}, "rightForeArm": {"rotation": 3.33}},
             "pose": [
               {
                 "core:rotate": {"bone": "rightArm", "axis": "y", "angle": {"mul": ["node.bringUp", -45]}},
@@ -1896,6 +1904,7 @@
         },
         "eat_left": {
           "core:pose": {
+            "smoothing": {"leftArm": {"rotation": 2.5}, "leftForeArm": {"rotation": 3.33}},
             "pose": [
               {
                 "core:clip": {"animationKey": "mobends:bends/animations/legacy/player/eat_arm_left.json", "frame": "node.bringUp"}
@@ -1917,6 +1926,7 @@
         },
         "bow_left": {
           "core:pose": {
+            "smoothing": {"rightForeArm": {"rotation": 2}},
             "pose": [
               {
                 "core:clip": {"animationKey": "mobends:bends/animations/legacy/player/center_zero.json"},
@@ -1990,6 +2000,7 @@
         },
         "shield_left": {
           "core:pose": {
+            "smoothing": {"leftArm": {"rotation": 2.5}, "leftForeArm": {"rotation": 3.33}},
             "pose": [
               {
                 "core:rotate": {"bone": "leftArm", "axis": "y", "angle": {"mul": ["node.bringUp", 45]}},
@@ -2161,6 +2172,7 @@
             },
             "stance_sprint": {
               "core:pose": {
+                "smoothing": {"leftArm": {"rotation": 1.25}, "rightArm": {"rotation": 1.25}},
                 "pose": [
                   {
                     "@when": {"mobends:attack_action": ["sword"]},
@@ -2187,6 +2199,7 @@
             },
             "slash_up": {
               "core:pose": {
+                "smoothing": {"leftLeg": {"rotation": 3.33}, "rightLeg": {"rotation": 3.33}, "rightForeLeg": {"rotation": 3.33}},
                 "pose": [
                   {
                     "@when": {"and": [{"lt": ["entityTicksAfterAttack", 4]}, {"mobends:attack_action": ["sword"]}]},
@@ -2261,6 +2274,7 @@
             },
             "slash_inward": {
               "core:pose": {
+                "smoothing": {"leftLeg": {"rotation": 3.33}, "rightLeg": {"rotation": 3.33}, "rightForeLeg": {"rotation": 3.33}},
                 "pose": [
                   {
                     "@when": {"and": [{"lt": ["entityTicksAfterAttack", 4]}, {"mobends:attack_action": ["sword"]}]},
@@ -2335,6 +2349,7 @@
             },
             "slash_down": {
               "core:pose": {
+                "smoothing": {"leftHeldItem": {"rotation": 3.33}, "rightHeldItem": {"rotation": 3.33}},
                 "pose": [
                   {
                     "@when": {"and": [{"lt": ["entityTicksAfterAttack", 4]}, {"mobends:attack_action": ["sword"]}]},
@@ -2411,6 +2426,7 @@
             },
             "slash_outward": {
               "core:pose": {
+                "smoothing": {"leftHeldItem": {"rotation": 3.33}, "rightHeldItem": {"rotation": 3.33}},
                 "pose": [
                   {
                     "@when": {"and": [{"lt": ["entityTicksAfterAttack", 4]}, {"mobends:attack_action": ["sword"]}]},
@@ -2490,6 +2506,7 @@
             },
             "slash_whirl": {
               "core:pose": {
+                "smoothing": {"root": {"rotation": 1.665}, "head": {"rotation": 2}},
                 "pose": [
                   {
                     "@when": {"lt": ["entityTicksAfterAttack", 0.5]},
@@ -2561,21 +2578,6 @@
                   {"core:rotate": {"bone": "head", "axis": "y", "angle": "entityHeadYaw"}, "@space": "pre"},
                   {
                     "@when": "entityIsStandingStill",
-                    "core:clip": {
-                      "animationKey": "mobends:bends/animations/legacy/player/slash_whirl_still.json",
-                      "bones": ["leftLeg", "rightLeg", "leftForeLeg", "rightForeLeg", "root.position"]
-                    },
-                    "@smoothing": {
-                      "leftLeg": 3.33,
-                      "rightLeg": 3.33,
-                      "leftForeLeg": 3.33,
-                      "rightForeLeg": 3.33,
-                      "root": [null, 0.835, null]
-                    },
-                    "@vectorModes": {"root": "slide"}
-                  },
-                  {
-                    "@when": "entityIsStandingStill",
                     "core:clip": {"animationKey": "mobends:bends/animations/legacy/player/slash_whirl_still.json"},
                     "@smoothing": {"leftLeg": 3.33, "rightLeg": 3.33, "leftForeLeg": 3.33, "rightForeLeg": 3.33}
                   }
@@ -2610,6 +2612,7 @@
             "fists_idle": {"core:pose": {"pose": []}},
             "punch_right": {
               "core:pose": {
+                "smoothing": {"root": {"rotation": 1.665}},
                 "pose": [
                   {
                     "core:clip": {"animationKey": "mobends:bends/animations/legacy/player/punch_right_abs.json"},
@@ -2651,6 +2654,7 @@
             },
             "punch_left": {
               "core:pose": {
+                "smoothing": {"root": {"rotation": 1.665}},
                 "pose": [
                   {
                     "core:clip": {"animationKey": "mobends:bends/animations/legacy/player/punch_left_abs.json"},

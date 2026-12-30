@@ -28,6 +28,10 @@ class LaterVersionsOnlyTest
         expected.put("player/sleep_sit_elytra", "the elytra");
         expected.put("player/left_handed", "left-handed entities");
         expected.put("player/right_handed_torch_offhand", "the off hand");
+        expected.put("player/shield_and_eat", "the off hand");
+        expected.put("player/shield_and_eat_left_handed", "the off hand");
+        expected.put("skeleton/shield_and_eat", "the off hand");
+        expected.put("skeleton/shield_and_eat_left_handed", "the off hand");
         assertEquals(expected, Scenarios.laterVersionsOnly());
     }
 }
