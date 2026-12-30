@@ -45,14 +45,14 @@ public class EntityInputs
     public boolean raft = false;
     public int elytraTicks = 0;
 
-    /** True on the tick an arm swing (attack) starts. */
+    /** True on the tick an arm swing (attack) starts; held, as mining does, it starts over halfway through. */
     public boolean attack = false;
     public int swingDuration = 6;
     /** A left-handed entity (the attack bits mirror on it). */
     public boolean leftHanded = false;
     /** The hand the item in use is held in. */
     public InteractionHand usedItemHand = InteractionHand.MAIN_HAND;
-    /** Ticks left of using the item (0 = not using). */
+    /** Ticks left of using the item (0 = not using; below 0, held past its use duration). */
     public int useItemRemaining = 0;
     /** Ticks the item has been used so far. */
     public int ticksUsingItem = 0;

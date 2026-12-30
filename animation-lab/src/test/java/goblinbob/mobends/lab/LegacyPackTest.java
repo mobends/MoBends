@@ -9,10 +9,14 @@ import goblinbob.mobends.lab.compare.ComparisonReport;
 import goblinbob.mobends.lab.compare.PoseComparator;
 import goblinbob.mobends.lab.scenarios.Animators;
 import goblinbob.mobends.lab.scenarios.Scenarios;
+import goblinbob.mobends.lab.sim.EntityKind;
 import goblinbob.mobends.lab.sim.KumoSession;
 import goblinbob.mobends.lab.sim.Scenario;
 import goblinbob.mobends.lab.trace.PoseTrace;
 import goblinbob.mobends.lab.trace.TraceIO;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
@@ -103,6 +107,22 @@ public class LegacyPackTest
         pigman.remove("@comment");
         modPigman.remove("@comment");
         assertEquals(modPigman, pigman, "With the legacy pack, the zombie pigman isn't the mod's (update misc/legacy-pack's pig_zombie.json)");
+    }
+
+    /** The pack is from before axes and tridents had attacks of their own: it swings them as tools. */
+    @Test
+    void axesAndTridentsSwingAsTools() throws Exception
+    {
+        for (Item item : new Item[] { Items.IRON_AXE, Items.TRIDENT })
+        {
+            Scenario scenario = new Scenario(EntityKind.PLAYER, "legacy_tool", PlayerRuns.FPS, 30, (tick, in) -> {
+                in.mainHand = new ItemStack(item);
+                in.attack = tick == 20;
+            });
+            KumoSession session = new KumoSession(scenario, KumoSession.loadAnimator(Animators.legacyForKind(EntityKind.PLAYER)));
+            for (int f = 0; f < scenario.frameCount(); f++) session.step();
+            assertTrue(session.animator.getCurrentNodes().contains("tool"), item + " plays " + session.animator.getCurrentNodes());
+        }
     }
 
     private static final Gson GSON = new Gson();

@@ -16,6 +16,10 @@ public class Items {
     public static final Item TRIDENT = register("trident", new TridentItem(new Item.Properties()));
     public static final Item CROSSBOW = register("crossbow", new CrossbowItem(new Item.Properties()));
 
+    public static final Item SPYGLASS = register("spyglass", new Item(new Item.Properties().used(UseAnim.SPYGLASS)));
+    public static final Item GOAT_HORN = register("goat_horn", new Item(new Item.Properties().used(UseAnim.TOOT_HORN)));
+    public static final Item BRUSH = register("brush", new Item(new Item.Properties().used(UseAnim.BRUSH)));
+
     private static Item register(String id, Item item) {
         return Registry.register(BuiltInRegistries.ITEM, "minecraft:" + id, item);
     }

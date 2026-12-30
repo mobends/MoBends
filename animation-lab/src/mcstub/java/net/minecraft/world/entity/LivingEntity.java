@@ -104,7 +104,7 @@ public class LivingEntity extends Entity {
     }
 
     public boolean isUsingItem() {
-        return useItemRemaining > 0;
+        return useItemRemaining != 0;
     }
 
     /** The item being used, or nothing. */

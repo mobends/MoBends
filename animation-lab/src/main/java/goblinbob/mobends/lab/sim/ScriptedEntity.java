@@ -128,8 +128,8 @@ public class ScriptedEntity
         float dist = (float) Math.sqrt(dx * dx + dz * dz);
         e.walkAnimation.update(Math.min(dist * 4.0F, 1.0F), 0.4F);
 
-        // Arm swing, as in LivingEntity.updateSwingTime.
-        if (in.attack && swingTicks < 0)
+        // Arm swing, as in LivingEntity.swing (which starts a swing over once it's halfway) and updateSwingTime.
+        if (in.attack && (swingTicks < 0 || swingTicks >= in.swingDuration / 2))
         {
             swingTicks = 0;
         }

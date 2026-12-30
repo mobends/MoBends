@@ -80,8 +80,9 @@ public abstract class LivingEntityData<E extends LivingEntity> extends EntityDat
         registerVariable("entityHealth", entity::getHealth);
         registerVariable("entityLedgeHeight", this::getLedgeHeight);
         registerVariable("entityClimbingRotation", this::getClimbingRotation);
-        // Whole ticks, so they go on by partialTicks while they count.
-        registerVariable("entityItemUseTicks", () -> entity.getUseItemRemainingTicks() > 0
+        // Whole ticks, so they go on by partialTicks while they count. A crossbow can be held past its
+        // use duration (up to 1.21.1): its remaining ticks go below 0, and it is still in use.
+        registerVariable("entityItemUseTicks", () -> entity.isUsingItem()
                 ? entity.getTicksUsingItem() + DataUpdateHandler.partialTicks : 0);
         registerVariable("entityItemUseTicksLeft", () -> entity.getUseItemRemainingTicks() > 0
                 ? Math.max(0, entity.getUseItemRemainingTicks() - DataUpdateHandler.partialTicks) : 0);

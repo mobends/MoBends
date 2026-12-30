@@ -27,16 +27,19 @@
   vanilla parts' rotations, offsets and scales, and the entity's own turn (a swimming body's tilt)
   through `root`, so that fades and smooths as `root` does. On 1.20.1, 1.21.1 and 26.3.
 - Poses for the trident, spyglass, goat horn, brush and crossbow. Drowned raise their tridents.
-- An axe combo and a stab for the trident and spear.
-- Players, zombies and zombified piglins hold their spear out while charging with it.
-- New use and attack actions and crossbow operations for packs.
+- An axe combo and a stab for the trident and spear. Mining with them swings them as a tool.
+- Players, zombies and zombified piglins hold their spear out while charging with it. Zombies stab
+  with it, and with a trident.
+- New use and attack actions and crossbow operations for packs. `mobends:attack_action: ["tool"]`
+  still holds for axes, tridents and spears, so a pack that doesn't know `axe` and `stab` keeps
+  swinging them. One that does asks for those before `tool`.
 
 ### Changed
 
 - Every sword swing now starts the combo's next hit. Before, a swing within 6 ticks of the last
   one continued the current hit. Model definitions no longer take `attackComboTicks`, and a
   definition that still sets it loads with the key ignored.
-- Weapons stay held out while sprint-jumping.
+- Weapons stay held out while sprint-jumping, though not into water or an elytra flight.
 - Settings has a switch for each Mo' Bends type. Turn off a pack's type and the next matching
   type takes over. If none matches, the mob stays vanilla. Search by mob name or type id.
 - Husks, drowned, cave spiders and glow squid have their own switches, on by default. An extension
@@ -68,6 +71,10 @@
 
 ### Fixed
 
+- A trident, crossbow or other item used with a shield or a bow in the other hand is no longer held
+  up like the shield or the bow.
+- `entityItemUseTicks` keeps counting while a crossbow is held drawn after it has loaded. It went
+  back to 0 on 1.20.1 and 1.21.1.
 - One attack no longer plays more than once when the swing lasts longer, as on 26.x or with
   Mining Fatigue.
 - The Legacy Mo' Bends pack comes in a zip of its own for Minecraft 26.x,

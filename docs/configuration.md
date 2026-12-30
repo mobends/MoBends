@@ -12,7 +12,7 @@ options and the Mo' Bends menu's settings alike:
 {
   "showSwordTrail": true,
   "showArrowTrails": true,
-  "itemUseClassifications": ["minecraft:spyglass=BOW"],
+  "itemUseClassifications": ["mymod:slingshot=BOW"],
   "itemAttackClassifications": ["mymod:*_hammer=SWORD"],
   "keepArmorAsVanilla": ["mymod:*"],
   "keepEntityAsVanilla": ["minecraft:husk"],

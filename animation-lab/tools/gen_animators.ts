@@ -208,7 +208,8 @@ const ENTITY_BONES = new Set(["root", "center"]);
 /** A one-keyframe clip: `bones` turned (a part also put back in place), `vectors` the entity's own bones moved. */
 function poseClip(path: string, bones: Record<string, Quaternion>, vectors: Record<string, number[]> = {}): void {
   const data: Obj = { bones: {}, duration: 0 };
-  for (const [bone, q] of Object.entries(bones)) {
+  for (const [bone, turn] of Object.entries(bones)) {
+    const q = turn.map((v) => round7(v));
     data.bones[bone] = { keyframes: [ENTITY_BONES.has(bone) ? { rotation: q } : { position: [0, 0, 0], rotation: q }] };
   }
   for (const [bone, v] of Object.entries(vectors)) {
@@ -310,10 +311,11 @@ const skeleton: Obj = {
 
 // ---- pig zombie: hunched pose + slash attack -------------------------------------------------------
 const P = (n: string) => clipKey("pigzombie", n);
-const spearNode = (side: string): Obj => ({ "core:vanilla_pose": { bones: [`${side}Arm`, `${side}ForeArm`, `${side}HeldItem`], pose: [] } });
+/** The arm as vanilla holds the spear; `trunk`: what a mob's own bend would tilt the arm with, as vanilla has it too. */
+const spearNode = (side: string, trunk: string[] = []): Obj => ({ "core:vanilla_pose": { bones: [...trunk, `${side}Arm`, `${side}ForeArm`, `${side}HeldItem`], pose: [] } });
 const spearLayer: Obj = { "@when": prop("useActionType", "SPEAR"), "@fade": 2,
                           select: ["right", "left"].map((side) => ({ when: prop("activeHandSide", side.toUpperCase()), then: `spear_${side}` })),
-                          nodes: { spear_right: spearNode("right"), spear_left: spearNode("left") } };
+                          nodes: { spear_right: spearNode("right", ["body", "head"]), spear_left: spearNode("left", ["body", "head"]) } };
 // The constant pose is the rotate* / localRotate* calls of the pig zombie stand/walk bits.
 poseClip(join(CLIPS, "pigzombie", "pose_post.json"), { body: rotations(["X", 20]) });
 // The head turned back from the body's bend (X 20, in POST space); it doesn't turn with the body any
@@ -897,14 +899,30 @@ function prop(name: string, value: string | null = null): Obj {
 // An action bit's slideY() over a base layer that re-slides the same vector restarts every
 // frame; the core detects the conflicting write and restarts the slide, so SLIDE is exact.
 const tAA = "entityTicksAfterAttack";
-const dec = { decreased: [tAA] };
+// A swing that starts while the last one is still going is mining, or something like it: vanilla
+// starts it over halfway through for as long as the button is held. An axe or a trident then swings
+// as a tool, until the next swing that starts from rest; its attack would start over every few ticks.
+// "swinging" can come true some frames before the count drops, so it is noted when the swing ends.
+const attackDefinitions = { attacked: live({ decreased: [tAA] }), mining: variable(0), swingEnded: variable(1) };
+const attackUpdate = [
+  set("animator.mining", { sub: [1, "animator.swingEnded"] }, "animator.attacked"),
+  set("animator.swingEnded", 0, "animator.attacked"),
+  set("animator.swingEnded", 1, NOT(state("entityIsSwinging"))),
+];
+const attacked = "animator.attacked";
+const mining = cmp("animator.mining", "==", 1);
 const stillNotRiding = AND(state("entityIsStandingStill"), NOT(state("entityIsRiding")));
 const stanceWindow = AND(cmp(tAA, ">=", 10), cmp(tAA, "<", 60), state("entityIsOnGround"));
-const onGroundOrJumping = OR(state("entityIsOnGround"), cmp("entityTicksInAir", "<=", 14));
+const onGroundOrJumping = OR(state("entityIsOnGround"), AND(cmp("entityTicksInAir", "<=", 14), NOT(state("entityIsInWater")), NOT(elytraFlying)));
 const stanceSprintCond = AND(cmp(tAA, ">=", 10), cmp(tAA, "<", 60), onGroundOrJumping, state("entityIsSprinting"));
 const stanceStillCond = AND(stanceWindow, NOT(state("entityIsSprinting")), state("entityIsStandingStill"));
 /** The combo starts over a while after the last attack. */
 const comboReset = set("machine.combo", 0, cmp(tAA, ">", 20));
+/** A combo's first move as its machine's first branch: an attack can be what enters the machine, whose connections are only checked from the next frame on. */
+const firstMove = (move: string): Obj => ({ when: AND(attacked, cmp("machine.combo", "==", 0)), then: move, do: [set("machine.combo", 1)] });
+/** The connections for the moves after it. */
+const nextMoves = (order: string[]): Obj[] => order.map((n, k) =>
+  conn(n, AND(attacked, cmp("machine.combo", "==", k)), [set("machine.combo", (k + 1) % order.length)])).slice(1);
 const centerZero = clip(PL("center_zero"), {}, { smoothing: { center: 3.33 }, vectorModes: { center: "slide" } });
 poseClip(join(CLIPS, "player", "center_zero.json"), {}, { center: [0, 0, 0] });
 
@@ -1081,6 +1099,11 @@ const tool: Obj = poseNode([
   return (JSON.stringify(x).includes("tool_arm") ? swapped : mirrored)(it);
 }));
 
+// Sneaking bends the body (sneak_body: 25 +- 5 degrees over the stride), and the arms with it: an arm
+// that aims or points is turned back, to hold as it does standing.
+const sneakBend = value("entityLimbSwing", { scale: 2 * 0.6662, fn: "cos", mul: -5, add: -25 });
+const levelArm = (arm: string, amount?: string): Obj => when(drv(arm, "X", (amount ? { mul: [sneakBend, amount] } : sneakBend) as Obj), "animator.sneakBent");
+
 // --- item use: eating, bow, shield; one node per active hand ---------------------------------------------
 function useNodes(): Record<string, Obj> {
   const nodes: Record<string, Obj> = {};
@@ -1128,22 +1151,25 @@ function useNodes(): Record<string, Obj> {
     nodes[`trident_${side}`] = poseNode([
       withSmoothing(drv(arm, "X", up(value("entityHeadPitch", { scale: 0.25, offset: -160 })), { space: "override" }), { [arm]: 2 }),
       withSmoothing(drv(fore, "X", "node.bringUp", { scale: -20, space: "override" }), { [fore]: 2 }),
+      levelArm(arm, "node.bringUp"),
     ], { define: raise(4) });
     nodes[`spyglass_${side}`] = poseNode([
-      withSmoothing(drv(arm, "X", up(value({ sub: ["entityHeadPitch", { if: ["entityIsSneaking", 15, 0] }] }, { offset: -110, min: -137.5 })),
-                        { space: "override" }), { [arm]: 1 }),
+      withSmoothing(drv(arm, "X", up(value("entityHeadPitch", { offset: -110, min: -137.5 })), { space: "override" }), { [arm]: 1 }),
       drv(arm, "Y", up(value("entityHeadYaw", { offset: -15 * h }))),
       withSmoothing(drv(fore, "X", null, { const: 0, space: "override" }), { [fore]: 1 }),
+      levelArm(arm, "node.bringUp"),
     ], { define: raise(1 / 0.35) });
     nodes[`horn_${side}`] = poseNode([
       withSmoothing(drv(arm, "X", up(value("entityHeadPitch", { min: -68.75, max: 68.75, clampFirst: true, offset: -70 })), { space: "override" }), { [arm]: 2 }),
       drv(arm, "Y", up(value("entityHeadYaw", { offset: -30 * h }))),
       withSmoothing(drv(fore, "X", "node.bringUp", { scale: -15, space: "override" }), { [fore]: 2 }),
+      levelArm(arm, "node.bringUp"),
     ], { define: raise(1 / 0.3) });
     nodes[`brush_${side}`] = poseNode([
       withSmoothing(drv(arm, "X", up(value("entityHeadPitch", { min: -20, max: 90, clampFirst: true, scale: 0.4, offset: -60 })), { space: "override" }), { [arm]: 2 }),
       drv(arm, "Y", up({ add: [value("entityHeadYaw", { offset: -10 * h }), value("entityItemUseTicks", { scale: 2 * Math.PI / 10, fn: "sin", mul: 15 })] })),
       withSmoothing(drv(fore, "X", "node.bringUp", { scale: -25, space: "override" }), { [fore]: 2 }),
+      levelArm(arm, "node.bringUp"),
     ], { define: raise(3) });
     nodes[`crossbow_${side}`] = poseNode([
       withSmoothing(drv(arm, "X", null, { const: degrees(-0.97079635), space: "override" }), { [arm]: 2 }),
@@ -1160,6 +1186,7 @@ function useNodes(): Record<string, Obj> {
       drv(other, "Y", "entityHeadYaw", { offset: degrees(0.6) * h }),
       withSmoothing(drv(fore, "X", null, { const: -5, space: "override" }), { [fore]: 2.5 }),
       withSmoothing(drv(otherFore, "X", null, { const: -20, space: "override" }), { [otherFore]: 2.5 }),
+      levelArm(arm), levelArm(other),
     ]);
     nodes[`spear_${side}`] = spearNode(side);
   }
@@ -1206,7 +1233,7 @@ const axeOrder = Object.keys(axeMoves);
 const axeMachine: Obj = {
   defaultOnEntry: "axe_idle",
   "@define": {
-    attacked: live(dec), combo: variable(0),
+    combo: variable(0),
     windUp: live({ smoothstep: [tAA, 0, 2.5] }), strike: live({ smoothstep: [tAA, 2.5, 5] }),
     strength: live({ sub: [1, { smoothstep: [tAA, 8, 14] }] }), lunge: live({ mul: ["machine.strike", "machine.strength"] }),
   },
@@ -1215,10 +1242,11 @@ const axeMachine: Obj = {
              body: { mul: [{ add: [{ mul: ["arg.windUp", "machine.windUp"] }, { mul: [{ sub: ["arg.strike", "arg.windUp"] }, "machine.strike"] }] }, "machine.strength"] } },
   },
   select: [
+    firstMove(axeOrder[0]),
     { when: AND(cmp(tAA, ">=", 14), cmp(tAA, "<", 60), onGroundOrJumping, state("entityIsSprinting"), NOT(state("entityIsInWater"))), then: "axe_stance_sprint" },
     { when: cmp(tAA, ">=", 14), then: "axe_idle" },
   ],
-  "@connections": axeOrder.map((n, k) => conn(n, AND("machine.attacked", cmp("machine.combo", "==", k)), [set("machine.combo", (k + 1) % axeOrder.length)])),
+  "@connections": nextMoves(axeOrder),
   nodes: {
     axe_idle: poseNode([], { on: { update: [comboReset] } }), axe_stance_sprint: axeStanceSprint,
     ...Object.fromEntries(Object.entries(axeMoves).map(([name, m]) => [name, axeNode(m)])),
@@ -1255,19 +1283,27 @@ const useBranches: Obj[] = useTypes.map(([base, typ]) => ({
   then: ["right", "left"].map((side) => ({ when: prop("activeHandSide", side.toUpperCase()), then: `${base}_${side}` })),
 }));
 const chargedCrossbow = (side: string): Obj => ({ "core:charged_crossbow_side": [side] });
-const crossbowAimBranch: Obj = {
-  when: AND(NOT(state("entityIsSwinging")), OR(chargedCrossbow("right"), chargedCrossbow("left"))),
-  then: ["right", "left"].map((side) => ({ when: chargedCrossbow(side), then: `crossbow_aim_${side}` })),
-};
+// A loaded crossbow is aimed by the hand it is in, the main hand first. One in the other hand waits for
+// the main hand's attacks: it isn't aimed until a combo is over. Rowing keeps both hands on the oars.
+const mainSide = (side: string) => (side === "left" ? state("entityIsLeftHanded") : NOT(state("entityIsLeftHanded")));
+const aimsMain = (side: string) => AND(chargedCrossbow(side), mainSide(side));
+const aimsOff = (side: string) => AND(chargedCrossbow(side), cmp(tAA, ">=", 20));
+const aimsCrossbow = AND(NOT(rowing), NOT(state("entityIsSwinging")), OR(aimsMain("right"), aimsMain("left"), aimsOff("right"), aimsOff("left")));
+const crossbowAim = (node: string): Obj => ({ when: aimsCrossbow, then: [
+  { when: aimsMain("right"), then: `${node}_right` },
+  { when: aimsMain("left"), then: `${node}_left` },
+  { when: chargedCrossbow("right"), then: `${node}_right` },
+  { then: `${node}_left` },
+] });
 const crawlAttack = (side: string) => ({ [side + "Arm"]: 1, [side + "ForeArm"]: 1, [side + "HeldItem"]: 1, body: 1.5 });
 const crawlMove = (name: string, side = "right", wrap = mirrored) => poseNode([wrap(clip(PL(name), { frame: tAA }, { smoothing: crawlAttack(side) }))]);
 function crawlCombo(rest: string, ticks: number, moves: Record<string, Obj>): Obj {
   const order = Object.keys(moves);
   return {
     defaultOnEntry: rest,
-    "@define": { attacked: live(dec), combo: variable(0) },
-    select: [{ when: cmp(tAA, ">=", ticks), then: rest }],
-    "@connections": order.map((n, k) => conn(n, AND("machine.attacked", cmp("machine.combo", "==", k)), [set("machine.combo", (k + 1) % order.length)])),
+    "@define": { combo: variable(0) },
+    select: [firstMove(order[0]), { when: cmp(tAA, ">=", ticks), then: rest }],
+    "@connections": nextMoves(order),
     nodes: { [rest]: poseNode([], { on: { update: [comboReset] } }), ...moves },
   };
 }
@@ -1279,7 +1315,7 @@ const crawlMachines: Record<string, Obj> = {
 };
 const crawlNodes: Record<string, Obj> = {
   crawl_stab: crawlMove("crawl_stab"),
-  crawl_tool: poseNode([swapped(alsoWhen(clip(PL("crawl_tool"), { frame: swingFrame }, { smoothing: crawlAttack("right") }), state("entityIsSwinging")))]),
+  crawl_tool: poseNode([mirrored(alsoWhen(clip(PL("crawl_tool"), { frame: swingFrame }, { smoothing: crawlAttack("right") }), state("entityIsSwinging")))]),
 };
 for (const side of ["right", "left"]) {
   const other = side === "right" ? "left" : "right";
@@ -1302,12 +1338,12 @@ for (const side of ["right", "left"]) {
 const crawlUse = (base: string): Obj => ({ then: ["right", "left"].map((side) => ({ when: prop("activeHandSide", side.toUpperCase()), then: `crawl_${base}_${side}` })) });
 const crawlBranch: Obj = { when: state("entityIsCrawling"), then: [
   ...useTypes.map(([base, typ]) => ({ when: prop("useActionType", typ), ...crawlUse(base) })),
-  { when: crossbowAimBranch.when, then: ["right", "left"].map((side) => ({ when: chargedCrossbow(side), then: `crawl_crossbow_aim_${side}` })) },
+  crossbowAim("crawl_crossbow_aim"),
   { when: prop("attackActionType", "SWORD"), then: "crawl_sword" },
-  { when: prop("attackActionType", "AXE"), then: "crawl_axe" },
+  { when: AND(prop("attackActionType", "AXE"), NOT(mining)), then: "crawl_axe" },
   { when: prop("attackActionType", "FISTS"), then: "crawl_fists" },
+  { when: AND(prop("attackActionType", "STAB"), NOT(mining)), then: [{ when: cmp(tAA, "<", CRAWL_STAB_TICKS), then: "crawl_stab" }, { then: "idle" }] },
   { when: prop("attackActionType", "TOOL"), then: "crawl_tool" },
-  { when: AND(prop("attackActionType", "STAB"), cmp(tAA, "<", CRAWL_STAB_TICKS)), then: "crawl_stab" },
   { then: "idle" },
 ] };
 const attackBranch: Obj = {
@@ -1315,9 +1351,10 @@ const attackBranch: Obj = {
     // a fresh SwordAction or PunchingAction starts its count over: the machine's state does on entry
     { when: prop("attackActionType", "SWORD"), then: "sword" },
     { when: prop("attackActionType", "FISTS"), then: "fists" },
+    // before the tools, which mobends:attack_action takes an axe and a trident for as well
+    { when: AND(prop("attackActionType", "AXE"), NOT(mining)), then: "axe" },
+    { when: AND(prop("attackActionType", "STAB"), NOT(mining)), then: "stab" },
     { when: prop("attackActionType", "TOOL"), then: [{ when: AND(rowing, NOT(state("entityIsSwinging"))), then: "idle", transitionDuration: 5 }, { then: "tool" }] },
-    { when: prop("attackActionType", "AXE"), then: "axe" },
-    { when: prop("attackActionType", "STAB"), then: "stab" },
   ],
 };
 const slashOrder = ["slash_up", "slash_down", "slash_inward", "slash_outward", "slash_whirl"];
@@ -1326,18 +1363,19 @@ const slashOrder = ["slash_up", "slash_down", "slash_inward", "slash_outward", "
 // starts over.
 const canSpin = "animator.canSpinAttack";
 const slashByCombo = [
-  ...slashOrder.map((n, k) => conn(n, AND("machine.attacked", cmp("machine.combo", "==", k), ...(k === 4 ? [canSpin] : [])), [set("machine.combo", (k + 1) % 5)])),
-  conn(slashOrder[0], AND("machine.attacked", cmp("machine.combo", "==", 4), NOT(canSpin)), [set("machine.combo", 1)]),
+  ...slashOrder.map((n, k) => conn(n, AND(attacked, cmp("machine.combo", "==", k), ...(k === 4 ? [canSpin] : [])), [set("machine.combo", (k + 1) % 5)])).slice(1),
+  conn(slashOrder[0], AND(attacked, cmp("machine.combo", "==", 4), NOT(canSpin)), [set("machine.combo", 1)]),
 ];
-const punchConns = [conn("punch_right", AND("machine.attacked", cmp("machine.fist", "==", 0)), [set("machine.fist", 1)]),
-                    conn("punch_left", AND("machine.attacked", cmp("machine.fist", "==", 1)), [set("machine.fist", 0)])];
+const punchConns = [conn("punch_right", AND(attacked, cmp("machine.fist", "==", 0)), [set("machine.fist", 1)]),
+                    conn("punch_left", AND(attacked, cmp("machine.fist", "==", 1)), [set("machine.fist", 0)])];
 
 // No move plays until the next attack; the stance while in its window. A slash isn't in the
 // selector, which chooses nothing for ten ticks after an attack, so it plays until then.
 const swordMachine: Obj = {
   defaultOnEntry: "sword_idle",
-  "@define": { attacked: live(dec), combo: variable(0) },
+  "@define": { combo: variable(0) },
   select: [
+    firstMove(slashOrder[0]),
     { when: AND(rowing, cmp(tAA, ">=", 10)), then: "sword_idle", transitionDuration: 5 },
     { when: stanceSprintCond, then: "stance_sprint" },
     { when: stanceStillCond, then: "stance" },
@@ -1349,7 +1387,7 @@ const swordMachine: Obj = {
 // A fresh PunchingAction starts with the left fist; after a punch the guard, then the fists rest.
 const fistsMachine: Obj = {
   defaultOnEntry: "punch_left",
-  "@define": { attacked: live(dec), fist: variable(0) },
+  "@define": { fist: variable(0) },
   select: [
     { when: AND(rowing, cmp(tAA, ">=", 10)), then: "fists_idle", transitionDuration: 5 },
     { when: AND(cmp(tAA, ">=", 10), cmp(tAA, "<", 60)), then: "fist_guard" },
@@ -1360,7 +1398,7 @@ const fistsMachine: Obj = {
 };
 
 const actionLayer: Obj = { "@when": NOT(state("entityIsSleeping")), "@fade": 2, defaultOnEntry: "idle",
-                           select: [crawlBranch, ...useBranches, crossbowAimBranch, attackBranch],
+                           select: [crawlBranch, ...useBranches, crossbowAim("crossbow_aim"), attackBranch],
                            nodes: { idle: poseNode([]), tool, stab, ...useNodes(), ...crawlNodes },
                            machines: { sword: swordMachine, fists: fistsMachine, axe: axeMachine, ...crawlMachines },
                            // a left-handed player plays the hand-dependent items as their mirror image
@@ -1375,13 +1413,15 @@ const groundAction = OR("animator.standing", "animator.walking", "animator.sprin
 // knees (split at half, hinged at the front) sit under it; the soles are 1.9 to the side.
 const playerLeg = (upper: string, lower: string, side: number): Obj =>
   ({ upper, lower, hip: [0, 12, 0], knee: [0, 6, -2], foot: [1.9 * side, 6, 2] });
+// Aiming an item other than the bow (entityIsDrawingBow), from loading a crossbow to holding it aimed.
+const aiming = OR(...["TRIDENT", "SPYGLASS", "HORN", "BRUSH", "CROSSBOW", "SPEAR"].map((typ) => prop("useActionType", typ)), aimsCrossbow);
 // The sword's stance, as the action layer takes it: on its feet too, wider apart.
 const inStance = AND(prop("attackActionType", "SWORD"), stanceStillCond);
 // Standing still on the ground, not sneaking (the sneak poses the legs), well after an attack or in
 // the sword's stance (the slashes, the punches and the fist guard pose the legs and turn the whole
-// model, and a swing turns vanilla's body to the head), not aiming a bow (the arms aim from the
-// body), and once a landing's kneel is over (it lowers the whole model).
-const onFeet = AND("animator.standing", NOT(state("entityIsSneaking")), OR(cmp(tAA, ">=", 60), inStance), NOT(state("entityIsDrawingBow")),
+// model, and a swing turns vanilla's body to the head), not aiming a bow or another item (the arms
+// aim from the body), and once a landing's kneel is over (it lowers the whole model).
+const onFeet = AND("animator.standing", NOT(state("entityIsSneaking")), OR(cmp(tAA, ">=", 60), inStance), NOT(state("entityIsDrawingBow")), NOT(aiming),
                    cmp("entityTicksAfterTouchdown", ">=", 6.666666666666667));
 const plantedLayer: Obj = {
   "@comment": "The player stands on its feet as the villager and the zombie do: while it stands still (see onFeet), and in the sword's stance, its feet wider apart, core:step_turn plants them in the world and turns the body only as far as they have stepped. It walks, runs and does the rest by its clips, the driver off; it comes back on at once when the player stands, each foot planted where the legs are drawn (placeFromPose), a foot further than finishDrift from its place stepping back under the body; it goes off over two ticks as the player sets off, and at once otherwise (an attack, the sneak, a bow), whatever comes next smoothing the legs and the whole model from where the driver drew them. RenderPlayer draws the model at 0.9375 of its size, so a block is 16 / 0.9375 model units. The head keeps looking where the player looks.",
@@ -1430,15 +1470,18 @@ const player: Obj = {
   formatVersion: 2,
   "@define": { jumping: live(jumping), bounced: live(bounced), standing: live(chooses(playerSelect, "stand")),
                walking: live(chooses(playerSelect, "walk")), sprinting: live(chooses(playerSelect, "sprint")),
-               ...elytraFlyingDefinition,
+               ...elytraFlyingDefinition, ...attackDefinitions,
+               // the sneaking layer bends the body
+               sneakBent: live(AND(state("entityIsSneaking"), groundAction)),
                // unless the player turned it off, is riding, or flies with an elytra
                canSpinAttack: live(AND("option.spinAttack", NOT(state("entityIsRiding")), NOT(elytraFlying))) },
+  "@on": { update: attackUpdate },
   layers: [
     // item rotations are reset every frame before the layers run, easing back once a layer above lets go
     { defaultOnEntry: "reset", nodes: { reset: poseNode([clip(PL("reset_items"), {}, { smoothing: { rightHeldItem: 3.33, leftHeldItem: 3.33 } })]) } },
     { select: playerSelect, nodes },
     // sneaking overlay on the ground states
-    { "@when": AND(state("entityIsSneaking"), groundAction), "@fade": 2, defaultOnEntry: "sneak", nodes: { sneak: poseNode([
+    { "@when": "animator.sneakBent", "@fade": 2, defaultOnEntry: "sneak", nodes: { sneak: poseNode([
           clip(PL("sneak_base"), { frame: limbFrame }, { smoothing: { rightLeg: 1, leftLeg: 1, rightArm: 1.25, leftArm: 1.25, root: [null, 1.67, null], center: 3.33 }, vectorModes: { root: "retarget", center: "slide" } }),
           clip(PL("sneak_forelegs"), { frame: limbFrame }, { smoothing: { leftForeLeg: 3.33, rightForeLeg: 3.33 } }),
           clip(PL("sneak_swing"), { frame: limbFrame, weight: "entityLimbSwingAmount" }, { space: "post" }),
@@ -1599,11 +1642,12 @@ for (const name of Object.keys(crawlMachines)) delete skeletonActions.machines[n
 // Only players whirl: the skeleton's combo is the first four slashes, starting over after the fourth.
 const skeletonSword = skeletonActions.machines.sword;
 delete skeletonSword.nodes.slash_whirl;
-skeletonSword["@connections"] = slashOrder.slice(0, 4).map((n, k) =>
-  conn(n, AND("machine.attacked", cmp("machine.combo", "==", k)), [set("machine.combo", (k + 1) % 4)]));
+skeletonSword["@connections"] = nextMoves(slashOrder.slice(0, 4));
 skeleton.layers.push(skeletonActions);
-// the action layer reads animator.elytraFlying (a skeleton never flies, but its tool swing asks)
-skeleton["@define"] = { ...elytraFlyingDefinition };
+// the action layer reads animator.elytraFlying and animator.sneakBent (a skeleton never flies nor
+// sneaks, but its tool swing and its aiming ask)
+skeleton["@define"] = { ...elytraFlyingDefinition, ...attackDefinitions, sneakBent: live(false) };
+skeleton["@on"] = { update: attackUpdate };
 
 // --- the skeleton standing on its feet: core:step_turn while it stands still -------------------------
 // ModelSkeleton's legs are 2 wide and turn where vanilla's do, 2 to the side of the middle; their
@@ -1611,9 +1655,9 @@ skeleton["@define"] = { ...elytraFlyingDefinition };
 const skeletonLeg = (upper: string, lower: string, side: number): Obj =>
   ({ upper, lower, hip: [2 * side, 12, 0], knee: [0, 6, -1], foot: [0, 6, 1] });
 // Standing still on the ground, well after an attack (the slashes and the punches pose the legs and
-// turn the whole model), not aiming a bow (the arms aim from the body, which would lag the head),
+// turn the whole model), not aiming a bow or another item (the arms aim from the body, which would lag the head),
 // and once a landing's kneel is over (it lowers the whole model).
-const skeletonOnFeet = AND("animator.standing", cmp(tAA, ">=", 60), NOT(state("entityIsDrawingBow")),
+const skeletonOnFeet = AND("animator.standing", cmp(tAA, ">=", 60), NOT(state("entityIsDrawingBow")), NOT(aiming),
                            cmp("entityTicksAfterTouchdown", ">=", 6.666666666666667));
 skeleton.layers.push({
   "@comment": "The skeleton stands on its feet as the player and the zombie do, lightly: while it stands still (see onFeet), core:step_turn plants them in the world and turns the body only as far as they have stepped, in quick steps. It walks, strafes and attacks by its clips, the driver off; it comes back on at once when the skeleton stands, each foot planted where the legs are drawn (placeFromPose), a foot further than finishDrift from its place stepping back under the body; it goes off over two ticks as the skeleton sets off, and at once otherwise (an attack, a bow). The head keeps looking where the skeleton looks.",
