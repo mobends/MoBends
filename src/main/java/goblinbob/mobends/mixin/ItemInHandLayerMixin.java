@@ -3,12 +3,15 @@ package goblinbob.mobends.mixin;
 //? if >=26.1 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.mojang.blaze3d.vertex.PoseStack;
 import goblinbob.mobends.core.client.BendsLayers;
 import goblinbob.mobends.core.client.BentRenderState;
 import goblinbob.mobends.core.definition.DefinedEntityData;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,10 +24,22 @@ public abstract class ItemInHandLayerMixin {
         method = "submitArmWithItem",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/ArmedModel;translateToHand(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;)V")
     )
-    private void mobends$toBentHand(ArmedModel<?> model, EntityRenderState state, HumanoidArm arm, PoseStack poseStack, Operation<Void> original) {
+    private void mobends$toBentHand(ArmedModel<?> model, EntityRenderState state, HumanoidArm arm, PoseStack poseStack, Operation<Void> original,
+                                    @Share("bentHand") LocalBooleanRef bentHand) {
         DefinedEntityData<?> bent = state instanceof BentRenderState bentState ? bentState.mobends$bent() : null;
-        if (bent == null || !BendsLayers.translateToHand(bent.getEntity(), arm, poseStack)) {
+        bentHand.set(bent != null && BendsLayers.translateToHand(bent.getEntity(), arm, poseStack));
+        if (!bentHand.get()) {
             original.call(model, state, arm, poseStack);
+        }
+    }
+
+    @WrapOperation(
+        method = "submitArmWithItem",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/effects/SpearAnimations;thirdPersonAttackItem(Lnet/minecraft/client/renderer/entity/state/ArmedEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V")
+    )
+    private void mobends$skipVanillaStab(ArmedEntityRenderState state, PoseStack poseStack, Operation<Void> original, @Share("bentHand") LocalBooleanRef bentHand) {
+        if (!bentHand.get()) {
+            original.call(state, poseStack);
         }
     }
 }

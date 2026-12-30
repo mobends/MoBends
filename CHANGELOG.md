@@ -5,6 +5,7 @@
 ### Added
 
 - Added boat and raft rowing animations.
+- Added player crawling animations.
 - Type and extension files can say which Minecraft versions they're for, with `@when`
   (`{"core:minecraft_version": [">=", "1.10"]}`): on the others the file is left out as if it
   weren't there.
@@ -25,12 +26,17 @@
   above can bend that pose further, and it fades in and out like any other pose. It carries the
   vanilla parts' rotations, offsets and scales, and the entity's own turn (a swimming body's tilt)
   through `root`, so that fades and smooths as `root` does. On 1.20.1, 1.21.1 and 26.3.
+- Poses for the trident, spyglass, goat horn, brush and crossbow. Drowned raise their tridents.
+- An axe combo and a stab for the trident and spear.
+- Players, zombies and zombified piglins hold their spear out while charging with it.
+- New use and attack actions and crossbow operations for packs.
 
 ### Changed
 
 - Every sword swing now starts the combo's next hit. Before, a swing within 6 ticks of the last
   one continued the current hit. Model definitions no longer take `attackComboTicks`, and a
   definition that still sets it loads with the key ignored.
+- Weapons stay held out while sprint-jumping.
 - Settings has a switch for each Mo' Bends type. Turn off a pack's type and the next matching
   type takes over. If none matches, the mob stays vanilla. Search by mob name or type id.
 - Husks, drowned, cave spiders and glow squid have their own switches, on by default. An extension
