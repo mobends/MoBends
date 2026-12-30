@@ -315,6 +315,59 @@ and the model can't be built. No built-in definition does it yet, but a pack's t
 
 [#505]: https://github.com/mobends/MoBends/pull/505
 
+### [#525], [#560]: The axe combo, the stance in a sprint jump, and the poses for later items
+
+[#525] added these on `main` and [#560] fixed them, so take both at once. What 1.8.9 gets:
+
+- An axe has a combo of three moves, for players and skeletons. Mining with it swings it as a tool.
+- The sword stays held out through a sprint jump, but not into water.
+
+The rest (trident, spear, crossbow, spyglass, horn, brush, crawling) is for things 1.8.9 doesn't have.
+Its nodes are in the same animators though, so everything they name has to be known here for the
+player's, the skeleton's, the zombie's and the zombie pigman's to load. [#560]'s fixes for the off
+hand, left-handed players and the elytra need nothing here, nor does `ItemActions.getItemUseAction`.
+
+Needs the first `core` release after 2.0.0-alpha.4: those four animators have `core:vanilla_pose`
+nodes. They can go in the same copy as [#506]'s, from the later commit. That copy also brings [#522]'s
+`models/skeleton.json`, whose `entity` is a list: it loads once [#556] is merged.
+
+- [ ] Copy the shared assets from `main` at [#560]'s commit or later (`misc/shared-assets.sh copy
+      <commit>`), and take `animation-lab/tools/gen_animators.ts` from the same commit.
+- [ ] In the same pull request, make what the animators name known. Any copy from [#524]'s commit
+      (`1f839379`) on needs the rowing ones, and from [#525]'s (`251d93cc`) on the others:
+  - `mobends:use_action` takes `trident`, `spyglass`, `horn`, `brush`, `crossbow` and `spear`
+    (`UseActionType`). No item is used that way here, unless the config says so.
+  - `mobends:attack_action` takes `axe` and `stab` (`AttackActionType`). An `ItemAxe` is `AXE`; `STAB`
+    is for the config only. `tool` holds for both too, or the Legacy pack and packs from before [#525]
+    stop swinging axes.
+  - `entityIsCrawling`, always false: in `EntityData`, and in `EntityBuiltIns`' list.
+  - `core:charged_crossbow_side` (`left` or `right`), always false, and `core:crossbow_charge_time`, a
+    number above 0.
+  - `mobends:rowing` (`any`, `boat` or `raft`), always false, and `mobends:oar_reach` (a number) and
+    `mobends:oar_grip` (a side, then an axis; a double), always 0, until [#524]'s rowing is ported.
+- [ ] Take the rows of `misc/kumo-format.md` for these operations and `entityIsCrawling` from `main`,
+      saying which never hold here. Mention in CHANGELOG.md the axe combo, the stance and that
+      `tool` still holds for axes.
+- [ ] In the lab, add an `ItemAxe` stub and let `ScriptedEntity` start a swing over once it's halfway, as
+      mining does (`main`'s condition on `in.attack`). Port from `ItemPosesTest`
+      `theAxeComboChopsThreeWaysInTurn`, `aSprintJumpAfterASlashKeepsTheSwordHeldOut`,
+      `sprintingIntoWaterDropsTheSwordsStance` and the axe's half of
+      `miningWithAnAxeOrATridentSwingsItAsATool`, and from `LegacyPackTest` the axe's half of
+      `axesAndTridentsSwingAsTools`.
+- [ ] Run the animation lab. These two move no goldens: I tried it here with `main`'s `core` and
+      animators. Next to the ones listed under [#506], the iron golem's `climb_given_up` (6.8°) and
+      `climb_ledge` (2.7°) move too. That's [#524]'s change in `core`, and `main` re-recorded them.
+- [ ] Check in the game: hit a mob with an axe three times, hold attack on obsidian with it, slash and then
+      sprint-jump, and sprint into water. A skeleton with an axe has the combo too
+      (`/summon Skeleton ~ ~ ~ {Equipment:[{id:"minecraft:iron_axe",Count:1b},{},{},{},{}]}`).
+
+[#506]: https://github.com/mobends/MoBends/pull/506
+[#522]: https://github.com/mobends/MoBends/pull/522
+[#524]: https://github.com/mobends/MoBends/pull/524
+[#525]: https://github.com/mobends/MoBends/pull/525
+[#556]: https://github.com/mobends/MoBends/pull/556
+[#560]: https://github.com/mobends/MoBends/pull/560
+
 ## Other tasks
 
 - [ ] Make `field` resolve every vanilla field in production. The generated accessors
