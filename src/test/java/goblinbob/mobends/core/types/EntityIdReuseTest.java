@@ -40,8 +40,8 @@ public class EntityIdReuseTest
     @Test
     public void anEntityReusingAZombiesIdIsNotAnimatedAsAZombie() throws Exception
     {
-        EntityBender<EntityZombie> zombieBender = new DefaultEntityBender<>("mobends", "zombie", "entity.Zombie.name",
-                EntityZombie.class, entity -> null, () -> null, allocate(StubRenderer.class));
+        EntityBender<EntityZombie> zombieBender = new DefaultEntityBender<>("mobends:zombie", "entity.Zombie.name",
+                entity -> null, () -> null, allocate(StubRenderer.class));
         zombieBender.setAnimate(true);
         useOnlyATypeOf(zombieBender);
 
@@ -58,11 +58,7 @@ public class EntityIdReuseTest
         assertNull(EntityBenderRegistry.instance.getForEntity(notAZombie));
     }
 
-    /**
-     * One type, as a type file with this bender as its model and no selector makes it: it holds for
-     * every entity, so only the model's class keeps it off the others. Without the type files
-     * (which need the game).
-     */
+    /** One type, as the zombie's type file makes it, without the type files and the registry (which need the game). */
     @SuppressWarnings("unchecked")
     private static void useOnlyATypeOf(EntityBender<?> bender) throws Exception
     {
@@ -74,7 +70,7 @@ public class EntityIdReuseTest
         typesField.setAccessible(true);
         Map<String, EntityType> types = (Map<String, EntityType>) typesField.get(registry);
         types.clear();
-        EntityType type = new EntityType(bender.getKey(), "test", null, 0, bender, false, null, OptionSet.EMPTY);
+        EntityType type = new EntityType(bender.getKey(), "test", entity -> entity instanceof EntityZombie, 1, bender, false, null, OptionSet.EMPTY);
         types.put(type.getId(), type);
         EntityBenderRegistry.instance.clearCache();
     }

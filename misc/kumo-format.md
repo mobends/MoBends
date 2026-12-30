@@ -1058,7 +1058,6 @@ From the definition the mod builds the data class (`DefinedEntityData`), the mut
 ```json
 {
   "formatVersion": 2,
-  "entity": "net.minecraft.entity.passive.EntityCow",
   "model": "net.minecraft.client.model.ModelQuadruped",
   "animator": "mobends:bends/animators/quadruped.json",
   "childScale": 0.5,
@@ -1085,8 +1084,9 @@ The chicken's definition also declares the values its animator reads, over the e
 |---|---|
 | `formatVersion` | `2` (the index, `{"formatVersion": 2, "models": [...]}`, has one too) |
 | `extends` | another model definition (`mobends:bends/models/zombie.json`) this one is, with its own on top: a bone of the same name replaces the other's where it stands and new ones come after; `@define` adds names (declaring one the other declares is an error); each `@on` list runs the other's statements first; `components`, `layers`, `childBones`, `smoothing`, `renderer` and `options` merge key by key; anything else is its own if it has it. The zombie villager and the zombie pigman extend the zombie. A chain with a resource pack's file in it is untrusted |
-| `entity` | the entity class; `model` (optional) restricts mutation to that model class and its subclasses |
-| `animator` | the animator asset; `key` / `unlocalizedName` override the registry's |
+| `model` | optional: only models of this class and its subclasses are bent; an entity drawn with another model stays vanilla. Without it, any model is bent |
+| `animator` | the animator asset |
+| `key`, `unlocalizedName` | optional: `key` names the model's key, in place of its file's path (see *Model keys*); `unlocalizedName` is the translation key of its name in the Mo' Bends menu, in place of the mob's own name |
 | `bones[].vanilla` | the vanilla part the bone takes over: `field` is the model's field by its development (MCP) name (see *Field names* below), `element` its index for array fields, `index` an optional fallback position in the model's box list (creation order). Every field or array slot that holds the part is replaced, found by identity. |
 | `bones[].parent` | renders the bone inside another one; `position` is then relative to the parent. A stand-in takes the vanilla slot: it draws nothing, but what vanilla does through the field reaches the bone (its visibility, such as a player's skin-part toggles, and `postRender`, where vanilla attaches held items and hats) |
 | `bones[].inheritRotation` | `false`: the bone sits where its parent puts it, but doesn't turn with it: its rotation is relative to the model (the whole entity), not to the parent. A biped's head, which looks where the entity looks however the body bends: a `pre` rotation of it turns it about the model's axes. Only for a bone with a `parent`; default `true` |
@@ -1120,8 +1120,7 @@ untrusted animator may set its state, never a trusted one's.
 The player, the zombie, the skeleton, the zombie villager, the zombie pigman, the squid, the
 spider and the wolf are model definitions too (`player`, `zombie`, `skeleton`, `zombie_villager`,
 `pig_zombie`, `squid`, `spider`, `wolf`), each given by a type file as the others are. The
-zombie's type also names the husk and the spider's the cave spider, whose classes their
-definitions accept. Their bodies bend at the hips, their limbs at elbows and knees (the
+zombie's type also names the husk and the spider's the cave spider. Their bodies bend at the hips, their limbs at elbows and knees (the
 player's sleeves and trousers ride them), and they declare the components, layers, renderer
 settings and entity values their animators and layers use (the zombie's animation set and
 walking style, the squid's tentacle phase, the spider's crawl). The squid's tentacles are cut
@@ -1196,21 +1195,23 @@ Java addon is needed unless it brings its own operations or drivers.
 | `animator` | optional: the animator asset. Absent: the model's own animator |
 | `options` | optional: options the user sets in the Mo' Bends menu, which the type's animator reads as `option.x`, besides its model definition's (see *Options*) |
 
-A type applies to an entity only if its model fits the entity's class (the definition's
-`entity`, a class and its subclasses): a type never gives its model to another mob, whatever its
-selector says. A `vanilla` type fits any entity. Which entities get a model is the selector's to
-say: a definition for `EntityZombie` accepts the husk, and Mo' Bends' zombie type names it
-(`{"core:entity_type": ["minecraft:zombie", "minecraft:husk"]}`). Another mod's subclass of a
-vanilla mob bends only if a type names it. To give a mob another model, a pack replaces its type
-(the same id) or adds one that takes precedence.
+Which entities get a model is the selector's alone to say: a model definition doesn't name the
+entities it's for (one that still sets `entity` loads with the key ignored). Another mod's subclass of a
+vanilla mob bends only if a type names it. Give a type a selector its model fits: an entity it
+holds for whose renderer draws another model than the definition's `model` stays vanilla, even if
+another type also holds for it, and one without the fields the definition's `@define` reads isn't
+animated (an error says so). To give a mob another model, a pack replaces its type (the same id) or
+adds one that takes precedence.
 
-**Model keys.** A model a type file names by path gets a **key**, a resource location: the
-definition's namespace, and its `key` or else the entity's id (`mobends:player`, `mobends:zombie`,
-`mobends:cow`; an entity of another mod than Minecraft keeps its namespace in the path,
-`mobends:othermod/beast`). Another type names it by that key, whichever pack's type file named it
-by path, read before or after its own: every type file is read, and every model one names by path
-made, before any key is looked up. Mo' Bends gives each of its types its model's key as id, so
-extensions, ranks, switches and options name a mob the same way.
+**Model keys.** A model a type file names by path gets a **key**: the definition's namespace, and
+its `key` or else the path of its file in `bends/models/` (`mobends:bends/models/zombie.json` is
+`mobends:zombie`, `yourmod:bends/models/sea/crab.json` is `yourmod:sea/crab`). Another type names it
+by that key, whichever pack's type file named it by path, read before or after its own: every type
+file is read, and every model one names by path made, before any key is looked up.
+
+The Mo' Bends menu has one row per model. It shows the first mob this version has that the
+`core:entity_type` (outside a `not`) of the type that brought the model names, or else one of another
+type with the model.
 
 ## Selectors
 
@@ -1321,8 +1322,9 @@ decides what resource packs may do, and sends it to every client with Mo' Bends 
   types or extensions declare options. It lists them with where they come from and their
   default; a change applies at once and is stored in the client config (`Options`); *Reset* puts
   every one back to its default.
-* **On/off.** The existing per-bender switch (`Animated`) decides whether the chosen type animates
-  at all. When the winning type's bender is off, the entity is rendered vanilla.
+* **On/off.** The existing per-bender switch (`Animated`, saved by the id of the type that brought
+  the model) decides whether the chosen type animates at all. When the winning type's bender is off,
+  the entity is rendered vanilla.
 
 ## Extensions
 
@@ -1344,7 +1346,7 @@ own animation and with other packs' extensions. Extension files are found like t
 |---|---|
 | `formatVersion` | `2` |
 | `id` | identifies the extension (ranks are stored by it); two with one id: the one from the higher-priority pack wins, with a warning (as for types) |
-| `type` | the id of the type it extends, a type file's `id`; Mo' Bends' are their models' keys (`mobends:player`, `mobends:zombie`, ...) |
+| `type` | the id of the type it extends, a type file's `id` (`mobends:player`, `mobends:zombie`, ...) |
 | `animator` | an animator whose layers go on top of the type's animator (or, for a type without one, its model's) |
 | `options` | optional: options the user sets in the Mo' Bends menu, which only the extension's animator reads as `option.x` (see *Options*) |
 

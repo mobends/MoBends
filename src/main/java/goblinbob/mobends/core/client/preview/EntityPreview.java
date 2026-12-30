@@ -1,5 +1,6 @@
 package goblinbob.mobends.core.client.preview;
 
+import goblinbob.mobends.core.compat.EntityIds;
 import goblinbob.mobends.core.compat.RenderPartialTicks;
 import goblinbob.mobends.core.compat.Living;
 import goblinbob.mobends.core.Core;
@@ -22,13 +23,12 @@ import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nullable;
-import java.lang.reflect.Modifier;
 import java.util.function.Consumer;
 
 /**
- * A bender's mob, animated in a frame of the Settings window: an entity of the bender's class (the
- * player's own copy for players) standing in a {@link PreviewWorld}, drawn orthographically from
- * three quarters above and fit to the frame by its hitbox. It idles, or walks in place while
+ * A bender's mob, animated in a frame of the Settings window: the one that stands for the bender
+ * (see {@link EntityBender#getMob}; the player's own copy for players), standing in a
+ * {@link PreviewWorld}, drawn orthographically from three quarters above and fit to the frame by its hitbox. It idles, or walks in place while
  * {@link #tick(boolean) asked to}, and carries an arm swing through when made to swing. A mob that
  * can't be made or drawn shows its spawn egg instead.
  */
@@ -135,7 +135,7 @@ public class EntityPreview
             entity = world != null ? make(world) : null;
             if (entity == null)
             {
-                fallbackIcon = spawnEggOf(bender.entityClass);
+                fallbackIcon = spawnEggOf(bender.getMob());
             }
         }
 
@@ -153,7 +153,7 @@ public class EntityPreview
                 Core.LOG.warning("Unable to draw the preview of " + bender.getKey() + ": " + e);
                 world.remove(entity);
                 entity = null;
-                fallbackIcon = spawnEggOf(bender.entityClass);
+                fallbackIcon = spawnEggOf(bender.getMob());
                 // The render stopped halfway: what it pushed is left on the stack.
                 while (GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH) > matrixDepth)
                 {
@@ -248,13 +248,13 @@ public class EntityPreview
     {
         try
         {
-            final EntityLivingBase made = construct(world, bender.entityClass);
+            final ResourceLocation mob = bender.getMob();
+            final EntityLivingBase made = mob == null ? null : construct(world, mob);
             if (made == null)
             {
-                Core.LOG.warning("Unable to preview " + bender.getKey() + ": no entity of " + bender.entityClass.getName() + " can be made.");
+                Core.LOG.warning("Unable to preview " + bender.getKey() + ": " + (mob == null ? "its types name no mob this version has." : "no " + mob + " can be made."));
                 return null;
             }
-            bender.preparePreview(made);
             world.register(made, bender);
             setUp.accept(made);
             return made;
@@ -267,45 +267,28 @@ public class EntityPreview
     }
 
     @Nullable
-    private static EntityLivingBase construct(PreviewWorld world, Class<? extends EntityLivingBase> entityClass) throws ReflectiveOperationException
+    private static EntityLivingBase construct(PreviewWorld world, ResourceLocation mob) throws ReflectiveOperationException
     {
-        if (EntityPlayer.class.isAssignableFrom(entityClass) && entityClass.isAssignableFrom(EntityOtherPlayerMP.class))
+        if (EntityIds.PLAYER.equals(mob))
         {
             final EntityPlayer player = Minecraft.getMinecraft().thePlayer;
             return player == null ? null : new PreviewPlayer(world, player);
         }
-
-        final Class<? extends EntityLivingBase> concrete = concreteClassOf(entityClass);
-        return concrete == null ? null : concrete.getConstructor(World.class).newInstance(world);
-    }
-
-    /**
-     * The class itself if entities of it can be made, else the first registered entity class
-     * extending it. Null if there is none.
-     */
-    @Nullable
-    @SuppressWarnings("unchecked")
-    public static <E extends EntityLivingBase> Class<? extends E> concreteClassOf(Class<E> entityClass)
-    {
-        if (!Modifier.isAbstract(entityClass.getModifiers()) && !entityClass.isInterface())
+        final Class<? extends Entity> type = EntityIds.classOf(mob);
+        if (type == null)
         {
-            return entityClass;
+            return null;
         }
-        for (Class<? extends Entity> registered : EntityList.classToStringMapping.keySet())
-        {
-            if (entityClass.isAssignableFrom(registered) && !Modifier.isAbstract(registered.getModifiers()))
-            {
-                return (Class<? extends E>) registered;
-            }
-        }
-        return null;
+        final EntityLivingBase made = (EntityLivingBase) type.getConstructor(World.class).newInstance(world);
+        EntityIds.makeVariant(mob, made);
+        return made;
     }
 
     @Nullable
-    private static ItemStack spawnEggOf(Class<? extends EntityLivingBase> entityClass)
+    private static ItemStack spawnEggOf(@Nullable ResourceLocation mob)
     {
-        final Class<? extends EntityLivingBase> concrete = concreteClassOf(entityClass);
-        final String name = concrete == null ? null : EntityList.classToStringMapping.get(concrete);
+        final Class<? extends Entity> type = mob == null ? null : EntityIds.classOf(mob);
+        final String name = type == null ? null : EntityList.classToStringMapping.get(type);
         if (name == null || !EntityList.isStringValidEntityName(name))
         {
             return null;

@@ -83,7 +83,7 @@ public class CoreClientConfig extends CoreConfig
     {
         for (EntityBender<?> entityBender : EntityBenderRegistry.instance.getRegistered())
         {
-            configuration.get(CATEGORY_ANIMATED, entityBender.getKey(), true).setValue(entityBender.isAnimated());
+            configuration.get(CATEGORY_ANIMATED, entityBender.getTypeId(), true).setValue(entityBender.isAnimated());
         }
 
         configuration.save();
@@ -92,15 +92,17 @@ public class CoreClientConfig extends CoreConfig
     public boolean isEntityAnimated(EntityBender<?> bender)
     {
         ConfigCategory animated = configuration.getCategory(CATEGORY_ANIMATED);
+        String id = bender.getTypeId();
+        String legacyKey = bender.getLegacyKey();
         // Settings saved before 2.0 are under the old key; carried over once.
-        if (!animated.containsKey(bender.getKey()) && animated.containsKey(bender.getLegacyKey()))
+        if (legacyKey != null && !animated.containsKey(id) && animated.containsKey(legacyKey))
         {
-            boolean value = animated.get(bender.getLegacyKey()).getBoolean(true);
-            animated.remove(bender.getLegacyKey());
-            configuration.get(CATEGORY_ANIMATED, bender.getKey(), true).set(value);
+            boolean value = animated.get(legacyKey).getBoolean(true);
+            animated.remove(legacyKey);
+            configuration.get(CATEGORY_ANIMATED, id, true).set(value);
             return value;
         }
-        return configuration.get(CATEGORY_ANIMATED, bender.getKey(), true).getBoolean();
+        return configuration.get(CATEGORY_ANIMATED, id, true).getBoolean();
     }
 
     public int getTypeRank(String typeId)

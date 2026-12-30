@@ -38,6 +38,8 @@ key.categories.mobends=Mo' Bends
 key.mobends.menu=Mo' Bends Menu
 
 mobends.player=Player
+mobends.mob.zombie_villager=Zombie Villager
+mobends.mob.wither_skeleton=Wither Skeleton
 
 mobends.config.show_arrow_trails=Show Arrow Trails
 mobends.config.show_arrow_trails.tooltip=If true, arrow trails will be shown

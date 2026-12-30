@@ -1,9 +1,6 @@
 package goblinbob.mobends.lab;
 
 import goblinbob.mobends.core.compat.EntityIds;
-import goblinbob.mobends.core.compat.SharedAssets;
-import goblinbob.mobends.core.definition.EntityModelDefinition;
-import goblinbob.mobends.core.definition.ModelDefinitions;
 import goblinbob.mobends.lab.sim.LabBootstrap;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntitySkeleton;
@@ -33,20 +30,28 @@ class PreviewVariantsTest
     }
 
     @Test
+    void everyVariantIsMadeAsTheTypeItIsMadeFor() throws Exception
+    {
+        for (String type : new String[] { "elder_guardian", "donkey", "mule", "zombie_horse", "skeleton_horse" })
+        {
+            assertEquals(new ResourceLocation("minecraft", type), EntityIds.of(preview(type)));
+        }
+    }
+
+    @Test
     void ordinaryPreviewsKeepTheirOriginalVariant() throws Exception
     {
         assertFalse(((EntityZombie) preview("zombie")).isVillager());
         assertEquals(0, ((EntitySkeleton) preview("skeleton")).getSkeletonType());
     }
 
-    private static EntityLivingBase preview(String model) throws Exception
+    /** The mob the shipped type previews, as EntityPreview makes it. */
+    private static EntityLivingBase preview(String type) throws Exception
     {
         LabBootstrap.ensure();
-        EntityModelDefinition definition = ModelDefinitions.INSTANCE.load(
-                new ResourceLocation("mobends", "bends/models/" + model + ".json"));
-        EntityLivingBase entity = (EntityLivingBase) Class.forName(SharedAssets.entityClass(definition.entity))
-                .getConstructor(World.class).newInstance(new World());
-        SharedAssets.preparePreview(definition.entity, entity);
+        ResourceLocation mob = new ResourceLocation("minecraft", type);
+        EntityLivingBase entity = (EntityLivingBase) EntityIds.classOf(mob).getConstructor(World.class).newInstance(new World());
+        EntityIds.makeVariant(mob, entity);
         return entity;
     }
 }

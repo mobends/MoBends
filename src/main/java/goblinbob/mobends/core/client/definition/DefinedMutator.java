@@ -136,7 +136,7 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
             ModelRenderer part = findVanillaPart(model, bone.vanilla);
             if (part == null)
             {
-                Core.LOG.log(Level.WARNING, "Model definition for " + definition.entity + ": cannot find the vanilla part of bone '" + bone.name + "'");
+                Core.LOG.log(Level.WARNING, "Model definition " + definition.location + ": cannot find the vanilla part of bone '" + bone.name + "'");
                 continue;
             }
             vanillaParts.put(bone.name, part);
@@ -245,7 +245,7 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
                     {
                         continue;
                     }
-                    Core.LOG.log(Level.WARNING, "Model definition for " + definition.entity + ": there is no layer '" + entry.getKey() + "'");
+                    Core.LOG.log(Level.WARNING, "Model definition " + definition.location + ": there is no layer '" + entry.getKey() + "'");
                 }
                 else if (kind.replaces == null)
                 {

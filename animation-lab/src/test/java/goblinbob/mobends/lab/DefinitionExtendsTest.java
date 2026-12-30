@@ -2,7 +2,6 @@ package goblinbob.mobends.lab;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import goblinbob.mobends.core.compat.SharedAssets;
 import goblinbob.mobends.core.definition.DefinitionMerge;
 import goblinbob.mobends.core.definition.EntityModelDefinition;
 import goblinbob.mobends.core.definition.ModelDefinitions;
@@ -22,7 +21,7 @@ public class DefinitionExtendsTest
         return new JsonParser().parse(text.replace('\'', '"')).getAsJsonObject();
     }
 
-    private static final JsonObject PARENT = json("{'formatVersion': 2, 'entity': 'a.B', 'animator': 'a:b.json', 'childScale': 0.5,"
+    private static final JsonObject PARENT = json("{'formatVersion': 2, 'animator': 'a:b.json', 'childScale': 0.5,"
             + " 'bones': [{'name': 'body'}, {'name': 'leg', 'pivot': [0, 12, 0]}],"
             + " 'components': {'trail': 'mobends:sword_trail'}, 'renderer': {'sneakOffset': 5},"
             + " '@define': {'phase': {'state': 0}}, '@on': {'update': [{'set': ['entity.phase', 1]}]}}");
@@ -91,7 +90,7 @@ public class DefinitionExtendsTest
     }
 
     @Test
-    void theWitherSkeletonIsTheSkeletonOfItsOwnEntity() throws Exception
+    void theWitherSkeletonIsTheSkeleton() throws Exception
     {
         EntityModelDefinition skeleton = ModelDefinitions.INSTANCE.load(new ResourceLocation("mobends", "bends/models/skeleton.json"));
         EntityModelDefinition wither = ModelDefinitions.INSTANCE.load(new ResourceLocation("mobends", "bends/models/wither_skeleton.json"));
@@ -99,9 +98,6 @@ public class DefinitionExtendsTest
         assertEquals(skeleton.animator, wither.animator);
         assertEquals(skeleton.allBoneNames(), wither.allBoneNames());
         assertEquals(skeleton.layers.keySet(), wither.layers.keySet());
-        assertEquals("net.minecraft.entity.monster.EntityWitherSkeleton", wither.entity);
-        // 1.8.9 has no class of its own for it: a skeleton of type 1 (EntityIds names it).
-        assertEquals("net.minecraft.entity.monster.EntitySkeleton", SharedAssets.entityClass(wither.entity));
         assertTrue(wither.trusted);
     }
 
