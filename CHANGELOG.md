@@ -31,6 +31,8 @@ Mo' Bends 2.X on Minecraft 1.8.9, ported from the version for 1.12.2: the first 
 - Resource packs and mods can change everything without code: every mob is an animator and a model
   definition in `assets/<namespace>/bends/`, and types and extensions give a mob, or one player, a
   different model or animations on top of its own. Mods can add operations and drivers in Java.
+- Type and extension files can have an `@when`, and are left out where it doesn't hold. For example,
+  `{"core:minecraft_version": [">=", "1.10"]}` limits a file to some Minecraft versions.
 - Servers decide what resource packs may do to animation: allow it, limit how far it moves models (the
   default), or deny it. Packs signed by Mo' Bends are always trusted.
 - When an animation breaks, the chat says which one and why.

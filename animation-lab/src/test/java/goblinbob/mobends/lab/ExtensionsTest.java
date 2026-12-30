@@ -10,6 +10,7 @@ import goblinbob.mobends.lab.scenarios.Scenarios;
 import goblinbob.mobends.lab.scenarios.Scripts;
 import goblinbob.mobends.lab.sim.EntityKind;
 import goblinbob.mobends.lab.sim.KumoSession;
+import goblinbob.mobends.lab.sim.LabBootstrap;
 import goblinbob.mobends.lab.sim.Scenario;
 import goblinbob.mobends.lab.trace.FramePose;
 import net.minecraft.util.ResourceLocation;
@@ -26,6 +27,7 @@ import java.util.List;
 import static goblinbob.mobends.lab.PlayerRuns.angleBetween;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -73,6 +75,17 @@ public class ExtensionsTest
         late.setRank(1);
         assertEquals(Arrays.asList(early.getAnimator(), late.getAnimator()), Extension.layerOrder(Arrays.asList(early, late)),
                 "a higher rank goes on top");
+    }
+
+    @Test
+    void anExtensionWhoseWhenDoesntHoldIsLeftOut() throws Exception
+    {
+        LabBootstrap.ensure(); // The lab is 1.8.9.
+        String extension = "{\"formatVersion\": 2, \"id\": \"x:wave\", \"type\": \"mobends:player\", \"animator\": \"x:bends/animators/wave.json\"";
+        assertTrue(ExtensionDefinition.parse(extension + "}").applies(), "an extension without an @when applies");
+        assertTrue(ExtensionDefinition.parse(extension + ", \"@when\": {\"core:minecraft_version\": [\"<=\", \"1.8.9\"]}}").applies());
+        assertFalse(ExtensionDefinition.parse(extension + ", \"@when\": {\"core:minecraft_version\": [\">\", \"1.8.9\"]}}").applies());
+        assertMalformed("has to be known when the file loads", extension + ", \"@when\": \"entityIsOnGround\"}");
     }
 
     private static void assertMalformed(String message, String json)
