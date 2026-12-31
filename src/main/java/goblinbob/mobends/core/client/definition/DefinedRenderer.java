@@ -4,6 +4,8 @@ import goblinbob.mobends.core.data.RemoteFlight;
 import goblinbob.mobends.core.client.MutatedRenderer;
 import goblinbob.mobends.core.data.EntityData;
 import goblinbob.mobends.core.definition.EntityModelDefinition;
+import goblinbob.mobends.core.math.Quaternion;
+import goblinbob.mobends.core.math.vector.Vec3f;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityIronGolem;
@@ -32,37 +34,60 @@ public class DefinedRenderer<E extends EntityLivingBase> extends MutatedRenderer
     protected void transformLocally(E entity, EntityData<?> data, float partialTicks)
     {
         EntityModelDefinition.RendererSettings settings = definition.get().renderer;
-        if (entity.isSneaking())
+        float offset = sneakOffset(entity, settings);
+        if (offset != 0)
         {
-            boolean flying = entity instanceof EntityPlayer && RemoteFlight.isFlying((EntityPlayer) entity);
-            float offset = flying && settings.flyingSneakOffset != null ? settings.flyingSneakOffset : settings.sneakOffset;
-            if (offset != 0)
-            {
-                GlStateManager.translate(0F, offset * scale, 0F);
-            }
+            GlStateManager.translate(0F, offset * scale, 0F);
         }
-        if (settings.undoVanillaRock && entity instanceof EntityIronGolem)
+        float rock = undoneRock(entity, settings, partialTicks);
+        if (rock != 0)
         {
-            undoIronGolemRock(entity, partialTicks);
+            GlStateManager.rotate(rock, 0.0F, 0.0F, 1.0F);
         }
     }
 
+    /** How far a sneaking entity is raised, in model units. */
+    private static float sneakOffset(EntityLivingBase entity, EntityModelDefinition.RendererSettings settings)
+    {
+        if (!entity.isSneaking())
+        {
+            return 0;
+        }
+        boolean flying = entity instanceof EntityPlayer && RemoteFlight.isFlying((EntityPlayer) entity);
+        return flying && settings.flyingSneakOffset != null ? settings.flyingSneakOffset : settings.sneakOffset;
+    }
+
     /**
-     * Turns the model back from the rock RenderIronGolem gives it while it walks (applyRotations:
-     * 6.5 degrees about Z on a triangle wave of the limb swing), right before vanilla applies it.
+     * The pose of the root bone that draws the bent entity in vanilla's frame for it: without what
+     * {@link #transformLocally} does right after the root and the center, the sneak offset and then the
+     * rock undone. For a {@code core:vanilla_pose} node to give the entity; as the root's pose, it
+     * blends into and out of the animator's like any bone's.
+     */
+    static void vanillaFrameAsRoot(EntityLivingBase entity, EntityModelDefinition definition, float partialTicks, Quaternion rotation, Vec3f position)
+    {
+        rotation.setFromAxisAngle(0, 0, 1, (float) Math.toRadians(-undoneRock(entity, definition.renderer, partialTicks)));
+        // Undone right after the root turned: along the axis it turned to. A baby's root moves less.
+        float rootScale = entity.isChild() ? definition.childScale : 1;
+        float raised = rootScale == 0 ? 0 : sneakOffset(entity, definition.renderer) / rootScale;
+        position.set(2 * rotation.z * rotation.w * raised, -(1 - 2 * rotation.z * rotation.z) * raised, 0);
+    }
+
+    /**
+     * The turn about Z (degrees) that undoes the rock RenderIronGolem gives the model while it walks, if
+     * the definition asks for it (applyRotations: 6.5 degrees about Z on a triangle wave of the limb swing), right before vanilla applies it.
      * Between here and there vanilla turns the model by 180 degrees about Y (this renderer's turn by
      * the body's yaw and vanilla's by 180 minus it), which turns a rotation about Z into one the
      * other way: so the same angle, here, undoes it.
      */
-    private static void undoIronGolemRock(EntityLivingBase entity, float partialTicks)
+    private static float undoneRock(EntityLivingBase entity, EntityModelDefinition.RendererSettings settings, float partialTicks)
     {
-        if (entity.limbSwingAmount < 0.01D)
+        if (!settings.undoVanillaRock || !(entity instanceof EntityIronGolem) || entity.limbSwingAmount < 0.01D)
         {
-            return;
+            return 0;
         }
         float swing = entity.limbSwing - entity.limbSwingAmount * (1.0F - partialTicks) + 6.0F;
         float wave = (Math.abs(swing % 13.0F - 6.5F) - 3.25F) / 3.25F;
-        GlStateManager.rotate(6.5F * wave, 0.0F, 0.0F, 1.0F);
+        return 6.5F * wave;
     }
 
 }

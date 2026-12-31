@@ -29,6 +29,9 @@
 - For animating rowing: `mobends:rowing` tells whether the entity steers a boat, `mobends:oar_reach`
   how far forward the oar handles are, and `mobends:oar_grip` where a handle is in the world (by
   [Sxilverr]). There are no rafts here, so `{"mobends:rowing": ["raft"]}` never holds.
+- `core:vanilla_pose`, a node that starts from the pose the entity's vanilla model has this frame,
+  including what other mods add to it. The entity is still drawn bent, so the node's own items and the
+  layers above can bend the pose further, and it fades in and out like any other.
 - `core:mod_loaded` and `core:mod_version` tell which mods are installed, e.g.
   `{"core:mod_loaded": ["bettercombat"]}`.
 - `mobends:compat_pal_animation_playing` and `mobends:compat_pal_bone_active` are known, so a pack for
@@ -80,6 +83,8 @@
 
 ### Fixed
 
+- Switching a mob's animations on while it's drawn in some pose (a sneaking player) no longer leaves its
+  parts where that pose had them.
 - Drinking a potion with a shield in the other hand no longer raises the arm as the shield does.
 - An item used in a way Mo' Bends has no pose for (a mod's wand) is no longer raised to the mouth as
   food is. `itemUseClassifications` in the config can still say it is.

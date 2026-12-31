@@ -1,5 +1,6 @@
 package goblinbob.mobends.core.client.definition;
 
+import com.google.common.collect.Iterables;
 import com.google.gson.JsonObject;
 import goblinbob.mobends.core.Core;
 import goblinbob.mobends.core.client.model.BoxFactory;
@@ -19,6 +20,7 @@ import goblinbob.mobends.core.mutators.Mutator;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelBox;
 import net.minecraft.client.model.ModelRenderer;
+import net.minecraft.client.model.ModelWolf;
 import net.minecraft.client.renderer.entity.RenderLivingBase;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.entity.EntityLivingBase;
@@ -27,6 +29,7 @@ import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -66,6 +69,12 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
     @Nullable
     private final Function<String, List<float[]>> copiedOrigins;
     private boolean resolved;
+    /** Reads the vanilla parts' pose for a {@code core:vanilla_pose} node, while an entity animates. */
+    private final VanillaPoseReader vanillaPose = new VanillaPoseReader();
+    /** The draw {@link #updateModel} was last called for. */
+    private RenderLivingBase<? extends E> renderer;
+    private E entity;
+    private float partialTicks;
 
     private static class Slot
     {
@@ -73,6 +82,8 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
         final Object holder;
         final int index;
         final ModelRenderer vanilla;
+        /** What the mutation puts there. */
+        ModelRenderer bent;
 
         Slot(Field field, Object holder, int index, ModelRenderer vanilla)
         {
@@ -80,6 +91,12 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
             this.holder = holder;
             this.index = index;
             this.vanilla = vanilla;
+        }
+
+        void bend(ModelRenderer value)
+        {
+            bent = value;
+            set(value);
         }
 
         void set(Object value)
@@ -127,6 +144,10 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
             return;
         }
         resolved = true;
+        if (model instanceof ModelWolf)
+        {
+            VanillaRest.stand((ModelWolf) model);
+        }
         for (BoneDefinition bone : definition.bones)
         {
             if (bone.vanilla == null)
@@ -279,7 +300,7 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
             }
             ModelRenderer vanilla = vanillaParts.get(bone.name);
             DefinedModelPart parent = bone.parent == null ? null : (DefinedModelPart) parts.get(bone.parent);
-            float[] turnsAt = vanilla != null ? new float[] { vanilla.rotationPointX, vanilla.rotationPointY, vanilla.rotationPointZ } : new float[3];
+            float[] turnsAt = vanilla != null ? Arrays.copyOf(VanillaRest.of(vanilla), 3) : new float[3];
             float[] pivot;
             if (bone.position != null)
             {
@@ -415,14 +436,151 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
             BoneDefinition definitionOf = definition.bone(bone);
             if (definitionOf != null && !definitionOf.drawnAlone && (definitionOf.parent != null || definitionOf.overlay != null))
             {
-                slot.set(new DefinedStandIn(model, part));
+                slot.bend(new DefinedStandIn(model, part));
             }
             else
             {
-                slot.set(part);
+                slot.bend(part);
             }
         }
+        readVanillaPoseOf(model, shifts);
         return true;
+    }
+
+    // --- the vanilla pose --------------------------------------------------------------------
+
+    /** Tells {@link #vanillaPose} the bones made, and the vanilla parts that pose them. */
+    private void readVanillaPoseOf(ModelBase model, Map<String, float[]> shifts)
+    {
+        vanillaPose.clear();
+        for (BoneDefinition bone : definition.bones)
+        {
+            if (bone.overlay != null)
+            {
+                // Its boxes ride the bone it lies over, as vanilla poses them both alike.
+                continue;
+            }
+            VanillaPoseReader.Bone parent = vanillaPose.get(bone.parent);
+            ModelRenderer vanilla = vanillaParts.get(bone.name);
+            List<ModelRenderer> chain = vanilla == null ? null : chainTo(model, vanilla);
+            VanillaPoseReader.Bone previous = new VanillaPoseReader.Bone(bone.name, parent, positions.get(bone.name), bone.inheritRotation,
+                    bone.restRotation == null ? null : eulerDegrees(bone.restRotation),
+                    chain == null ? null : chain.toArray(new ModelRenderer[0]),
+                    chain == null ? null : chain.stream().map(part -> (DefinedModelPart) parts.get(boneOf(part))).toArray(DefinedModelPart[]::new),
+                    bone.boxes != null ? null : shifts.get(bone.name),
+                    vanilla == null && bone.boxes != null && takesOverAPartAbove(parent));
+            vanillaPose.add(previous);
+            if (bone.split != null)
+            {
+                for (String name : bone.split.names)
+                {
+                    previous = new VanillaPoseReader.Bone(name, previous, positions.get(name), true, null, null, null, null, vanilla != null);
+                    vanillaPose.add(previous);
+                }
+            }
+        }
+    }
+
+    private static boolean takesOverAPartAbove(@Nullable VanillaPoseReader.Bone bone)
+    {
+        for (; bone != null; bone = bone.parent)
+        {
+            if (bone.chain != null)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The vanilla parts down to {@code part}: the one it's a child of first, if any (a villager's nose, of its head). */
+    private List<ModelRenderer> chainTo(ModelBase model, ModelRenderer part)
+    {
+        List<ModelRenderer> chain = new ArrayList<>();
+        for (ModelRenderer at = part; at != null && !chain.contains(at); at = parentOf(model, at))
+        {
+            chain.add(0, at);
+        }
+        return chain;
+    }
+
+    @Nullable
+    private ModelRenderer parentOf(ModelBase model, ModelRenderer part)
+    {
+        // The parts taken over have left the model's list.
+        for (ModelRenderer other : Iterables.concat(vanillaParts.values(), model.boxList))
+        {
+            if (other.childModels != null && other.childModels.contains(part))
+            {
+                return other;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void updateModel(E entity, RenderLivingBase<? extends E> renderer, float partialTicks)
+    {
+        super.updateModel(entity, renderer, partialTicks);
+        this.entity = entity;
+        this.renderer = renderer;
+        this.partialTicks = partialTicks;
+    }
+
+    @Override
+    public void performAnimations(DefinedEntityData<E> data)
+    {
+        vanillaPose.open(data, partialTicks, this::poseVanillaParts);
+        data.setVanillaPose(vanillaPose);
+        try
+        {
+            super.performAnimations(data);
+        }
+        finally
+        {
+            data.setVanillaPose(null);
+            vanillaPose.close();
+        }
+    }
+
+    /** Poses the parts the mutation replaced as {@code RenderLivingBase.doRender} is about to pose the model. */
+    private void poseVanillaParts()
+    {
+        ModelBase model = renderer.getMainModel();
+        model.swingProgress = swingProgress;
+        model.isRiding = entity.isRiding() && entity.getRidingEntity() != null && entity.getRidingEntity().shouldRiderSit();
+        model.isChild = entity.isChild();
+        float age = AnimationAge.of(renderer, entity, partialTicks);
+        withVanillaParts(() ->
+        {
+            model.setLivingAnimations(entity, limbSwing, limbSwingAmount, partialTicks);
+            model.setRotationAngles(limbSwing, limbSwingAmount, age, headYaw, headPitch, 0.0625F, entity);
+        });
+    }
+
+    /** Runs {@code posing} with vanilla's parts back in the model's fields. */
+    void withVanillaParts(Runnable posing)
+    {
+        try
+        {
+            for (Slot slot : slots)
+            {
+                slot.set(slot.vanilla);
+            }
+            posing.run();
+        }
+        finally
+        {
+            for (Slot slot : slots)
+            {
+                slot.set(slot.bent);
+            }
+        }
+    }
+
+    VanillaPoseReader getVanillaPose()
+    {
+        return vanillaPose;
     }
 
     /**

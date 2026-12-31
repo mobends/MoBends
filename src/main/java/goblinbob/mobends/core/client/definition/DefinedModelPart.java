@@ -103,9 +103,23 @@ public class DefinedModelPart extends ModelPart
         super.render(scale);
     }
 
+    /** Whether vanilla draws the part with {@code renderWithRotation}, which turns it about Y first, not Z: known once it's drawn. */
+    private boolean turnedYawFirst;
+
+    boolean isTurnedYawFirst()
+    {
+        return turnedYawFirst;
+    }
+
+    void setTurnedYawFirst()
+    {
+        turnedYawFirst = true;
+    }
+
     @Override
     public void renderWithRotation(float scale)
     {
+        setTurnedYawFirst();
         render(scale);
     }
 
