@@ -10,7 +10,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.EnumFacing;
@@ -393,17 +392,8 @@ public abstract class LivingEntityData<E extends EntityLivingBase> extends Entit
 
     public boolean isDrawingBow()
     {
-        if (entity.getItemInUseCount() > 0)
-        {
-            ItemStack mainItemStack = entity.getHeldItemMainhand();
-            ItemStack offItemStack = entity.getHeldItemOffhand();
-            if ((!mainItemStack.isEmpty() && mainItemStack.getItemUseAction() == EnumAction.BOW)
-                    || (!offItemStack.isEmpty() && offItemStack.getItemUseAction() == EnumAction.BOW))
-            {
-                return true;
-            }
-        }
-        return false;
+        // The item in use alone: the other hand can hold a bow too.
+        return entity.isHandActive() && entity.getActiveItemStack().getItemUseAction() == EnumAction.BOW;
     }
 
     @Override

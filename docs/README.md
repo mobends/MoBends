@@ -35,6 +35,18 @@ Run it again after changing the Minecraft, Forge or mappings version: the build 
 - The `mobends:stray_clothing` layer (`AnimatedCopyLayer`) bends the stray's clothes. Only this branch
   registers it.
 
+## Operations that never hold
+
+Animators are shared with later versions, so what they name for things 1.12.2 doesn't have is known here
+too, and never holds:
+
+- `mobends:use_action`'s `trident`, `spyglass`, `horn`, `brush`, `crossbow` and `spear`, and
+  `mobends:attack_action`'s `stab`, unless the config classifies an item so.
+- `core:charged_crossbow_side`. `core:crossbow_charge_time` is always 25, a crossbow's usual time.
+- `entityIsCrawling`.
+- `mobends:rowing`, with `mobends:oar_reach` and `mobends:oar_grip` always 0: rowing isn't animated here
+  yet.
+
 ## The animation lab
 
 [Running it and adding scenarios](https://github.com/mobends/MoBends/blob/main/animation-lab/README.md) and

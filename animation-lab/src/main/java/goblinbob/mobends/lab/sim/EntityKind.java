@@ -14,6 +14,7 @@ import net.minecraft.entity.monster.EntitySpider;
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.entity.monster.EntityZombieVillager;
 import net.minecraft.entity.passive.EntitySquid;
+import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.entity.passive.EntityWolf;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
@@ -35,7 +36,8 @@ public enum EntityKind
     SPIDER("mobends:spider", "spider", EntitySpider::new),
     SQUID("mobends:squid", "squid", EntitySquid::new),
     WOLF("mobends:wolf", "wolf", EntityWolf::new),
-    IRON_GOLEM("mobends:villager_golem", "iron_golem", EntityIronGolem::new);
+    IRON_GOLEM("mobends:villager_golem", "iron_golem", EntityIronGolem::new),
+    VILLAGER("mobends:villager", "villager", EntityVillager::new);
 
     /** The id of the mob's type, in {@code bends/types/}. */
     public final String benderKey;
