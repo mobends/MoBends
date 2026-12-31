@@ -19,6 +19,7 @@ import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntitySpider;
 import net.minecraft.entity.passive.EntityWolf;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.BlockPos;
@@ -114,6 +115,14 @@ public final class MoBendsOperations
                 .choice("axis", "x", "y", "z")
                 .returns(Expression.Type.DOUBLE).withFallback()
                 .bind(args -> MinecraftKumoOperations.applies(EntityLivingBase.class, args) ? (DoubleEvaluator) (context, values) -> 0 : null));
+
+        // What Player Animation Library plays on the player, and whether it controls a bone. It doesn't
+        // exist for this version, but a pack for every version asks.
+        KumoRegistry.registerEntityBooleanReader("mobends:compat_pal_animation_playing", EntityPlayer.class, player -> false);
+        KumoRegistry.registerOperation(KumoOperation.named("mobends:compat_pal_bone_active")
+                .choice("bone", "head", "torso", "right_arm", "left_arm", "right_leg", "left_leg")
+                .returns(Expression.Type.BOOLEAN).withFallback()
+                .bind(args -> MinecraftKumoOperations.applies(EntityPlayer.class, args) ? (BooleanEvaluator) (context, values) -> false : null));
     }
 
     private static final EnumFacing[] WALLS = { EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.WEST, EnumFacing.EAST };
