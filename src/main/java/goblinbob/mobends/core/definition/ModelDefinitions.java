@@ -12,11 +12,15 @@ import goblinbob.mobends.core.kumo.state.template.OnTemplate;
 import goblinbob.mobends.core.kumo.state.template.StatementTemplate;
 import goblinbob.mobends.core.kumo.state.template.MalformedKumoTemplateException;
 import goblinbob.mobends.core.util.GsonResources;
+import goblinbob.mobends.core.util.UnknownKeys;
 import net.minecraft.util.ResourceLocation;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -34,11 +38,18 @@ public class ModelDefinitions
             .registerTypeAdapter(ExpressionTemplate.class, new ExpressionTemplate.Deserializer())
             .create();
 
+    /** What {@link ScopeSerializers} reads, which refuses unknown keys. */
+    private static final Set<Class<?>> CHECKED = new HashSet<>(Arrays.asList(DefinitionTemplate.class, OnTemplate.class));
+
+    /** The files whose unknown keys were looked for: one is read again for each that extends it. */
+    private static final Set<ResourceLocation> checkedKeys = new HashSet<>();
+
     private final Map<ResourceLocation, EntityModelDefinition> loaded = new LinkedHashMap<>();
 
     public void clearCache()
     {
         loaded.clear();
+        checkedKeys.clear();
     }
 
     public static ResourceLocation locationOf(String modId, String name)
@@ -82,6 +93,42 @@ public class ModelDefinitions
         return definition;
     }
 
+    private static JsonObject read(ResourceLocation location) throws IOException, MalformedKumoTemplateException
+    {
+        JsonObject definition = check(GsonResources.read(location, GSON, JsonElement.class));
+        if (checkedKeys.add(location))
+        {
+            GsonResources.warnAboutUnknownKeys("model definition", location, unknownKeys(definition));
+        }
+        return definition;
+    }
+
+    /**
+     * The keys of a model definition file, as written, that nothing reads (see {@link UnknownKeys}),
+     * its {@code @variants}' included, whether they hold or not.
+     */
+    public static List<String> unknownKeys(JsonObject json)
+    {
+        List<String> found = UnknownKeys.find(json, EntityModelDefinition.class, Arrays.asList("formatVersion", "extends", "@variants"), CHECKED);
+        JsonElement variants = json.get("@variants");
+        if (variants != null && variants.isJsonArray())
+        {
+            int index = 0;
+            for (JsonElement variant : variants.getAsJsonArray())
+            {
+                String where = "@variants[" + index++ + "].";
+                if (variant.isJsonObject())
+                {
+                    for (String key : UnknownKeys.find(variant.getAsJsonObject(), EntityModelDefinition.class, Collections.singleton("@when"), CHECKED))
+                    {
+                        found.add(where + key);
+                    }
+                }
+            }
+        }
+        return found;
+    }
+
     private static JsonObject check(JsonElement json) throws MalformedKumoTemplateException
     {
         JsonElement checked = goblinbob.mobends.core.util.FormatVersion.check(json, "model definition", EntityModelDefinition.FORMAT_VERSION);
@@ -116,7 +163,7 @@ public class ModelDefinitions
         {
             throw new MalformedKumoTemplateException("The model definition " + parentLocation + " extends itself, through " + visiting + ".");
         }
-        Resolved parent = resolve(check(GsonResources.read(parentLocation, GSON, JsonElement.class)), visiting);
+        Resolved parent = resolve(read(parentLocation), visiting);
         boolean trusted = parent.trusted && PackTrust.opensTrusted(parentLocation);
         return new Resolved(DefinitionMerge.applyVariants(DefinitionMerge.merge(parent.json, json)), trusted);
     }
@@ -129,7 +176,7 @@ public class ModelDefinitions
         {
             Set<ResourceLocation> visiting = new HashSet<>();
             visiting.add(location);
-            Resolved resolved = resolve(check(GsonResources.read(location, GSON, JsonElement.class)), visiting);
+            Resolved resolved = resolve(read(location), visiting);
             try
             {
                 definition = GSON.fromJson(resolved.json, EntityModelDefinition.class);
