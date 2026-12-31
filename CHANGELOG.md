@@ -7,6 +7,8 @@
 ### Added
 
 - Strays are animated like skeletons, clothes included. They share the skeletons' switch for now.
+- Type and extension files can have an `@when`, and are left out where it doesn't hold. For example,
+  `{"core:minecraft_version": [">=", "1.10"]}` limits a file to some Minecraft versions.
 - Addon API: `INodeState.resetClock`, called before a node's scope is made, and
   `PoseWriter.scaleSoFar`, a bone's scale as the items before have left it.
 
