@@ -22,6 +22,7 @@ import goblinbob.mobends.core.kumo.KumoAnimatorController;
 import goblinbob.mobends.core.supporters.SupporterContent;
 import goblinbob.mobends.core.types.EntityTypeRegistry;
 import goblinbob.mobends.core.vanilla.VanillaEntityFields;
+import goblinbob.mobends.core.vanilla.VanillaFieldNames;
 import goblinbob.mobends.core.vanilla.VanillaModelParts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.IReloadableResourceManager;
@@ -82,7 +83,7 @@ public class CoreClient extends Core<CoreClientConfig>
         resourceManager.registerReloadListener(manager -> reloadAnimation());
 
         // Model definitions find vanilla fields through accessors generated against them (see DefinedFields).
-        DefinedFields.install(VanillaEntityFields::get, VanillaEntityFields::type, VanillaModelParts::get);
+        DefinedFields.install(VanillaEntityFields::get, VanillaEntityFields::type, VanillaModelParts::get, VanillaFieldNames::get);
         EntityFields.install(new DefinedEntityFields());
 
         // Resource packs' animation is limited as the server says.

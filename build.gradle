@@ -141,7 +141,7 @@ dependencies {
 // Regenerates the accessors of the vanilla fields model definitions can name (core/vanilla) and the
 // access transformer entries they need, from the mappings in build/fg_cache.
 task generateVanillaFields(type: JavaExec) {
-    description = 'Regenerates core/vanilla and the generated access transformer section from the Minecraft mappings.'
+    description = 'Regenerates core/vanilla (its resource too) and the generated access transformer section from the Minecraft mappings.'
     classpath = sourceSets.tools.runtimeClasspath
     main = 'goblinbob.mobends.tools.GenVanillaFields'
     args projectDir.absolutePath, minecraft_version, forge_version, "${mappings_channel}_${mappings_version}"
@@ -158,6 +158,7 @@ task checkVanillaFields {
             'src/main/java/goblinbob/mobends/core/vanilla/VanillaModelParts.java',
             'src/main/java/goblinbob/mobends/core/vanilla/VanillaEntityFields.java',
             'src/main/resources/META-INF/accesstransformer.cfg',
+            'src/main/resources/goblinbob/mobends/core/vanilla/vanilla_fields.txt',
         ].findAll { !file(it).isFile() || !file(it).text.toLowerCase().contains(stamp.toLowerCase()) }
         if (!stale.isEmpty())
             throw new GradleException("Generated for other Minecraft, Forge or mappings versions: ${stale.join(', ')}. Run `gradle generateVanillaFields`.")

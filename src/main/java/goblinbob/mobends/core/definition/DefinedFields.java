@@ -25,17 +25,22 @@ public final class DefinedFields
     private static Table<ToDoubleFunction<Object>> vanillaNumbers = (owner, name) -> null;
     private static Table<Class<?>> vanillaNumberTypes = (owner, name) -> null;
     private static Table<Function<Object, Object>> vanillaParts = (owner, name) -> null;
+    private static Table<String> vanillaNames = (owner, name) -> null;
 
     private DefinedFields()
     {
     }
 
-    /** {@code numberTypes}: the declared type of each field {@code numbers} reads (a primitive). */
-    public static void install(Table<ToDoubleFunction<Object>> numbers, Table<Class<?>> numberTypes, Table<Function<Object, Object>> parts)
+    /**
+     * {@code numberTypes}: the declared type of each field {@code numbers} reads (a primitive).
+     * {@code names}: the names in production of the entity fields no accessor reads.
+     */
+    public static void install(Table<ToDoubleFunction<Object>> numbers, Table<Class<?>> numberTypes, Table<Function<Object, Object>> parts, Table<String> names)
     {
         vanillaNumbers = numbers;
         vanillaNumberTypes = numberTypes;
         vanillaParts = parts;
+        vanillaNames = names;
     }
 
     /** A reader of the first numeric field among {@code candidates} that {@code type} or a superclass declares, or null. */
@@ -97,32 +102,22 @@ public final class DefinedFields
         return null;
     }
 
-    /** The generated accessor of the numeric field {@code name} that {@code type} or a superclass declares, or null. */
-    public static ToDoubleFunction<Object> vanillaNumber(Class<?> type, String name)
+    /** The generated accessor of the numeric field {@code name} that {@code owner} itself declares, or null. */
+    static ToDoubleFunction<Object> vanillaNumber(Class<?> owner, String name)
     {
-        for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass())
-        {
-            ToDoubleFunction<Object> generated = vanillaNumbers.get(c.getName(), name);
-            if (generated != null)
-            {
-                return generated;
-            }
-        }
-        return null;
+        return vanillaNumbers.get(owner.getName(), name);
     }
 
     /** The declared type of the field {@link #vanillaNumber} finds, or null. */
-    public static Class<?> vanillaNumberType(Class<?> type, String name)
+    static Class<?> vanillaNumberType(Class<?> owner, String name)
     {
-        for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass())
-        {
-            Class<?> declared = vanillaNumberTypes.get(c.getName(), name);
-            if (declared != null)
-            {
-                return declared;
-            }
-        }
-        return null;
+        return vanillaNumberTypes.get(owner.getName(), name);
+    }
+
+    /** The name in production of the vanilla field {@code name} that {@code owner} itself declares, or null if it has no other known. */
+    static String vanillaName(Class<?> owner, String name)
+    {
+        return vanillaNames.get(owner.getName(), name);
     }
 
     private static Field declared(Class<?> c, String name)

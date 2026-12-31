@@ -83,6 +83,8 @@
 
 ### Fixed
 
+- A model definition's `field` reads vanilla's boolean fields and goes through its object fields
+  (`{"field": ["ridingEntity", "onGround"]}`) in the game too, instead of only in development.
 - Switching a mob's animations on while it's drawn in some pose (a sneaking player) no longer leaves its
   parts where that pose had them.
 - Drinking a potion with a shield in the other hand no longer raises the arm as the shield does.

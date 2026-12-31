@@ -12,12 +12,3 @@ animator key, goldens the lab has to re-record. Every pull request on `main` tha
 comes with a pull request here that adds its steps below, under the `main` PR's number (see
 CONTRIBUTING.md, *Branches*). Steps that need a new `core` wait for its release; the others can be
 done right away. Once a group is done and merged here, delete it.
-
-## Other tasks
-
-- [ ] Make `field` resolve every vanilla field in production. The generated accessors
-  (`VanillaEntityFields`) cover numeric fields only, so a vanilla boolean field (`isCharging`) or a
-  step through a vanilla object field (`ridingEntity`) is found by reflection, under its
-  development name: it resolves in development only, and in the game takes its `@fallback`.
-  Generating accessors for boolean and object fields too (`GenVanillaFields.java`) might be the
-  answer. Nothing shipped reads one yet.
