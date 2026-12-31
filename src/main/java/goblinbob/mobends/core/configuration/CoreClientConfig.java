@@ -1,8 +1,7 @@
 package goblinbob.mobends.core.configuration;
 
-import goblinbob.mobends.core.bender.EntityBender;
-import goblinbob.mobends.core.bender.EntityBenderRegistry;
 import goblinbob.mobends.core.kumo.option.KumoOptions;
+import goblinbob.mobends.core.types.EntityType;
 import net.minecraftforge.common.config.ConfigCategory;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
@@ -15,7 +14,7 @@ import java.util.Map;
 public class CoreClientConfig extends CoreConfig
 {
 
-    // Animated
+    // Animated: the switches of the Settings window, by type id (absent means on)
     private static final String CATEGORY_ANIMATED = "Animated";
 
     // Type ranks: the order the user gave the entity types, by type id (absent means 0)
@@ -81,28 +80,29 @@ public class CoreClientConfig extends CoreConfig
 
     public void save()
     {
-        for (EntityBender<?> entityBender : EntityBenderRegistry.instance.getRegistered())
-        {
-            configuration.get(CATEGORY_ANIMATED, entityBender.getTypeId(), true).setValue(entityBender.isAnimated());
-        }
-
         configuration.save();
     }
 
-    public boolean isEntityAnimated(EntityBender<?> bender)
+    /** Whether the type takes part in picking what animates an entity; on unless the user switched it off. */
+    public boolean isTypeEnabled(EntityType type)
     {
         ConfigCategory animated = configuration.getCategory(CATEGORY_ANIMATED);
-        String id = bender.getTypeId();
-        String legacyKey = bender.getLegacyKey();
+        String id = type.getId();
+        String legacyKey = type.getLegacyKey();
         // Settings saved before 2.0 are under the old key; carried over once.
         if (legacyKey != null && !animated.containsKey(id) && animated.containsKey(legacyKey))
         {
             boolean value = animated.get(legacyKey).getBoolean(true);
             animated.remove(legacyKey);
-            configuration.get(CATEGORY_ANIMATED, id, true).set(value);
+            setTypeEnabled(id, value);
             return value;
         }
         return configuration.get(CATEGORY_ANIMATED, id, true).getBoolean();
+    }
+
+    public void setTypeEnabled(String typeId, boolean enabled)
+    {
+        configuration.get(CATEGORY_ANIMATED, typeId, true).set(enabled);
     }
 
     public int getTypeRank(String typeId)

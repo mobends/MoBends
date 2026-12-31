@@ -11,14 +11,11 @@ public class BenderHelper
 {
 
     /**
-     * Returns true of the passed entity has been both registered and is currently enabled.
-     * @param entity
-     * @return
+     * Whether a type that is switched on animates the entity.
      */
     public static boolean isEntityAnimated(EntityLivingBase entity)
     {
-        final EntityBender<?> bender = EntityBenderRegistry.instance.getForEntity(entity);
-        return bender != null && bender.isAnimated();
+        return EntityBenderRegistry.instance.getSelection(entity) != null;
     }
 
     public static <D extends LivingEntityData<E>, E extends EntityLivingBase> D getData(E entity, RenderLivingBase<? extends EntityLivingBase> renderer)

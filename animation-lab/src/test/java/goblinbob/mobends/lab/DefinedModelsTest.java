@@ -186,6 +186,10 @@ public class DefinedModelsTest
         }
         // Named as the mob is, not as its model's file.
         expected.put("mobends:zombie_pigman", "mobends:bends/models/pig_zombie.json");
+        // Types of their own, for a switch of their own, on another type's model.
+        expected.put("mobends:stray", "mobends:skeleton");
+        expected.put("mobends:husk", "mobends:zombie");
+        expected.put("mobends:cave_spider", "mobends:spider");
         for (Map.Entry<String, String> entry : expected.entrySet())
         {
             assertEquals(entry.getValue(), models.get(entry.getKey()), entry.getKey());

@@ -3,8 +3,12 @@ package goblinbob.mobends.core.types;
 import goblinbob.mobends.core.bender.EntityBender;
 import goblinbob.mobends.core.data.EntityData;
 import goblinbob.mobends.core.data.IEntityDataFactory;
+import goblinbob.mobends.core.kumo.MinecraftKumoOperations;
 import goblinbob.mobends.core.kumo.option.OptionSet;
 import goblinbob.mobends.core.types.selector.ISelectorCondition;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 
@@ -25,6 +29,8 @@ public class EntityType implements TypeOrder.Ranked
     private final String source;
     @Nullable
     private final ISelectorCondition selector;
+    /** The entity ids the selector names outside a negation, in file order: only a hint for the Settings window. */
+    private final List<ResourceLocation> entityTypes;
     private final int specificity;
     /** The model; null for a type that keeps its entities vanilla. */
     @Nullable
@@ -34,7 +40,12 @@ public class EntityType implements TypeOrder.Ranked
     private final ResourceLocation animator;
     /** The options the type file declares (besides its model definition's, which come through the entity's data). */
     private final OptionSet options;
+    /** The resource pack it comes from, or null if it's a mod's. */
+    @Nullable
+    private final String resourcePack;
     private int rank;
+    /** Off: the type is left out when picking the one that animates an entity. */
+    private boolean enabled = true;
     /** The animators of the extensions of this type, in the order their layers go on top, and their options. */
     private final List<ResourceLocation> extensions = new ArrayList<>();
     private final List<OptionSet> extensionOptions = new ArrayList<>();
@@ -44,8 +55,15 @@ public class EntityType implements TypeOrder.Ranked
     private EntityTypeRegistry.Selection selection;
 
     EntityType(String id, String source, @Nullable ISelectorCondition selector, int specificity, @Nullable EntityBender<?> model,
-               boolean vanilla, @Nullable ResourceLocation animator, OptionSet options)
+               boolean vanilla, @Nullable ResourceLocation animator, OptionSet options, @Nullable String resourcePack)
     {
+        List<ResourceLocation> named = new ArrayList<>();
+        if (selector != null)
+        {
+            selector.collectEntityTypes(named);
+        }
+        this.entityTypes = Collections.unmodifiableList(named);
+        this.resourcePack = resourcePack;
         this.options = options;
         this.id = id;
         this.source = source;
@@ -66,6 +84,37 @@ public class EntityType implements TypeOrder.Ranked
     public String getSource()
     {
         return source;
+    }
+
+    /** The resource pack it comes from, or null if it's a mod's. */
+    @Nullable
+    public String getResourcePack()
+    {
+        return resourcePack;
+    }
+
+    /** Whether the type is considered at all (its switch in the Settings window). */
+    public boolean isEnabled()
+    {
+        return enabled;
+    }
+
+    void setEnabled(boolean enabled)
+    {
+        this.enabled = enabled;
+    }
+
+    /** The key versions before 2.0 saved the mob's switch under ({@code mobends-minecraft:zombie}), or null if it has no mob. */
+    @Nullable
+    public String getLegacyKey()
+    {
+        ResourceLocation mob = getMob();
+        if (mob == null)
+        {
+            return null;
+        }
+        String modId = new ResourceLocation(id).getResourceDomain();
+        return modId + "-" + (MinecraftKumoOperations.PLAYER.equals(mob) ? "player" : mob.toString());
     }
 
     @Override
@@ -119,19 +168,74 @@ public class EntityType implements TypeOrder.Ranked
         return selector == null || selector.isStable();
     }
 
-    /** The entity types the selector requires; empty if it doesn't name any. */
+    /** The entity ids the selector names outside a negation, in file order; empty if it names none. */
     public Collection<ResourceLocation> getEntityTypes()
     {
-        List<ResourceLocation> entityTypes = new ArrayList<>();
-        if (selector != null)
-        {
-            selector.collectEntityTypes(entityTypes);
-        }
         return entityTypes;
     }
 
+    /**
+     * The mob that stands for the type in the Settings window: the first its selector names that
+     * this version has. A type that names none ({@code {"core:player_name": ["Notch"]}}) gets its
+     * model's. Null if every mob it names is missing here.
+     */
+    @Nullable
+    public ResourceLocation getMob()
+    {
+        for (ResourceLocation entityType : entityTypes)
+        {
+            if (isKnownMob(entityType)) return entityType;
+        }
+        return entityTypes.isEmpty() && model != null ? model.getMob() : null;
+    }
+
+    /** Whether every mob the selector names is one this version (or the installed mods) doesn't have, so it can't apply. */
+    public boolean isForMissingMobs()
+    {
+        return !entityTypes.isEmpty() && getMob() == null;
+    }
+
+    private static boolean isKnownMob(ResourceLocation id)
+    {
+        if (MinecraftKumoOperations.PLAYER.equals(id))
+        {
+            return true;
+        }
+        Class<? extends Entity> type = EntityList.getClass(id);
+        return type != null && EntityLivingBase.class.isAssignableFrom(type);
+    }
+
+    /** The name of its mob, or its id if it has none. */
+    public String getLocalizedName()
+    {
+        ResourceLocation mob = getMob();
+        if (mob == null)
+        {
+            return id;
+        }
+        if (model != null && model.getUnlocalizedName() != null && mob.equals(model.getMob()))
+        {
+            return I18n.format(model.getUnlocalizedName());
+        }
+        if (MinecraftKumoOperations.PLAYER.equals(mob))
+        {
+            return I18n.format("mobends.player");
+        }
+        return I18n.format("entity." + EntityList.getTranslationName(mob) + ".name");
+    }
+
+    /** Whether the Order window shows the two together: they can apply to the same entity, as far as their selectors say. */
+    boolean mayCompeteWith(EntityType other)
+    {
+        if (entityTypes.isEmpty() || other.entityTypes.isEmpty())
+        {
+            return vanilla || other.vanilla || model == other.model;
+        }
+        return !Collections.disjoint(entityTypes, other.entityTypes);
+    }
+
     /** What this type does to an entity it applies to. */
-    EntityTypeRegistry.Selection selection()
+    public EntityTypeRegistry.Selection selection()
     {
         if (selection == null)
         {

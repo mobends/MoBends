@@ -58,7 +58,7 @@ public class EntityRenderHandler
 
         final EntityTypeRegistry.Selection selection = EntityBenderRegistry.instance.getSelection(living);
 
-        if (selection == null || !selection.bender.isAnimated())
+        if (selection == null)
         {
             RendererState.restoreVanilla(renderer);
             return;
