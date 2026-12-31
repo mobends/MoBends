@@ -1,10 +1,10 @@
 package goblinbob.mobends.standard;
 
-import goblinbob.mobends.core.compat.ArmPose;
 import goblinbob.mobends.core.compat.Living;
 import goblinbob.mobends.standard.main.ModConfig;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.*;
+
+import javax.annotation.Nullable;
 
 /**
  * Which use and attack action an item stands for (the {@code mobends:use_action} and
@@ -17,55 +17,44 @@ public final class ItemActions
     {
     }
 
-    /** The vanilla arm pose an item in hand implies (a sword blocks in 1.8.9, as a shield does later). */
-    public static ArmPose armPoseOf(EntityLivingBase entity, ItemStack heldItem)
+    private static UseActionType getBuiltInItemUseAction(ItemStack stack)
     {
-        if (!Living.isEmpty(heldItem))
-        {
-            if (Living.getItemInUseCount(entity) > 0)
-            {
-                EnumAction enumaction = heldItem.getItemUseAction();
+        EnumAction action = stack.getItemUseAction();
 
-                if (enumaction == EnumAction.BLOCK)
-                    return ArmPose.BLOCK;
-                else if (enumaction == EnumAction.BOW)
-                    return ArmPose.BOW_AND_ARROW;
-            }
-
-            return ArmPose.ITEM;
-        }
-
-        return ArmPose.EMPTY;
-    }
-
-    public static UseActionType getBuiltInItemUseAction(Item item, ArmPose armPoseMain, ArmPose armPoseOff)
-    {
-        if (item == null)
-            return null;
-
-        if (item instanceof ItemFood)
+        if (stack.getItem() instanceof ItemFood || action == EnumAction.EAT || action == EnumAction.DRINK)
             return UseActionType.FOOD;
 
-        if (item instanceof ItemBow || armPoseMain == ArmPose.BOW_AND_ARROW || armPoseOff == ArmPose.BOW_AND_ARROW)
+        if (stack.getItem() instanceof ItemBow || action == EnumAction.BOW)
             return UseActionType.BOW;
 
-        if (armPoseMain == ArmPose.BLOCK || armPoseOff == ArmPose.BLOCK)
+        if (action == EnumAction.BLOCK)
             return UseActionType.SHIELD;
 
-        return UseActionType.FOOD;
+        return null;
     }
 
-    public static UseActionType getItemUseAction(Item item, ArmPose armPoseMain, ArmPose armPoseOff)
+    /**
+     * How {@code stack}, the item in use, is used (a sword blocks in 1.8.9, as a shield does later); null
+     * for no item, or one used in a way the animators have no pose for.
+     */
+    @Nullable
+    public static UseActionType getItemUseAction(ItemStack stack)
     {
-        UseActionType useActionType = ModConfig.getItemUseAction(item);
+        if (Living.isEmpty(stack))
+            return null;
 
-        return useActionType != null ? useActionType : getBuiltInItemUseAction(item, armPoseMain, armPoseOff);
+        UseActionType useActionType = ModConfig.getItemUseAction(stack.getItem());
+
+        return useActionType != null ? useActionType : getBuiltInItemUseAction(stack);
     }
 
     public static AttackActionType getBuiltInItemAttackAction(Item item)
     {
         if (item instanceof ItemSword)
             return AttackActionType.SWORD;
+
+        if (item instanceof ItemAxe)
+            return AttackActionType.AXE;
 
         if (item == null)
             return AttackActionType.FISTS;

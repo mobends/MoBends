@@ -3,7 +3,7 @@
   "extends": "mobends:bends/animators/biped.json",
   "layers": [
     {
-      "@when": {"eq": ["entity.animationSet", 0]},
+      "@when": {"and": [{"eq": ["entity.animationSet", 0]}, {"not": ["entityIsRiding"]}]},
       "defaultOnEntry": "lean",
       "nodes": {
         "lean": {
@@ -26,7 +26,7 @@
       }
     },
     {
-      "@when": {"eq": ["entity.animationSet", 1]},
+      "@when": {"and": [{"eq": ["entity.animationSet", 1]}, {"not": ["entityIsRiding"]}]},
       "defaultOnEntry": "stumble",
       "nodes": {
         "stumble": {
@@ -85,7 +85,7 @@
               {
                 "core:accumulate": {
                   "inout": "node.onFeet",
-                  "rate": {"if": [{"or": ["animator.jumping", {"not": ["entityIsStandingStill"]}]}, -0.5, 4]},
+                  "rate": {"if": ["animator.standing", 4, -0.5]},
                   "min": 0,
                   "max": 1
                 }
@@ -296,6 +296,75 @@
           },
           "@define": {"onFeet": {"state": 0}, "rootHeld": {"state": 0}, "turnLag": {"state": 0}}
         }
+      }
+    },
+    {
+      "@when": {"mobends:use_action": ["trident"]},
+      "@fade": 2,
+      "select": [
+        {"when": {"core:active_hand_side": ["right"]}, "then": "trident_right"},
+        {"when": {"core:active_hand_side": ["left"]}, "then": "trident_left"}
+      ],
+      "nodes": {
+        "trident_right": {
+          "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 4]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {
+                  "bone": "rightArm",
+                  "axis": "x",
+                  "angle": {"mul": [{"add": [{"mul": ["entityHeadPitch", 0.25]}, -160]}, "node.bringUp"]}
+                },
+                "@space": "override",
+                "@smoothing": {"rightArm": 2}
+              },
+              {
+                "core:rotate": {"bone": "rightForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -20]}},
+                "@space": "override",
+                "@smoothing": {"rightForeArm": 2}
+              }
+            ]
+          }
+        },
+        "trident_left": {
+          "@define": {"bringUp": {"live": {"linstep": ["nodeTicksElapsed", 0, 4]}}},
+          "core:pose": {
+            "pose": [
+              {
+                "core:rotate": {
+                  "bone": "leftArm",
+                  "axis": "x",
+                  "angle": {"mul": [{"add": [{"mul": ["entityHeadPitch", 0.25]}, -160]}, "node.bringUp"]}
+                },
+                "@space": "override",
+                "@smoothing": {"leftArm": 2}
+              },
+              {
+                "core:rotate": {"bone": "leftForeArm", "axis": "x", "angle": {"mul": ["node.bringUp", -20]}},
+                "@space": "override",
+                "@smoothing": {"leftForeArm": 2}
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "@comment": "Charging with a spear, and stabbing with it or a trident, the arm is vanilla's, which also turns a stabbing spear in the hand: with the arm hanging, that points it at the ground. The body and the head are vanilla's too, as the lean would tilt the arm with them.",
+      "@when": {"or": [{"mobends:use_action": ["spear"]}, {"and": [{"mobends:attack_action": ["stab"]}, "entityIsSwinging"]}]},
+      "@fade": 2,
+      "select": [
+        {"when": {"mobends:use_action": ["spear"]}, "then": [
+          {"when": {"core:active_hand_side": ["right"]}, "then": "spear_right"},
+          {"when": {"core:active_hand_side": ["left"]}, "then": "spear_left"}
+        ]},
+        {"when": {"and": ["entityIsSwinging", "entityIsLeftHanded"]}, "then": "spear_left"},
+        {"when": "entityIsSwinging", "then": "spear_right"}
+      ],
+      "nodes": {
+        "spear_right": {"core:vanilla_pose": {"bones": ["body", "head", "rightArm", "rightForeArm", "rightHeldItem"], "pose": []}},
+        "spear_left": {"core:vanilla_pose": {"bones": ["body", "head", "leftArm", "leftForeArm", "leftHeldItem"], "pose": []}}
       }
     }
   ]

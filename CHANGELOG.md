@@ -3,8 +3,8 @@
 ## Unreleased
 
 Mo' Bends 2.X on Minecraft 1.8.9, ported from the version for 1.12.2: the first release for 1.8 since
-0.21.3. It is built on the same engine as 2.0.0-alpha.4 for the modern versions (`mobends-core`
-2.0.0-alpha.4). Everything below is new since 0.21.3.
+0.21.3. It is built on the same engine as 2.0.0-alpha.5 for the modern versions (`mobends-core`
+2.0.0-alpha.5). Everything below is new since 0.21.3.
 
 ### Added
 
@@ -15,12 +15,16 @@ Mo' Bends 2.X on Minecraft 1.8.9, ported from the version for 1.12.2: the first 
 - Players, zombies, skeletons, villagers, witches and iron golems stand on their feet: standing still,
   the feet stay planted and they turn by stepping, and when they stop walking their feet stay where the
   walk left them. In the sword's stance a player stands with their feet wide apart.
+- Zombies, zombie villagers, zombie pigmen, skeletons, wither skeletons, villagers and witches sit when
+  riding a mob, a boat or a minecart (by [Sxilverr]).
 - Iron golems jump, and climb onto blocks: they grab the top, haul themselves up and step on.
 - Heads look where the creature looks, however its body bends or sways.
 - Players animate climbing, riding, sitting, falling, flying, eating, breaking blocks and blocking with
   a sword, and players flying in creative or spectator mode are seen flying. Capes stream behind them.
-- More weapon styles: the sword combo, punches and tool swings are each animated on their own, and
-  the config can put any item in a weapon or use style.
+- More weapon styles: the sword combo, the axe's combo of three moves (by [Sxilverr]), punches and tool
+  swings are each animated on their own, and the config can put any item in a weapon or use style.
+  Skeletons have the combos too, and mining with an axe swings it as a tool. Weapons stay held out while
+  sprint-jumping.
 - Armour and the second skin layer bend with the body, and swords and arrows leave trails.
 - Animation layers and transitions fade into each other instead of jumping.
 - The Mo' Bends menu (G) turns animation on or off for each type of mob, and has the options their animations
@@ -33,6 +37,8 @@ Mo' Bends 2.X on Minecraft 1.8.9, ported from the version for 1.12.2: the first 
   different model or animations on top of its own. Mods can add operations and drivers in Java.
 - Type and extension files can have an `@when`, and are left out where it doesn't hold. For example,
   `{"core:minecraft_version": [">=", "1.10"]}` limits a file to some Minecraft versions.
+- Animators can name what later versions have (a trident, a crossbow, crawling, rowing), so one pack can
+  be for every version. None of it happens here.
 - Servers decide what resource packs may do to animation: allow it, limit how far it moves models (the
   default), or deny it. Packs signed by Mo' Bends are always trusted.
 - When an animation breaks, the chat says which one and why.
@@ -52,6 +58,8 @@ Mo' Bends 2.X on Minecraft 1.8.9, ported from the version for 1.12.2: the first 
 What 1.8.9 lacks, Mo' Bends lacks too: the off hand is always empty and everyone is right-handed, only
 players use items (a skeleton never draws its bow, as in vanilla 1.8.9), and there's no elytra and no
 GeckoLib armour.
+
+[Sxilverr]: https://github.com/Sxilverrr
 
 ## 0.21.3 (2015-12-25)
 
