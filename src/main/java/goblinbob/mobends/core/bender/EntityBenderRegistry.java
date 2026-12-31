@@ -1,7 +1,6 @@
 package goblinbob.mobends.core.bender;
 
 import goblinbob.mobends.core.client.preview.PreviewWorld;
-import goblinbob.mobends.core.configuration.CoreClientConfig;
 import goblinbob.mobends.core.types.EntityTypeRegistry;
 import net.minecraft.entity.EntityLivingBase;
 
@@ -72,14 +71,6 @@ public class EntityBenderRegistry
         benders.clear();
     }
 
-    public void applyConfiguration(CoreClientConfig config)
-    {
-        for (EntityBender<?> entityBender : benders.values())
-        {
-            entityBender.setAnimate(config.isEntityAnimated(entityBender));
-        }
-    }
-
     public Collection<EntityBender<?>> getRegistered()
     {
         return benders.values();
@@ -91,28 +82,13 @@ public class EntityBenderRegistry
         return benders.get(key);
     }
 
-    /** The benders whose displayed name contains {@code query} (all of them for null), by key. */
-    public List<EntityBender<?>> search(@Nullable String query)
-    {
-        // The type files bring the benders.
-        EntityTypeRegistry.INSTANCE.ensureLoaded();
-        List<EntityBender<?>> benderList = new ArrayList<>(benders.values());
-        if (query != null)
-        {
-            String lowerCase = query.toLowerCase(Locale.ROOT);
-            benderList.removeIf(bender -> !bender.getLocalizedName().toLowerCase(Locale.ROOT).contains(lowerCase));
-        }
-        benderList.sort(Comparator.comparing(EntityBender::getKey));
-        return benderList;
-    }
-
     /** The type the entity is animated by, with its bender, or null if it stays vanilla. */
     @Nullable
     public EntityTypeRegistry.Selection getSelection(EntityLivingBase entity)
     {
         if (entity.worldObj instanceof PreviewWorld)
         {
-            // A preview of the Settings window shows its bender, whatever type wins in the game.
+            // A preview of the Settings window shows its type, whichever one wins in the game.
             return ((PreviewWorld) entity.worldObj).getSelection(entity);
         }
 

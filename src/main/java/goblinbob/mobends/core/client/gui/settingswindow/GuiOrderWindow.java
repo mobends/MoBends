@@ -1,7 +1,6 @@
 package goblinbob.mobends.core.client.gui.settingswindow;
 
 import goblinbob.mobends.core.Core;
-import goblinbob.mobends.core.bender.EntityBender;
 import goblinbob.mobends.core.client.event.DataUpdateHandler;
 import goblinbob.mobends.core.client.gui.elements.GuiList;
 import goblinbob.mobends.core.types.EntityType;
@@ -23,7 +22,7 @@ import javax.annotation.Nullable;
 
 /**
  * A list the user orders like resource packs: the types that can animate one kind of entity (when
- * several apply, the highest one wins), or their extensions (the highest one goes on top). Moving
+ * several apply, the highest one wins), or a type's extensions (the highest one goes on top). Moving
  * an entry ranks the whole list, and Reset puts every rank back to 0.
  */
 public class GuiOrderWindow<T extends TypeOrder.Ranked> extends GuiScreen
@@ -47,13 +46,13 @@ public class GuiOrderWindow<T extends TypeOrder.Ranked> extends GuiScreen
         void reset(List<T> entries);
     }
 
-    public static GuiOrderWindow<EntityType> forTypes(EntityBender<?> bender, @Nullable GuiScreen exit)
+    public static GuiOrderWindow<EntityType> forTypes(EntityType row, @Nullable GuiScreen exit)
     {
         return new GuiOrderWindow<>(new Source<EntityType>()
         {
-            @Override public String getTitle() { return I18n.format("mobends.gui.typeorder.title", bender.getLocalizedName()); }
+            @Override public String getTitle() { return I18n.format("mobends.gui.typeorder.title", row.getId()); }
             @Override public String getHint() { return I18n.format("mobends.gui.typeorder.hint"); }
-            @Override public List<EntityType> fetch() { return EntityTypeRegistry.INSTANCE.getTypesFor(bender); }
+            @Override public List<EntityType> fetch() { return EntityTypeRegistry.INSTANCE.getTypesFor(row); }
             @Override public void setOrder(List<EntityType> order) { EntityTypeRegistry.INSTANCE.setOrder(order); }
             @Override public void reset(List<EntityType> entries) { EntityTypeRegistry.INSTANCE.resetRanks(entries); }
 
@@ -66,13 +65,13 @@ public class GuiOrderWindow<T extends TypeOrder.Ranked> extends GuiScreen
         }, exit);
     }
 
-    public static GuiOrderWindow<Extension> forExtensions(EntityBender<?> bender, @Nullable GuiScreen exit)
+    public static GuiOrderWindow<Extension> forExtensions(EntityType row, @Nullable GuiScreen exit)
     {
         return new GuiOrderWindow<>(new Source<Extension>()
         {
-            @Override public String getTitle() { return I18n.format("mobends.gui.extensionorder.title", bender.getLocalizedName()); }
+            @Override public String getTitle() { return I18n.format("mobends.gui.extensionorder.title", row.getId()); }
             @Override public String getHint() { return I18n.format("mobends.gui.extensionorder.hint"); }
-            @Override public List<Extension> fetch() { return EntityTypeRegistry.INSTANCE.getExtensionsFor(bender); }
+            @Override public List<Extension> fetch() { return EntityTypeRegistry.INSTANCE.getExtensionsFor(row); }
             @Override public void setOrder(List<Extension> order) { EntityTypeRegistry.INSTANCE.setExtensionOrder(order); }
             @Override public void reset(List<Extension> entries) { EntityTypeRegistry.INSTANCE.resetExtensionRanks(entries); }
 

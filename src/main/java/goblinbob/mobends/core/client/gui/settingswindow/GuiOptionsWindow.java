@@ -1,7 +1,6 @@
 package goblinbob.mobends.core.client.gui.settingswindow;
 
 import goblinbob.mobends.core.Core;
-import goblinbob.mobends.core.bender.EntityBender;
 import goblinbob.mobends.core.client.event.DataUpdateHandler;
 import goblinbob.mobends.core.client.gui.elements.GuiList;
 import goblinbob.mobends.core.kumo.option.KumoOption;
@@ -23,8 +22,8 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * The options of one kind of entity: those of its model definition, of the types that can animate
- * it and of their extensions. A change applies at once; Reset puts every one back to its default.
+ * The options of a type: its model definition's, which every type on that model shares, its own and
+ * its extensions'. A change applies at once; Reset puts every one back to its default.
  */
 public class GuiOptionsWindow extends GuiScreen
 {
@@ -42,16 +41,16 @@ public class GuiOptionsWindow extends GuiScreen
         }
     }
 
-    /** The options of the entities {@code bender} animates: its model definition's, then its types' and their extensions', in precedence order. */
-    public static List<Entry> optionsOf(EntityBender<?> bender)
+    /** The options of the type's model definition, then its own, then its extensions', in precedence order. */
+    public static List<Entry> optionsOf(EntityType type)
     {
         List<Entry> entries = new ArrayList<>();
-        add(entries, bender.getOptions(), I18n.format("mobends.gui.options.model"));
-        for (EntityType type : EntityTypeRegistry.INSTANCE.getTypesFor(bender))
+        if (type.getModel() != null)
         {
-            add(entries, type.getOptions(), I18n.format("mobends.gui.options.type", type.getId()));
+            add(entries, type.getModel().getOptions(), I18n.format("mobends.gui.options.model"));
         }
-        for (Extension extension : EntityTypeRegistry.INSTANCE.getExtensionsFor(bender))
+        add(entries, type.getOptions(), I18n.format("mobends.gui.options.type", type.getId()));
+        for (Extension extension : EntityTypeRegistry.INSTANCE.getExtensionsFor(type))
         {
             add(entries, extension.getOptions(), I18n.format("mobends.gui.options.extension", extension.getId()));
         }
@@ -69,7 +68,7 @@ public class GuiOptionsWindow extends GuiScreen
     private static final int COMPONENT_BUTTON_BACK = 0;
     private static final int COMPONENT_BUTTON_RESET = 1;
 
-    private final EntityBender<?> bender;
+    private final EntityType type;
     /** Where leaving the Mo' Bends menus goes: the game (null), or the Mods list it was opened from. */
     @Nullable
     private final GuiScreen exit;
@@ -107,11 +106,11 @@ public class GuiOptionsWindow extends GuiScreen
         }
     }
 
-    public GuiOptionsWindow(EntityBender<?> bender, @Nullable GuiScreen exit)
+    public GuiOptionsWindow(EntityType type, @Nullable GuiScreen exit)
     {
-        this.bender = bender;
+        this.type = type;
         this.exit = exit;
-        this.entries = optionsOf(bender);
+        this.entries = optionsOf(type);
         for (Entry entry : entries)
         {
             entryList.addElement(new GuiOptionEntry(entry.option, entry.source));
@@ -147,7 +146,7 @@ public class GuiOptionsWindow extends GuiScreen
 
         entryList.draw(DataUpdateHandler.partialTicks);
 
-        String title = I18n.format("mobends.gui.options.title", bender.getLocalizedName());
+        String title = I18n.format("mobends.gui.options.title", type.getId());
         fontRendererObj.drawStringWithShadow(fontRendererObj.trimStringToWidth(title, GuiSettingsWindow.EDITOR_WIDTH - 24), this.x + 6, this.y - 9, 0xffffff);
         fontRendererObj.drawStringWithShadow(fontRendererObj.trimStringToWidth(I18n.format("mobends.gui.options.hint"), GuiSettingsWindow.EDITOR_WIDTH - 12),
                 this.x + 9, this.y + GuiSettingsWindow.EDITOR_HEIGHT + 12, 0xcccccc);

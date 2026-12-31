@@ -1,11 +1,11 @@
 package goblinbob.mobends.core.client.gui.settingswindow;
 
-import goblinbob.mobends.core.ModStatics;
-import goblinbob.mobends.core.bender.EntityBender;
 import goblinbob.mobends.core.client.gui.elements.GuiCustomButton;
 import goblinbob.mobends.core.client.gui.elements.GuiSmallToggleButton;
 import goblinbob.mobends.core.client.gui.elements.IGuiListElement;
 import goblinbob.mobends.core.client.preview.EntityPreview;
+import goblinbob.mobends.core.types.EntityType;
+import goblinbob.mobends.core.types.EntityTypeRegistry;
 import goblinbob.mobends.core.util.Draw;
 import goblinbob.mobends.core.util.UIScissorHelper;
 import net.minecraft.client.Minecraft;
@@ -16,10 +16,10 @@ import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 
 /**
- * A row of the Settings window: the mob animated in its frame, its name and where it comes from,
- * the toggle that animates it, the buttons that order its types and extensions, and the one that
- * opens its options. The mob walks
- * while the row is hovered, and the row is dimmed while the mob isn't animated.
+ * A row of the Settings window, for one type: its mob animated in its frame, its name and where it
+ * comes from, its switch, the buttons that order the types of the mob and the type's extensions,
+ * and the one that opens its options. The mob walks while the row is hovered, and the row is
+ * dimmed while the type is off.
  */
 public class GuiBenderSettings implements IGuiListElement
 {
@@ -34,15 +34,15 @@ public class GuiBenderSettings implements IGuiListElement
     private static final int BUTTON_HEIGHT = 14;
 
     private final GuiBenderList list;
-    private final EntityBender<?> bender;
+    private final EntityType type;
     private final EntityPreview preview;
     private final String source;
     private final Minecraft mc;
     private final GuiSmallToggleButton toggleButton;
-    /** Opens the order of the entity's types; only there when more than one can animate it. */
+    /** Opens the order of the mob's types; only there when more than one can animate it. */
     private final GuiCustomButton orderButton;
     private final Runnable onOpenOrder;
-    /** Opens the order of the extensions of those types; only there when they have more than one. */
+    /** Opens the order of the type's extensions; only there when it has more than one. */
     private final GuiCustomButton extensionsButton;
     private final Runnable onOpenExtensions;
     /** Opens its options; only there when it has any. */
@@ -55,17 +55,17 @@ public class GuiBenderSettings implements IGuiListElement
     private boolean hovered;
     private int listOrder;
 
-    public GuiBenderSettings(GuiBenderList list, EntityBender<?> bender, EntityPreview preview,
+    public GuiBenderSettings(GuiBenderList list, EntityType type, EntityPreview preview,
                              int typeCount, Runnable onOpenOrder, int extensionCount, Runnable onOpenExtensions,
                              int optionCount, Runnable onOpenOptions)
     {
         this.list = list;
-        this.bender = bender;
+        this.type = type;
         this.preview = preview;
-        this.source = sourceOf(bender);
+        this.source = sourceOf(type);
         this.mc = Minecraft.getMinecraft();
         this.toggleButton = new GuiSmallToggleButton();
-        this.toggleButton.setToggleState(bender.isAnimated());
+        this.toggleButton.setToggleState(type.isEnabled());
         this.orderButton = typeCount > 1 ? compactButton(I18n.format("mobends.gui.typeorder.button", typeCount)) : null;
         this.onOpenOrder = onOpenOrder;
         this.extensionsButton = extensionCount > 1 ? compactButton(I18n.format("mobends.gui.extensionorder.button", extensionCount)) : null;
@@ -107,7 +107,7 @@ public class GuiBenderSettings implements IGuiListElement
     {
         if (toggleButton.mouseClicked(mouseX, mouseY, mouseButton))
         {
-            bender.setAnimate(toggleButton.getToggleState());
+            EntityTypeRegistry.INSTANCE.setEnabled(type, toggleButton.getToggleState());
             return true;
         }
 
@@ -143,7 +143,7 @@ public class GuiBenderSettings implements IGuiListElement
 
     public void draw(float partialTicks)
     {
-        final boolean animated = bender.isAnimated();
+        final boolean animated = type.isEnabled();
 
         GlStateManager.color(1F, 1F, 1F, 1F);
         GlStateManager.enableBlend();
@@ -156,7 +156,7 @@ public class GuiBenderSettings implements IGuiListElement
         final int textWidth = width - 34 - 4 - TEXT_X;
         final boolean hasButtons = orderButton != null || extensionsButton != null || optionsButton != null;
         final int nameY = y + (hasButtons ? 4 : 10);
-        mc.fontRendererObj.drawStringWithShadow(mc.fontRendererObj.trimStringToWidth(bender.getLocalizedName(), textWidth),
+        mc.fontRendererObj.drawStringWithShadow(mc.fontRendererObj.trimStringToWidth(type.getLocalizedName(), textWidth),
                 x + TEXT_X, nameY, animated ? 0xffffff : 0x8a8a8a);
         mc.fontRendererObj.drawString(mc.fontRendererObj.trimStringToWidth(source, textWidth),
                 x + TEXT_X, nameY + 11, animated ? 0x9a9a9a : 0x626262);
@@ -197,23 +197,17 @@ public class GuiBenderSettings implements IGuiListElement
     }
 
     /**
-     * The mod that adds the mob, followed by the resource pack that animates it ("Minecraft · from
-     * Some Pack"), or else by the mod that does ("Twilight Forest · via Some Addon") unless that is
-     * the same mod, or Mo' Bends.
+     * The type's id, which tells apart the types of one mob, and where it comes from: its resource
+     * pack ("somepack:zombie · from Some Pack"), or else the mod that adds the mob.
      */
-    private static String sourceOf(EntityBender<?> bender)
+    private static String sourceOf(EntityType type)
     {
-        final String entityMod = bender.getMob() == null ? "minecraft" : bender.getMob().getResourceDomain();
-        if (bender.getResourcePack() != null)
+        if (type.getResourcePack() != null)
         {
-            return I18n.format("mobends.gui.settings.from_pack", modName(entityMod), bender.getResourcePack());
+            return I18n.format("mobends.gui.settings.from_pack", type.getId(), type.getResourcePack());
         }
-        final String benderMod = new ResourceLocation(bender.getKey()).getResourceDomain();
-        if (benderMod.equals(ModStatics.MODID) || benderMod.equals(entityMod))
-        {
-            return modName(entityMod);
-        }
-        return I18n.format("mobends.gui.settings.via", modName(entityMod), modName(benderMod));
+        final ResourceLocation mob = type.getMob();
+        return mob == null ? type.getSource() : type.getId() + " · " + modName(mob.getResourceDomain());
     }
 
     private static String modName(String modId)

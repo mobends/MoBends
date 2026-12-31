@@ -1,6 +1,5 @@
 package goblinbob.mobends.core.client.preview;
 
-import goblinbob.mobends.core.bender.EntityBender;
 import goblinbob.mobends.core.types.EntityTypeRegistry;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
@@ -36,7 +35,7 @@ import java.util.Map;
  * so what an animator finds around a preview (ground, ledges, raycasts) doesn't depend on where the
  * player is. It is never ticked, and no world events are posted for it.
  * <p>
- * Each preview entity is registered with the bender it shows, which animates it whatever type
+ * Each preview entity is registered with the type it shows, which animates it whichever type
  * would win for that entity in the game (see {@link #getSelection}). Its data stays in the entity
  * database until the world is {@link #close() closed}.
  */
@@ -51,7 +50,6 @@ public class PreviewWorld extends World
     /** Preview entities get negative ids, which no entity of the game has (the database keys by id). */
     private static int nextEntityId = -1;
 
-    private final Map<EntityLivingBase, EntityBender<?>> benders = new IdentityHashMap<>();
     private final Map<EntityLivingBase, EntityTypeRegistry.Selection> selections = new IdentityHashMap<>();
 
     public PreviewWorld()
@@ -63,8 +61,8 @@ public class PreviewWorld extends World
         this.mapStorage = new SaveDataMemoryStorage();
     }
 
-    /** Makes the entity a preview of {@code bender}, standing on the floor at the origin. */
-    public void register(EntityLivingBase entity, EntityBender<?> bender)
+    /** Makes the entity a preview of {@code selection} (null: it stays vanilla), standing on the floor at the origin. */
+    public void register(EntityLivingBase entity, @Nullable EntityTypeRegistry.Selection selection)
     {
         entity.setEntityId(nextEntityId--);
         entity.setPositionAndRotation(0.5D, FLOOR_Y, 0.5D, 0F, 0F);
@@ -77,30 +75,24 @@ public class PreviewWorld extends World
         entity.prevPosZ = entity.lastTickPosZ = entity.posZ;
         entity.onGround = true;
         this.entitiesById.addKey(entity.getEntityId(), entity);
-        this.benders.put(entity, bender);
+        this.selections.put(entity, selection);
     }
 
     /**
-     * The type the preview entity is animated by: the first one (in precedence order) that gives it
-     * the bender it shows, preferring one whose selector holds for it. Null if there is none, or
-     * the entity isn't a preview of this world.
+     * The type the preview entity is animated by: the one it was registered with. Null while that
+     * type is switched off or keeps its entities vanilla, or if the entity isn't a preview of this world.
      */
     @Nullable
     public EntityTypeRegistry.Selection getSelection(EntityLivingBase entity)
     {
-        EntityBender<?> bender = benders.get(entity);
-        if (bender == null)
-        {
-            return null;
-        }
-        return selections.computeIfAbsent(entity, e -> EntityTypeRegistry.INSTANCE.selectionAs(bender, e));
+        EntityTypeRegistry.Selection selection = selections.get(entity);
+        return selection == null || selection.bender == null || !selection.type.isEnabled() ? null : selection;
     }
 
     /** Lets go of one preview entity: its data leaves the entity database on the next tick. */
     public void remove(EntityLivingBase entity)
     {
         this.entitiesById.removeObject(entity.getEntityId());
-        this.benders.remove(entity);
         this.selections.remove(entity);
     }
 
@@ -108,7 +100,6 @@ public class PreviewWorld extends World
     public void close()
     {
         this.entitiesById.clearMap();
-        this.benders.clear();
         this.selections.clear();
     }
 

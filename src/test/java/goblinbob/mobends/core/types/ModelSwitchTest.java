@@ -29,9 +29,9 @@ import java.util.Map;
 import static org.junit.Assert.*;
 
 /**
- * Which mob stands for a model in the Settings window, and which switch it has: both come from the
- * types that use it. The switches players saved before models were keyed by their file's path (the
- * iron golem's was {@code mobends:villager_golem}) still count.
+ * Which mob stands for a type in the Settings window, and which switch it has. The switches players
+ * saved while they were the models', under the id of the type that brought the model (the iron
+ * golem's is {@code mobends:villager_golem}), and before 2.0, still count.
  */
 public class ModelSwitchTest
 {
@@ -85,27 +85,33 @@ public class ModelSwitchTest
     }
 
     @Test
-    public void theMobIsTheFirstKnownOneTheTypesSelect() throws Exception
+    public void theMobIsTheFirstKnownOneTheSelectorNames() throws Exception
     {
         EntityBender<?> skeleton = model("mobends:skeleton", "mobends:skeleton");
-        type("mobends:stray", skeleton, "minecraft:stray");
-        type("mobends:skeleton", skeleton, "minecraft:stray", "minecraft:skeleton");
-        EntityBender<?> villager = model("mobends:zombie_villager", "mobends:zombie_villager");
-        type("mobends:zombie_villager", villager, "minecraft:zombie_villager");
-        EntityBender<?> newer = model("mobends:polar_bear", "mobends:polar_bear");
-        type("mobends:polar_bear", newer, "minecraft:polar_bear");
+        EntityType wither = type("mobends:wither_skeleton", skeleton, "minecraft:wither_skeleton");
+        EntityType bones = type("mobends:skeleton", skeleton, "minecraft:parched", "minecraft:skeleton");
+        EntityType villager = type("mobends:zombie_villager", model("mobends:zombie_villager", "mobends:zombie_villager"), "minecraft:zombie_villager");
+        EntityBender<?> newer = model("mobends:sniffer", "mobends:sniffer");
+        EntityType sniffer = type("mobends:sniffer", newer, "minecraft:sniffer");
         EntityBender<?> player = model("mobends:player", "mobends:player");
-        type("mobends:player", player, "minecraft:player");
+        EntityType everyone = type("mobends:player", player, "minecraft:player");
+        EntityType notch = type("pack:notch", player);
         settle();
 
-        assertEquals("the type that brought the model comes first", new ResourceLocation("minecraft:skeleton"), skeleton.getMob());
+        assertEquals("a skeleton of 1.8.9's", new ResourceLocation("minecraft:wither_skeleton"), wither.getMob());
         assertEquals("a zombie of 1.8.9's", new ResourceLocation("minecraft:zombie_villager"), villager.getMob());
+        assertEquals(new ResourceLocation("minecraft:skeleton"), bones.getMob());
+        assertNull("a mob this version doesn't have", sniffer.getMob());
+        assertTrue(sniffer.isForMissingMobs());
+        assertEquals(new ResourceLocation("minecraft:player"), everyone.getMob());
+        assertEquals("one that names no mob gets its model's", new ResourceLocation("minecraft:player"), notch.getMob());
+        assertFalse(notch.isForMissingMobs());
+        assertEquals("the type that brought the model comes first", new ResourceLocation("minecraft:skeleton"), skeleton.getMob());
         assertNull(newer.getMob());
-        assertEquals(new ResourceLocation("minecraft:player"), player.getMob());
     }
 
     @Test
-    public void aModelWhoseTypeWasReplacedLeavesItsSwitch() throws Exception
+    public void aModelNoTypeUsesIsRemoved() throws Exception
     {
         EntityBender<?> skeleton = model("mobends:skeleton", "mobends:skeleton");
         EntityBender<?> zombie = model("mobends:zombie", "mobends:zombie");
@@ -125,29 +131,30 @@ public class ModelSwitchTest
     @Test
     public void savedSwitchesStillCount() throws Exception
     {
-        EntityBender<?> golem = model("mobends:iron_golem", "mobends:villager_golem");
-        type("mobends:villager_golem", golem, "minecraft:villager_golem");
-        EntityBender<?> zombie = model("mobends:zombie", "mobends:zombie");
-        type("mobends:zombie", zombie, "minecraft:zombie");
-        EntityBender<?> wolf = model("mobends:wolf", "mobends:wolf");
-        type("mobends:wolf", wolf, "minecraft:wolf");
+        EntityType golem = type("mobends:villager_golem", model("mobends:iron_golem", "mobends:villager_golem"), "minecraft:villager_golem");
+        EntityBender<?> zombies = model("mobends:zombie", "mobends:zombie");
+        EntityType zombie = type("mobends:zombie", zombies, "minecraft:zombie");
+        EntityType another = type("mobends:pack_zombie", zombies, "minecraft:zombie");
+        EntityType player = type("mobends:player", model("mobends:player", "mobends:player"), "minecraft:player");
         settle();
 
         // Forge writes the category's name in lower case.
         File file = folder.newFile("mobends.cfg");
         Files.write(file.toPath(), String.join("\n", "animated {", "    B:\"mobends:villager_golem\"=false",
-                "    B:\"mobends:zombie\"=false", "}", "").getBytes(StandardCharsets.UTF_8));
+                "    B:\"mobends-minecraft:zombie\"=false", "    B:mobends-player=false", "}", "").getBytes(StandardCharsets.UTF_8));
         CoreClientConfig config = config(file);
-        EntityBenderRegistry.instance.applyConfiguration(config);
-        assertFalse("the iron golem's", golem.isAnimated());
-        assertFalse("the zombie's", zombie.isAnimated());
-        assertTrue("a new one", wolf.isAnimated());
+        assertFalse("the iron golem's", config.isTypeEnabled(golem));
+        assertFalse("the zombie's, from before 2.0", config.isTypeEnabled(zombie));
+        assertFalse("the player's, from before 2.0", config.isTypeEnabled(player));
+        assertTrue("a type's own, which is new", config.isTypeEnabled(another));
 
-        golem.setAnimate(true);
+        config.setTypeEnabled(golem.getId(), true);
+        config.setTypeEnabled(another.getId(), false);
         config.save();
-        EntityBenderRegistry.instance.applyConfiguration(config(file));
-        assertTrue(golem.isAnimated());
-        assertFalse(zombie.isAnimated());
+        config = config(file);
+        assertTrue(config.isTypeEnabled(golem));
+        assertFalse(config.isTypeEnabled(another));
+        assertFalse("carried over", config.isTypeEnabled(zombie));
     }
 
     /** Forge's Configuration asks where the game is, which only a running one knows. */
@@ -174,9 +181,11 @@ public class ModelSwitchTest
         return bender;
     }
 
-    private void type(String id, EntityBender<?> model, String... mobs)
+    private EntityType type(String id, EntityBender<?> model, String... mobs)
     {
-        types.put(id, new EntityType(id, "test", new Selects(mobs), 1, model, false, null, OptionSet.EMPTY));
+        EntityType type = new EntityType(id, "test", new Selects(mobs), 1, model, false, null, OptionSet.EMPTY, null);
+        types.put(id, type);
+        return type;
     }
 
     private static void settle() throws Exception
