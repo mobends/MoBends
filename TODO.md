@@ -70,21 +70,13 @@ no shared asset or golden changes.
 [#500]: https://github.com/mobends/MoBends/pull/500
 [#501]: https://github.com/mobends/MoBends/pull/501
 
-### #492: `@when` on type and extension files
+### #492: The polar bear, once `main` limits it to later versions
 
-Doesn't need a new `core`. On `main` a type or extension file can say which Minecraft versions it's
-for (`"@when": {"core:minecraft_version": [">=", "1.10"]}`): on the others it's left out as if it
-weren't there, and a type's model isn't read. It's the way for a shared asset to leave out a mob
-1.8.9 doesn't have, instead of `core/compat/SharedAssets` knowing about it.
+1.8.9 has no polar bears. Its definition is a shared asset, so `DefinedModelsTest`
+(`everyModelDefinitionIsUsed`) makes an exception for it.
 
-- [ ] Port it from `main`: `LoadCondition` (shared with `DefinitionMerge.applyVariants`), the `@when`
-      field and `applies()` of `EntityTypeDefinition` and `ExtensionDefinition`, and leaving out what
-      doesn't apply in `TypeFiles.read` and `loadExtension` (and its caller in the registry).
-- [ ] Port the lab's `aTypeWhoseWhenDoesntHoldIsLeftOut` and `anExtensionWhoseWhenDoesntHoldIsLeftOut`,
-      with versions around 1.8.9 (`["<", "1.10"]` holds here).
-- [ ] Once a shared type file for the polar bear has its `@when` on `main` and is copied here,
-      the polar bear's exception in `DefinedModelsTest` (`everyModelDefinitionIsUsed`) can go.
-      Check in the game that nothing about the polar bear is logged.
+- [ ] Once `main` has a type file for the polar bear with an `@when` and it's copied here, remove that
+      exception. Check in the game that nothing about the polar bear is logged.
 
 ### [#473], [#518]: enterPose is posed as the node starts, clip modifiers reach part offsets, and an item smooths only what it writes
 

@@ -245,6 +245,10 @@ public class EntityTypeRegistry
             try
             {
                 Extension extension = TypeFiles.loadExtension(file, config);
+                if (extension == null)
+                {
+                    continue;
+                }
                 if (!types.containsKey(extension.getTypeId()))
                 {
                     Core.LOG.warning(String.format("The extension '%s' (%s) extends the type '%s', which doesn't exist.", extension.getId(), file.source, extension.getTypeId()));
