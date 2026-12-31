@@ -1,11 +1,14 @@
 package goblinbob.mobends.core;
 
 import goblinbob.mobends.core.configuration.CoreConfig;
+import goblinbob.mobends.core.kumo.InstalledMods;
 import goblinbob.mobends.core.kumo.MinecraftKumoOperations;
 import goblinbob.mobends.core.kumo.MinecraftVersion;
 import goblinbob.mobends.core.module.IModule;
 import goblinbob.mobends.core.network.msg.MessageConfigRequest;
 import goblinbob.mobends.core.network.msg.MessageConfigResponse;
+import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -38,6 +41,11 @@ public abstract class Core<T extends CoreConfig>
     {
         // Before any animator or definition loads: core:minecraft_version compiles against it.
         MinecraftVersion.set(ModStatics.MCVERSION);
+        // core:mod_loaded and core:mod_version, which are asked when an animator or definition is compiled.
+        InstalledMods.set(modId -> {
+            ModContainer mod = Loader.instance().getIndexedModList().get(modId);
+            return mod == null ? null : mod.getVersion();
+        });
         MinecraftKumoOperations.register();
 
         networkWrapper = NetworkRegistry.INSTANCE.newSimpleChannel(ModStatics.MODID);

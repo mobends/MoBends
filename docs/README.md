@@ -44,6 +44,8 @@ too, and never holds:
   `mobends:attack_action`'s `stab`, unless the config classifies an item so.
 - `core:charged_crossbow_side`. `core:crossbow_charge_time` is always 25, a crossbow's usual time.
 - `entityIsCrawling`.
+- `mobends:compat_pal_animation_playing` and `mobends:compat_pal_bone_active`: there's no Player Animation
+  Library for this version.
 - `mobends:rowing`, with `mobends:oar_reach` and `mobends:oar_grip` always 0: rowing isn't animated here
   yet.
 
