@@ -53,38 +53,6 @@ no shared asset or golden changes.
 [#500]: https://github.com/mobends/MoBends/pull/500
 [#501]: https://github.com/mobends/MoBends/pull/501
 
-### #392: The pig zombie's variant for later versions
-
-Doesn't need a new `core`. On `main` the zombified piglin bends: `pig_zombie.json` (the mod's and the
-legacy pack's) got a `@variants` entry that names the piglin's model on versions after 1.12.2. Nothing
-changes in 1.12.2: the entry's `@when` doesn't hold on 1.12.2.
-
-- [ ] Copy `assets/mobends/bends/models/pig_zombie.json` and
-      `misc/legacy-pack/assets/mobends/bends/models/pig_zombie.json` from `main`.
-- [ ] Check that the animation lab passes (`LegacyPackTest` compares the two), and in the game that the
-      zombie pigman still bends as before, with the mod and with the legacy pack.
-
-### #437: Wither skeletons are animated
-
-Doesn't need a new `core`. On `main` the wither skeleton bends as the skeleton does. The skeleton's
-definition names `EntitySkeleton`, which the wither skeleton isn't (both extend `AbstractSkeleton`, in
-1.12.2 too), so it was left vanilla here as well.
-
-- [ ] Copy `src/main/resources/assets/mobends/bends/models/wither_skeleton.json` from `main`. It
-      extends the skeleton's and names `net.minecraft.entity.monster.EntityWitherSkeleton`, a single
-      class name, which this branch reads as is.
-- [ ] Give it a type file, as the skeleton has: copy
-      `src/main/resources/assets/mobends/bends/types/wither_skeleton.json` from `main` (id
-      `mobends:wither_skeleton`, selector `{"core:entity_type": ["minecraft:wither_skeleton"]}`).
-      Mobs aren't registered in `DefaultAddon` any more (`registerDefinedEntity` is gone).
-- [ ] Add `"mobends:wither_skeleton"` to the lab's `DefinedModelsTest` (`theShippedTypesKeepTheirIds`'s
-      expected ids, and next to the skeleton in `IDLE_MOVES` and `STAND_WHERE_THEY_STOPPED`), and
-      `DefinitionExtendsTest`'s `theWitherSkeletonIsTheSkeletonOfItsOwnEntity`, as on `main`.
-- [ ] Mention it in CHANGELOG.md.
-- [ ] Check in the game (`/summon wither_skeleton`): it walks, attacks with its stone sword and stands
-      on its feet as the skeleton does, at its bigger size, and the Settings menu lists it with its
-      own switch. The skeleton, the stray and the wither (the boss) are unchanged.
-
 ### [#486]: Asking which mods are installed
 
 [#486] makes Mo' Bends follow only the player bones Player Animation Library (PAL) animates, so a

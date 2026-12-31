@@ -69,6 +69,18 @@ public class DefinitionExtendsTest
     }
 
     @Test
+    void theWitherSkeletonIsTheSkeleton() throws Exception
+    {
+        EntityModelDefinition skeleton = ModelDefinitions.INSTANCE.load(new ResourceLocation("mobends", "bends/models/skeleton.json"));
+        EntityModelDefinition wither = ModelDefinitions.INSTANCE.load(new ResourceLocation("mobends", "bends/models/wither_skeleton.json"));
+        assertEquals(skeleton.model, wither.model);
+        assertEquals(skeleton.animator, wither.animator);
+        assertEquals(skeleton.allBoneNames(), wither.allBoneNames());
+        assertEquals(skeleton.layers.keySet(), wither.layers.keySet());
+        assertTrue(wither.trusted);
+    }
+
+    @Test
     void variantsWhoseConditionHoldsAreMergedInOrder() throws Exception
     {
         LabBootstrap.ensure();
