@@ -259,27 +259,6 @@ Needs the first `core` release after 2.0.0-alpha.4.
 [#486]: https://github.com/mobends/MoBends/pull/486
 [#488]: https://github.com/mobends/MoBends/pull/488
 
-### [#505]: A bone can hang from a split bone's segment
-
-A pack should be able to hang a wrist from the forearm (`"parent": "rightForeArm"`, under a right arm
-split at the elbow). Since [#505] each segment on `main` records where it turns, chained from the segment
-before it, and a bone parented to one is placed from there, with `"pivot"` or `"position"`. Here
-`DefinedMutator.createParts` only records whole bones' pivots, so such a bone has none to start from
-and the model can't be built. No built-in definition does it yet, but a pack's that does loads on
-`main`. Doesn't need a new `core`.
-
-- [ ] Port it from `main`: `BonePivots` (`core/definition`), and `DefinedMutator` placing a bone from
-      `pivots.from(parent, position)` and `pivots.relativeTo(parent, pivot)`, with the split bone's
-      segments put in (`putSegments`) as `DefinedModelBuilder` does, once their positions are known.
-      The rest of [#505]'s `DefinedModelBuilder` change (`vanillaPartOfOrAbove`) has nothing to port: a
-      part here takes its texture size from the model, and is drawn by its parent.
-- [ ] Port the lab's `BonePivotsTest`.
-- [ ] Mention it in CHANGELOG.md, as `main` does under *Fixed*.
-- [ ] Check in the game a pack's model with a bone under `rightForeArm`, on a bent arm, once with
-      `pivot` and once with `position`, and that the split arms and legs still sit where they did.
-
-[#505]: https://github.com/mobends/MoBends/pull/505
-
 ### [#525], [#560]: The axe combo, the stance in a sprint jump, and the poses for later items
 
 [#525] added these on `main` and [#560] fixed them, so take both at once. What 1.8.9 gets:
