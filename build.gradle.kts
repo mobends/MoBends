@@ -148,7 +148,7 @@ fun srgJar(): File = fileTree(gradle.gradleUserHomeDir.resolve("caches/essential
 // Regenerates the accessors of the vanilla fields model definitions can name (core/vanilla) and the
 // access transformer entries they need, from the SRG-named game jar and MCP's names.
 val generateVanillaFields by tasks.registering(JavaExec::class) {
-    description = "Regenerates core/vanilla and the generated access transformer section from the Minecraft mappings."
+    description = "Regenerates core/vanilla (its resource too) and the generated access transformer section from the Minecraft mappings."
     classpath = tools.runtimeClasspath
     mainClass.set("goblinbob.mobends.tools.GenVanillaFields")
     val mcpZip = configurations.detachedConfiguration(
@@ -170,6 +170,7 @@ val checkVanillaFields by tasks.registering {
             "src/main/java/goblinbob/mobends/core/vanilla/VanillaModelParts.java",
             "src/main/java/goblinbob/mobends/core/vanilla/VanillaEntityFields.java",
             "src/main/resources/META-INF/accesstransformer.cfg",
+            "src/main/resources/goblinbob/mobends/core/vanilla/vanilla_fields.txt",
         ).filter { !file(it).isFile || !file(it).readText().lowercase().contains(stamp.lowercase()) }
         if (stale.isNotEmpty())
             throw GradleException("Generated for other Minecraft, Forge or mappings versions: ${stale.joinToString()}. Run `./gradlew generateVanillaFields`.")

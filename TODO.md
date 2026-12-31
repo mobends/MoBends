@@ -20,12 +20,3 @@ its release; the others can be done right away. Once a group is done and merged 
 
 - [ ] Once `main` has a type file for the polar bear with an `@when` and it's copied here, remove that
       exception. Check in the game that nothing about the polar bear is logged.
-
-## Other tasks
-
-- [ ] Make `field` resolve every vanilla field in production. The generated accessors
-  (`VanillaEntityFields`) cover numeric fields only, so a vanilla boolean field (`isCharging`) or a
-  step through a vanilla object field (`ridingEntity`) is found by reflection, under its
-  development name: it resolves in development only, and in the game takes its `@fallback`.
-  Generating accessors for boolean and object fields too (`GenVanillaFields.java`) might be the
-  answer. Nothing shipped reads one yet.
