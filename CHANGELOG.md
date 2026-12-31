@@ -39,6 +39,8 @@ Mo' Bends 2.X on Minecraft 1.8.9, ported from the version for 1.12.2: the first 
   `{"core:minecraft_version": [">=", "1.10"]}` limits a file to some Minecraft versions.
 - Animators can name what later versions have (a trident, a crossbow, crawling, rowing), so one pack can
   be for every version. None of it happens here.
+- Animators can start from the pose the vanilla model has, including what other mods add to it, and bend
+  it further (`core:vanilla_pose`).
 - Animators, types and extensions can ask which mods are installed, e.g.
   `{"core:mod_loaded": ["bettercombat"]}`.
 - Servers decide what resource packs may do to animation: allow it, limit how far it moves models (the

@@ -5,12 +5,14 @@ import goblinbob.mobends.core.client.model.ModelPartTransform;
 import goblinbob.mobends.core.data.EntityComponents;
 import goblinbob.mobends.core.data.LivingEntityData;
 import goblinbob.mobends.core.kumo.bind.EntityBone;
+import goblinbob.mobends.core.kumo.bind.IVanillaPose;
 import goblinbob.mobends.core.kumo.state.template.EntityTemplate;
 import goblinbob.mobends.core.math.SmoothOrientation;
 import goblinbob.mobends.core.math.vector.Vec3f;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 
+import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +31,10 @@ public class DefinedEntityData<E extends EntityLivingBase> extends LivingEntityD
     private final ResourceLocation animator;
     /** What the positions were last adopted from (a mutator, one per renderer), or null. */
     private Object positionsSource;
+    /** The vanilla model's pose, which a {@code core:vanilla_pose} node reads; null while there's none to read. */
+    @Nullable
+    private IVanillaPose vanillaPose;
+    private float entityFrameVanilla;
 
     public static <E extends EntityLivingBase> DefinedEntityData<E> create(EntityModelDefinition definition, E entity)
     {
@@ -183,6 +189,44 @@ public class DefinedEntityData<E extends EntityLivingBase> extends LivingEntityD
             }
         }
         positionsSource = source;
+    }
+
+    @Override
+    @Nullable
+    public IVanillaPose getVanillaPose()
+    {
+        return vanillaPose;
+    }
+
+    /** Gives the animator the vanilla model's pose to read, while it animates; null for none. */
+    public void setVanillaPose(@Nullable IVanillaPose vanillaPose)
+    {
+        this.vanillaPose = vanillaPose;
+    }
+
+    /**
+     * How much this frame's animation gives the entity vanilla's frame, 0..1: 1 where a
+     * {@code core:vanilla_pose} node gave {@code root} and {@code center} vanilla's frame, in between
+     * while it fades in or out. The bones carry the frame itself; what Mo' Bends draws of its own that
+     * vanilla doesn't (the sword trail) fades out by as much.
+     */
+    public float getEntityFrameVanilla()
+    {
+        return entityFrameVanilla;
+    }
+
+    @Override
+    public void setEntityFrameVanilla(float weight)
+    {
+        this.entityFrameVanilla = weight;
+    }
+
+    @Override
+    protected void beforeAnimate()
+    {
+        super.beforeAnimate();
+        // The animator says it again every frame it runs.
+        entityFrameVanilla = 0;
     }
 
     public boolean hasAdoptedPositionsOf(Object source)
