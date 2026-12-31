@@ -16,6 +16,7 @@
   `{"core:minecraft_version": [">=", "1.10"]}` limits a file to some Minecraft versions.
 - Axes have a combo of three moves, for players and skeletons (by [Sxilverr]). Mining with an axe
   swings it as a tool.
+- Players row boats, with their hands on the oars (by [Sxilverr]).
 - Mobs sit when riding a mob, a boat or a minecart: zombies, husks, zombie villagers, zombie pigmen,
   skeletons, wither skeletons, strays, villagers and witches (by [Sxilverr]).
 - `mobends:attack_action` knows `axe` and `stab` (by [Sxilverr]). `["tool"]` still holds for axes, so
@@ -23,8 +24,11 @@
 - `entityRidingHeight`: how high the entity sits on what it rides.
 - What animators for later versions name is known here, so one pack can be for every version:
   `trident`, `spyglass`, `horn`, `brush`, `crossbow` and `spear` in `mobends:use_action`,
-  `core:charged_crossbow_side`, `core:crossbow_charge_time`, `entityIsCrawling`, `mobends:rowing`,
-  `mobends:oar_reach` and `mobends:oar_grip`. Nothing here is used, moves or rows so.
+  `core:charged_crossbow_side`, `core:crossbow_charge_time` and `entityIsCrawling`. Nothing here is
+  used or moves so.
+- For animating rowing: `mobends:rowing` tells whether the entity steers a boat, `mobends:oar_reach`
+  how far forward the oar handles are, and `mobends:oar_grip` where a handle is in the world (by
+  [Sxilverr]). There are no rafts here, so `{"mobends:rowing": ["raft"]}` never holds.
 - `core:mod_loaded` and `core:mod_version` tell which mods are installed, e.g.
   `{"core:mod_loaded": ["bettercombat"]}`.
 - `mobends:compat_pal_animation_playing` and `mobends:compat_pal_bone_active` are known, so a pack for

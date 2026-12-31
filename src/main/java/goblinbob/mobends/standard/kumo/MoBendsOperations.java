@@ -103,17 +103,27 @@ public final class MoBendsOperations
         // The horizontal angle of the wall the spider climbs, 0 when it climbs none.
         KumoRegistry.registerEntityFloatReader("mobends:spider_wall_rotation", EntitySpider.class, MoBendsOperations::wallRotation);
 
-        // Rowing isn't animated here yet: no one rows, and the oars are nowhere.
+        // {"mobends:rowing": ["any"]}: the entity steers a boat. None is a raft here. And how far forward
+        // the oars' handles are, and where they are in the world.
         KumoRegistry.registerOperation(KumoOperation.named("mobends:rowing")
                 .choice("vessel", "any", "boat", "raft")
                 .returns(Expression.Type.BOOLEAN).withFallback()
-                .bind(args -> MinecraftKumoOperations.applies(EntityLivingBase.class, args) ? (BooleanEvaluator) (context, values) -> false : null));
-        KumoRegistry.registerEntityFloatReader("mobends:oar_reach", EntityLivingBase.class, entity -> 0);
+                .bind(args -> {
+                    if (!MinecraftKumoOperations.applies(EntityLivingBase.class, args)) return null;
+                    Boolean raft = "any".equals(args.string(0)) ? null : "raft".equals(args.string(0));
+                    return (BooleanEvaluator) (context, values) -> Rowing.isRowing((EntityLivingBase) context.entity(), raft);
+                }));
+        KumoRegistry.registerEntityFloatReader("mobends:oar_reach", EntityLivingBase.class, Rowing::reach);
         KumoRegistry.registerOperation(KumoOperation.named("mobends:oar_grip")
                 .choice("side", "left", "right")
                 .choice("axis", "x", "y", "z")
                 .returns(Expression.Type.DOUBLE).withFallback()
-                .bind(args -> MinecraftKumoOperations.applies(EntityLivingBase.class, args) ? (DoubleEvaluator) (context, values) -> 0 : null));
+                .bind(args -> {
+                    if (!MinecraftKumoOperations.applies(EntityLivingBase.class, args)) return null;
+                    int side = "left".equals(args.string(0)) ? 0 : 1;
+                    int axis = "xyz".indexOf(args.string(1));
+                    return (DoubleEvaluator) (context, values) -> Rowing.grip((EntityLivingBase) context.entity(), side, axis);
+                }));
 
         // What Player Animation Library plays on the player, and whether it controls a bone. It doesn't
         // exist for this version, but a pack for every version asks.

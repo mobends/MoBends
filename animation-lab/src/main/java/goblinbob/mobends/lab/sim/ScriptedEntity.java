@@ -1,6 +1,7 @@
 package goblinbob.mobends.lab.sim;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityBoat;
 import net.minecraft.entity.monster.EntitySpider;
 import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.entity.passive.EntityWolf;
@@ -25,6 +26,7 @@ public class ScriptedEntity
     public final World world;
     private final EntityLivingBase mount;
     private final net.minecraft.entity.Entity vehicle;
+    private final EntityBoat boat;
 
     private int swingTicks = -1;
     private double velocityY = 0;
@@ -37,6 +39,7 @@ public class ScriptedEntity
         this.world = world;
         this.mount = new EntityLivingBase(world);
         this.vehicle = new net.minecraft.entity.Entity(world);
+        this.boat = new EntityBoat(world);
         entity.setLocationAndAngles(0.5D, world.floorY, 0.5D, 0.0F, 0.0F);
     }
 
@@ -174,15 +177,22 @@ public class ScriptedEntity
         e.itemInUseCount = in.itemUseCount;
         e.itemInUseMaxCount = in.itemUseMaxCount;
         e.health = in.health;
-        e.ridingEntity = in.riding ? (in.ridingLiving ? mount : vehicle) : null;
+        e.ridingEntity = in.riding ? (in.ridingLiving ? mount : in.rowing ? boat : vehicle) : null;
         if (in.riding)
         {
             mount.prevRenderYawOffset = mount.renderYawOffset;
             mount.renderYawOffset = in.bodyYaw;
-            e.ridingEntity.prevPosY = e.prevPosY - in.ridingHeight;
-            e.ridingEntity.posX = e.posX;
-            e.ridingEntity.posY = e.posY - in.ridingHeight;
-            e.ridingEntity.posZ = e.posZ;
+            if (e.ridingEntity == boat)
+            {
+                boat.row(e, in.paddling, in.bodyYaw);
+            }
+            else
+            {
+                e.ridingEntity.prevPosY = e.prevPosY - in.ridingHeight;
+                e.ridingEntity.posX = e.posX;
+                e.ridingEntity.posY = e.posY - in.ridingHeight;
+                e.ridingEntity.posZ = e.posZ;
+            }
         }
 
         if (e instanceof EntityPlayer)

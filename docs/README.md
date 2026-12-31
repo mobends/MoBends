@@ -32,6 +32,9 @@ Run it again after changing the Minecraft, Forge or mappings version: the build 
 
 ## Rendering
 
+- A boat's oars are drawn where the rower's hands hold them by `ModelRowedBoat`, which replaces the model
+  of vanilla's `RenderBoat` in `postInit` (`main` has mixins for it). A renderer or model another mod put
+  there is left alone.
 - The `mobends:stray_clothing` layer (`AnimatedCopyLayer`) bends the stray's clothes. Only this branch
   registers it.
 
@@ -46,8 +49,7 @@ too, and never holds:
 - `entityIsCrawling`.
 - `mobends:compat_pal_animation_playing` and `mobends:compat_pal_bone_active`: there's no Player Animation
   Library for this version.
-- `mobends:rowing`, with `mobends:oar_reach` and `mobends:oar_grip` always 0: rowing isn't animated here
-  yet.
+- `{"mobends:rowing": ["raft"]}`: every boat here is a boat.
 
 ## The animation lab
 
