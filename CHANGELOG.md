@@ -2,7 +2,10 @@
 
 2.0.0-alpha.2 and older are in [`main`'s changelog](https://github.com/mobends/MoBends/blob/main/CHANGELOG.md).
 
-## Unreleased
+## 2.0.0-alpha.5
+
+Built on the same engine as 2.0.0-alpha.5 for the modern versions (`mobends-core` 2.0.0-alpha.5).
+There was no alpha.4 for Minecraft 1.12.2.
 
 ### Added
 
@@ -41,7 +44,6 @@
 
 ### Changed
 
-- Built with `mobends-core` 2.0.0-alpha.5.
 - Weapons stay held out while sprint-jumping, though not into water or an elytra flight (by [Sxilverr]).
 - Every sword swing now starts the combo's next hit. Before, a swing within 6 ticks of the last
   one continued the current hit. Model definitions no longer take `attackComboTicks`, and a
