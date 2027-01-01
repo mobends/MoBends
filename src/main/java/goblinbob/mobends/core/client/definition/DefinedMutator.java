@@ -379,7 +379,8 @@ public class DefinedMutator<E extends EntityLivingBase> extends Mutator<DefinedE
                         continue;
                     }
                     List<float[]> copied = copiedOrigins == null ? null : copiedOrigins.apply(bone.name);
-                    origins = addSplitBoxes(source, BoxFactory.inflationOf(box), bone, bone.split, segments, copied, bone.split.caps);
+                    // A copy drawn over the model (the stray's clothes) is open at the joints, as armour is.
+                    origins = addSplitBoxes(source, BoxFactory.inflationOf(box), bone, bone.split, segments, copied, copied == null && bone.split.caps);
                 }
                 if (vanilla.childModels != null)
                 {

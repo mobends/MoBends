@@ -7,6 +7,7 @@ import net.minecraft.client.model.ModelCreeper;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.model.ModelSheep1;
 import net.minecraft.client.model.ModelSheep2;
+import net.minecraft.client.model.ModelSkeleton;
 import org.junit.Test;
 
 import java.util.List;
@@ -71,6 +72,42 @@ public class LayerCopyGeometryTest
     {
         Function<ModelCreeper, ModelRenderer[]> parts = m -> new ModelRenderer[] { m.head, m.leg1, m.leg2, m.leg3, m.leg4 };
         assertSameParts("creeper", new ModelCreeper(2.0F), new ModelCreeper(2.0F), new String[] { "head", "leg1", "leg2", "leg3", "leg4" }, parts);
+    }
+
+    /** How many faces {@code part} draws flat across the limb, at the height it is cut. */
+    private static int facesAtTheCut(ModelRenderer part, float cut) throws Exception
+    {
+        int count = 0;
+        for (Capture.Vertex[] quad : ModelGeometry.render(part))
+        {
+            boolean flat = true;
+            for (Capture.Vertex v : quad)
+            {
+                flat &= Math.abs(v.y - cut) < 1e-3;
+            }
+            if (flat) count++;
+        }
+        return count;
+    }
+
+    /** The clothes are open at the knees: their texture has holes the faces at a cut would show through. */
+    @Test
+    public void theStraysClothesAreOpenAtTheKnees() throws Exception
+    {
+        ModelSkeleton skeleton = new ModelSkeleton();
+        DefinedMutator<?> mutator = new DefinedMutator<>(TestDefinitions.read("skeleton"));
+        mutator.createParts(skeleton);
+        ModelSkeleton clothes = new ModelSkeleton(0.25F, true);
+        new DefinedMutator<>(TestDefinitions.read("skeleton"), mutator::segmentOrigins).createParts(clothes);
+
+        ModelRenderer[] legs = { skeleton.bipedRightLeg, skeleton.bipedLeftLeg }, clothed = { clothes.bipedRightLeg, clothes.bipedLeftLeg };
+        for (int i = 0; i < legs.length; i++)
+        {
+            double[] b = bounds(ModelGeometry.render(legs[i]));
+            float knee = (float) (b[1] + b[4]) / 2;
+            assertEquals("the skeleton's own knee is closed", 2, facesAtTheCut(legs[i], knee));
+            assertEquals("the clothes' knee is open", 0, facesAtTheCut(clothed[i], knee));
+        }
     }
 
 }
