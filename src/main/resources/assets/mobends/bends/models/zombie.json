@@ -12,9 +12,9 @@
     {"name": "leftArm", "vanilla": {"field": "bipedLeftArm"}, "parent": "body",
      "split": {"axis": "y", "at": [0.5], "names": ["leftForeArm"], "hinge": "back"}, "inflate": [[0.01, 0, 0.01], [0, 0, 0]]},
     {"name": "rightLeg", "vanilla": {"field": "bipedRightLeg"}, "pivot": [0, 12, 0],
-     "split": {"axis": "y", "at": [0.5], "names": ["rightForeLeg"], "hinge": "front", "caps": true}, "inflate": [[0, 0, 0], [0.01, 0, 0.01]]},
+     "split": {"axis": "y", "at": [0.5], "names": ["rightForeLeg"], "hinge": "front"}, "inflate": [[0, 0, 0], [0.01, 0, 0.01]]},
     {"name": "leftLeg", "vanilla": {"field": "bipedLeftLeg"}, "pivot": [0, 12, 0],
-     "split": {"axis": "y", "at": [0.5], "names": ["leftForeLeg"], "hinge": "front", "caps": true}, "inflate": [[0, 0, 0], [0.01, 0, 0.01]]}
+     "split": {"axis": "y", "at": [0.5], "names": ["leftForeLeg"], "hinge": "front"}, "inflate": [[0, 0, 0], [0.01, 0, 0.01]]}
   ],
   "components": {
     "rightHeldItem": "core:orientation",

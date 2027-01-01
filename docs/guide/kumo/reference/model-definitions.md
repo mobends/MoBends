@@ -142,7 +142,7 @@ after 1.12.2, so its variant names that model and adds the player's overlays it 
 | `at`    | Fractions along the axis where the part is cut                                                                                                                                                                                                                      |
 | `names` | One name per cut: each cut adds a bone, a child of the previous segment pivoting at the cut, with the matching strip of the texture                                                                                                                                 |
 | `hinge` | Puts the joints on an edge of the cut instead of its middle: `front` / `back` (−Z / +Z) or `top` / `bottom` (−Y / +Y). A joint hinges on the side opposite to where it bends (a knee at the front, an elbow at the back), so the segments stay joined when it bends |
-| `caps`  | `true` draws the faces at the cuts, closing each segment, so a bent knee shows no gap                                                                                                                                                                               |
+| `caps`  | `true` draws the faces at the cuts, closing each segment. A joint with a `hinge` only needs it if it bends past 90°, or any other way than away from its hinge: until then, the faces are inside the limb                                                           |
 
 Knees, elbows, tails and tentacle joints are splits. What vanilla attaches to the bone
 (`postRender`) follows every segment: a held item follows the forearm.
