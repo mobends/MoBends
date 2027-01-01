@@ -20,3 +20,15 @@ its release; the others can be done right away. Once a group is done and merged 
 
 - [ ] Once `main` has a type file for the polar bear with an `@when` and it's copied here, remove that
       exception. Check in the game that nothing about the polar bear is logged.
+
+### #602: The skeleton's and zombie's knees are open
+
+`main` no longer draws the faces closing the cut at these knees, as they never bend far enough to show
+them (70° at most, and it takes more than 90°). The player's stay closed: they reach 108° on ladders.
+Nothing looks different, and no golden moves. It needs no changelog entry, as 2.X isn't out for 1.8.9
+yet. If it is by then, tell pack authors to give the legs' `split` `"caps": true` in their own model if
+they bend these knees past 90°.
+
+- [ ] Copy the shared assets from `main` at #602's commit or later (`misc/shared-assets.sh copy
+      <commit>`).
+- [ ] Check in the game that zombies and skeletons look the same walking, jumping and riding.
