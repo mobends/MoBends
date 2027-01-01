@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The knees of `mobends:skeleton` and `mobends:zombie`, and of the models that extend them, are open
+  where the legs are cut. It doesn't show, as they never bend past 90°. If your pack bends them
+  further, give the legs' `split` `"caps": true` in your model definition.
+
 ## 2.0.0-alpha.5
 
 New animations for rowing, riding, crawling and the items 1.12 didn't have, and strays, bogged and
