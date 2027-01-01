@@ -12,3 +12,18 @@ animator key, goldens the lab has to re-record. Every pull request on `main` tha
 comes with a pull request here that adds its steps below, under the `main` PR's number (see
 CONTRIBUTING.md, *Branches*). Steps that need a new `core` wait for its release; the others can be
 done right away. Once a group is done and merged here, delete it.
+
+### #602: The skeleton's and zombie's knees are open
+
+`main` no longer draws the faces closing the cut at these knees, as they never bend far enough to show
+them (70° at most, and it takes more than 90°). The player's stay closed: they reach 108° on ladders.
+Nothing looks different, and no golden moves.
+
+- [ ] Remove `"caps": true` from the legs in `models/skeleton.json` and `models/zombie.json`, and in the
+      Legacy pack's `models/zombie.json`.
+- [ ] `LayerCopyGeometryTest` (`theStraysClothesAreOpenAtTheKnees`) expects the skeleton's own knees to
+      be closed. Set `split.caps` on both legs of the definition it reads, and use that definition for
+      the clothes too, so it still checks that clothes stay open over closed knees.
+- [ ] In CHANGELOG.md, tell pack authors to give the legs' `split` `"caps": true` in their own model if
+      they bend these knees past 90°.
+- [ ] Check in the game that zombies and skeletons look the same walking, jumping and riding.
